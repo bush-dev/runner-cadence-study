@@ -38,14 +38,16 @@ def main() -> int:
     if key is None:
         print("No shared filename key", file=sys.stderr)
         return 2
-    df = L.merge(F[[key, "run_mean_STRIDE_RATE"]], on=key, how="inner")
+    rate_col = "run_mean_STRIDE_RATE"
+    f_sub = F[[key, rate_col]].rename(columns={rate_col: "stride_rate"})
+    df = L.drop(columns=[rate_col], errors="ignore").merge(f_sub, on=key, how="inner")
     if "modality" in df.columns:
         df = df[df["modality"].astype(str).str.lower().eq("run")]
     # RIC: "No injury" = healthy; other InjDefn values = injured-at-test
     inj_defn = df["InjDefn"].astype(str)
     injured = inj_defn.notna() & ~inj_defn.isin({"No injury", "nan", "None", ""})
 
-    sr = pd.to_numeric(df["run_mean_STRIDE_RATE"], errors="coerce")
+    sr = pd.to_numeric(df["stride_rate"], errors="coerce")
     mask = sr.notna()
     sr, injured = sr[mask], injured[mask]
 
