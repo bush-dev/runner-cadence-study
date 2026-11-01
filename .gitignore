@@ -21,3 +21,10 @@ data/processed/**
 models/*.task
 models/**
 !models/.gitkeep
+reports/**
+!reports/.gitkeep
+!reports/*.json
+formularze.md
+nagrywanie.md
+protokol.md
+zgoda-skrot.md

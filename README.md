@@ -37,6 +37,17 @@ python scripts/ric_stride_rate_assoc.py \
   --ric-root ~/Repos/runphenotype/data/processed
 ```
 
+### 4) Trening ML — Lövdal day-approach (XGB vs mały Transformer)
+
+Publiczny log elity (DOI `10.34894/UWU9PV`, CC0). **Bez ankiety.** Split jak w notebooku autorów: ostatnie 10 Athlete ID = test.
+
+```bash
+pip install -e ".[dev,ml]"
+python scripts/download_lovdal.py
+python scripts/train_lovdal_day.py
+# metryki → reports/lovdal_day_metrics.json
+```
+
 ## Co jest opcjonalne / odłożone
 
 Pomiary z **filmu telefonu** + pilot z uczestnikami (`measure_cadence.py`, `docs/protokol.md`) — zostają w repo, ale **nie wymagane**, skoro nagrań nie ogarniesz.
