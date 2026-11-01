@@ -1,61 +1,63 @@
 # runner-cadence-study
 
-**Tor B** produktu dwutorowego: technika / load — **bez rekrutacji filmów**, **bez** mieszania z ankietą (Tor A).
+**Track B** of a dual-track product: running technique / training-load tools — **no video recruitment**, and **not** mixed with the one-shot survey (Track A).
 
-Kanoniczny opis: [`docs/produkt-dwutorowy.md`](docs/produkt-dwutorowy.md).
+Canonical scope: [`docs/dual-track-product.md`](docs/dual-track-product.md).
 
-## Co jest aktywne (bez ludzi)
+## Active (no participants required)
 
-### 1) Fuzja ryzyka (primary) — technika × load × objawy × pojemność
+### 1) Fused risk (primary) — technique × load × symptoms × capacity
 
-Wyjaśnialny score 0–100 + poziom + powody + akcje.  
-Łączy TissueLoad (kadencja/tempo/góra) z sygnałami jak w Forms v2 (skok km, jakość, ból, siła, sen).
+Explainable 0–100 score + level + reasons + actions.  
+Combines TissueLoad (cadence / pace / grade) with load-style signals (km spike, hard sessions, pain, strength, sleep).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-# spokojny profil
+# calm profile
 python scripts/fused_risk.py --cadence-pct 0.10 --km7 similar --hard14 1 --pain-days 0
 
-# czerwony profil
+# red profile
 python scripts/fused_risk.py --focus pfj --grade -4 --cadence-pct -0.05 \
   --km7 up_40 --hard14 4 --long14 up_40 --event km_spike --event first_quality \
   --pain-days 8 --prior-injury --impact missed_2 --strength14 0 --sleep lt6 --rest-days 0
 ```
 
-**Uczciwie:** to nadal **heurystyczny triage**, nie walidowany predictor onset (bez Waszych longitudinalnych etykiet nie ma AUC do chwalenia). Fuzja robi go *użyteczniejszym* niż sam suwak kadencji.
+**Honest framing:** heuristic triage / decision aid — **not** a validated injury-onset predictor (no recreational longitudinal labels → no product AUC claim).
 
-### 2) TissueLoad what-if (samą technikę)
+### 2) TissueLoad what-if (technique only)
 
 ```bash
 python scripts/tissue_whatif.py --speed 3.33 --grade 0 --cadence-pct 0.10
 ```
 
-### 3) RIC offline (zero nowych osób)
+### 3) RIC offline (no new subjects)
 
 ```bash
 python scripts/ric_stride_rate_assoc.py \
   --ric-root ~/Repos/runphenotype/data/processed
 ```
 
-### 4) Trening ML — Lövdal day-approach (XGB vs mały Transformer)
+### 4) ML training — Lövdal day-approach (XGB vs small Transformer)
 
-Publiczny log elity (DOI `10.34894/UWU9PV`, CC0). **Bez ankiety.** Split jak w notebooku autorów: ostatnie 10 Athlete ID = test.
+Public elite training logs (DOI `10.34894/UWU9PV`, CC0). **Survey-independent.** Split matches the authors’ notebook: last 10 Athlete IDs = test.
 
 ```bash
 pip install -e ".[dev,ml]"
 python scripts/download_lovdal.py
-python scripts/train_lovdal_day.py
-# metryki → reports/lovdal_day_metrics.json
+OMP_NUM_THREADS=1 python scripts/train_lovdal_day.py
+# metrics → reports/lovdal_day_metrics.json
 ```
 
-## Co jest opcjonalne / odłożone
+Headline (seed 42): bagged XGB ≈ **0.724** ROC-AUC (paper day); day Transformer ≈ **0.623**.
 
-Pomiary z **filmu telefonu** + pilot z uczestnikami (`measure_cadence.py`, `docs/protokol.md`) — zostają w repo, ale **nie wymagane**, skoro nagrań nie ogarniesz.
+## Optional / deferred
+
+Phone-video cadence measurement + participant pilot (`measure_cadence.py`, `docs/protokol.md`) remain in-tree but are **not** required.
 
 ## Non-goals
 
-- Diagnoza kontuzji z AI / MoCap phenotype  
-- Scrape Stravy  
-- Masowa rekrutacja wideo
+- AI injury diagnosis / MoCap phenotype as product  
+- Strava scraping  
+- Mass video recruitment
