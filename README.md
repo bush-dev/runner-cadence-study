@@ -1,6 +1,8 @@
 # runner-cadence-study
 
-Research wokół **techniki / obciążenia tkanek** — **bez rekrutacji filmów**.
+**Tor B** produktu dwutorowego: technika / load — **bez rekrutacji filmów**, **bez** mieszania z ankietą (Tor A).
+
+Kanoniczny opis: [`docs/produkt-dwutorowy.md`](docs/produkt-dwutorowy.md).
 
 ## Co jest aktywne (bez ludzi)
 
