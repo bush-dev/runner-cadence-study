@@ -4,29 +4,38 @@ Research wokół **techniki / obciążenia tkanek** — **bez rekrutacji filmów
 
 ## Co jest aktywne (bez ludzi)
 
-### 1) TissueLoad what-if (primary)
+### 1) Fuzja ryzyka (primary) — technika × load × objawy × pojemność
 
-Kalkulator edukacyjny: prędkość + nachylenie + zmiana kadencji → względne obciążenie **PFJ / tibia / Achilles**  
-(wzorzec z literatury Van Hooren; N=19 w paperze — to **demo**, nie CE/diagnoza).
+Wyjaśnialny score 0–100 + poziom + powody + akcje.  
+Łączy TissueLoad (kadencja/tempo/góra) z sygnałami jak w Forms v2 (skok km, jakość, ból, siła, sen).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-python scripts/tissue_whatif.py --speed 3.33 --grade 0 --cadence-pct 0.10
-# → o ile % spada względne obciążenie przy +10% kadencji
+# spokojny profil
+python scripts/fused_risk.py --cadence-pct 0.10 --km7 similar --hard14 1 --pain-days 0
+
+# czerwony profil
+python scripts/fused_risk.py --focus pfj --grade -4 --cadence-pct -0.05 \
+  --km7 up_40 --hard14 4 --long14 up_40 --event km_spike --event first_quality \
+  --pain-days 8 --prior-injury --impact missed_2 --strength14 0 --sleep lt6 --rest-days 0
 ```
 
-### 2) RIC offline (zero nowych osób)
+**Uczciwie:** to nadal **heurystyczny triage**, nie walidowany predictor onset (bez Waszych longitudinalnych etykiet nie ma AUC do chwalenia). Fuzja robi go *użyteczniejszym* niż sam suwak kadencji.
 
-Asocjacja `run_mean_STRIDE_RATE` vs injured-at-test na lokalnym extractcie RunPhenotype:
+### 2) TissueLoad what-if (samą technikę)
+
+```bash
+python scripts/tissue_whatif.py --speed 3.33 --grade 0 --cadence-pct 0.10
+```
+
+### 3) RIC offline (zero nowych osób)
 
 ```bash
 python scripts/ric_stride_rate_assoc.py \
   --ric-root ~/Repos/runphenotype/data/processed
 ```
-
-Cross-sectional — nie dowód, że cue działa; tylko opis „czy stride rate różni się w RIC”.
 
 ## Co jest opcjonalne / odłożone
 
