@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TissueLoad — obciążenie i typowe bóle biegacza</title>
+    <title>TissueLoad — co boli vs co obciąża</title>
     <meta
       name="description"
-      content="Co jeśli zmienisz tempo, zbieg albo kadencję? OpenSim dla kolana, goleni i Achillesa plus atlas typowych kontuzji biegowych z literatury."
+      content="Wybierz typowy ból biegacza i zobacz, jak tempo, zbieg i kadencja zmieniają obciążenie tej okolicy. Nie diagnoza."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,284 +21,141 @@
     <main class="shell">
       <header class="hero">
         <p class="brand">TissueLoad</p>
-        <h1>Zobacz, co męczy ciało — i jak to łączy się z typowym bólem</h1>
+        <h1>Co boli → co obciąża → co zmienić</h1>
         <p class="lede">
-          Porównaj dwa warianty biegu (tempo, nachylenie, kadencja). Trzy okolice
-          liczymy z modelu OpenSim; kolejne typowe kontuzje biegaczy dokładamy
-          jako czytelny atlas z literatury — bez udawania diagnozy.
+          Najpierw wskaż typowy ból. Potem porównaj dwa warianty biegu. Atlas i
+          słupki to jedno: ból wybiera, którą okolicę czytamy na wykresie.
         </p>
       </header>
 
-      <section class="howto" aria-label="Jak z tego korzystać">
-        <h2>Jak czytać to w 30 sekund</h2>
-        <ol class="howto-steps">
-          <li>
-            <strong>Wybierz, co boli</strong> (albo tkankę z modelu) — tipy i
-            werdykt dopasują się do tego.
-          </li>
-          <li>
-            <strong>A = zwykły bieg</strong>, <strong>B = „co jeśli”</strong>
-            (więcej kroków, mniej zbiegów, wolniej…).
-          </li>
-          <li>
-            <strong>Słupki OpenSim</strong> = ilościowy model z badań;
-            <strong>słupki „literatura”</strong> = edukacyjny wzorzec, nie pomiar
-            z laboratorium.
-          </li>
-        </ol>
-      </section>
-
-      <section class="evidence-split" aria-label="Warstwy dowodów">
-        <article>
-          <span class="badge opensim">Warstwa A · OpenSim</span>
-          <h2>Kolano (PFJ), goleń, Achilles</h2>
-          <p>
-            Względne obciążenie z surrogatu Van Hooren (2024) — tempo, gradient,
-            kadencja. Goleń jest też kotwicą dla BSI piszczeli.
-          </p>
-        </article>
-        <article>
-          <span class="badge literature">Warstwa B · literatura</span>
-          <h2>Tkanki miękkie + kości (BSI)</h2>
-          <p>
-            ITB, rozcięgno, ścięgno rzepki, tył uda oraz edukacyjne wskaźniki
-            złamań zmęczeniowych śródstopia i szyjki kości udowej.
-          </p>
-        </article>
-      </section>
-
-      <section class="bsi-primer" aria-label="Złamania zmęczeniowe">
-        <h2>Złamania zmęczeniowe (bone stress injury)</h2>
-        <p class="bsi-lede">
-          To nie „naciągnięcie” — to spektrum od reakcji stresowej kości do
-          złamania zmęczeniowego. W UI rozróżniamy lokalizacje, bo rokowanie i
-          postępowanie są inne.
+      <section class="flow pick" aria-label="Krok 1 — wybór bólu">
+        <div class="step-label">Krok 1 · Atlas bólu</div>
+        <h2>Co Ci dokucza?</h2>
+        <p class="step-help">
+          Kliknięcie wybiera ból <em>i</em> podświetla powiązany słupek obciążenia
+          niżej. To nie katalog obok wykresu — to filtr porównania.
         </p>
-        <div class="bsi-grid">
-          <article>
-            <span class="badge bone">Low-risk</span>
-            <h3>Piszczel, śródstopie (II/III), fibula</h3>
-            <p>
-              Częściej wiązane z biomechaniką i skokiem treningu. Piszczel
-              liczymy ilościowo (OpenSim); śródstopie — wzorzec z literatury.
-              Prospektywnie niska kadencja wiązała się z wyższym ryzykiem BSI.
+        <div class="pain-chips" id="painChips" role="listbox" aria-label="Typowe bóle"></div>
+        <p class="bridge" id="bridge">—</p>
+      </section>
+
+      <section class="flow workspace" id="results" aria-live="polite">
+        <div class="workspace-grid">
+          <section class="controls" aria-label="Krok 2 — warianty biegu">
+            <div class="step-label">Krok 2 · A vs B</div>
+            <h2>Ułóż porównanie</h2>
+            <p class="step-help">
+              <span class="pill a">A</span> start ·
+              <span class="pill b">B</span> zmiana (jasny pasek).
             </p>
-          </article>
-          <article>
-            <span class="badge bone-high">High-risk</span>
-            <h3>Szyjka kości udowej, miednica, kość krzyżowa</h3>
-            <p>
-              Silniej powiązane ze zdrowiem kości (energia, BMD, cykl). Suwaki
-              tempa to słaby proxy — przy podejrzeniu potrzebna ocena medyczna,
-              nie „co jeśli” w przeglądarce.
-            </p>
-          </article>
-        </div>
-        <p class="legend-note">
-          Źródła m.in.: Warden &amp; Davis (JOSPT 2014); Kliethermes et al.
-          (BJSM 2021, step rate); Tenforde et al. (2024, high- vs low-risk);
-          przegląd metatarsal SF (2024); meta Milner/Zifchock (tibial SF).
-        </p>
-      </section>
+            <div class="control-grid compact">
+              <label class="field">
+                <span>Model OpenSim</span>
+                <select id="backend">
+                  <option value="fitted">Dokładniejszy</option>
+                  <option value="heuristic">Prostszy</option>
+                </select>
+              </label>
+              <label class="field hidden-focus">
+                <span>Fokus (wewnętrzny)</span>
+                <select id="focus"></select>
+              </label>
+              <label class="field">
+                <span>Tempo A <em id="paceAVal">5.00</em></span>
+                <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+              </label>
+              <label class="field">
+                <span>Tempo B <em id="paceBVal">5.00</em></span>
+                <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+              </label>
+              <label class="field">
+                <span>Nachylenie A <em id="gradeAVal">0.0°</em></span>
+                <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
+              </label>
+              <label class="field">
+                <span>Nachylenie B <em id="gradeBVal">−4.0°</em></span>
+                <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="-4" />
+              </label>
+              <label class="field">
+                <span>Kadencja A <em id="cadAVal">+0</em></span>
+                <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
+              </label>
+              <label class="field">
+                <span>Kadencja B <em id="cadBVal">+10</em></span>
+                <input id="cadB" type="range" min="-10" max="15" step="1" value="10" />
+              </label>
+            </div>
+            <div class="presets" role="group" aria-label="Szybkie przykłady">
+              <button type="button" data-preset="downhill">Zbieg vs kolano</button>
+              <button type="button" data-preset="cadence">Więcej kroków</button>
+              <button type="button" data-preset="uphill">Podbieg vs Achilles</button>
+              <button type="button" data-preset="bsi">Kadencja vs BSI</button>
+              <button type="button" data-preset="reset">Wyczyść</button>
+            </div>
+          </section>
 
-      <section class="legend" aria-label="Legenda skali">
-        <h2>Skala liczb (obie warstwy)</h2>
-        <div class="scale" aria-label="Skala obciążenia">
-          <div class="scale-row">
-            <span class="scale-mark low">0,8</span>
-            <span class="scale-mark mid">1,0</span>
-            <span class="scale-mark high">1,2+</span>
-          </div>
-          <div class="scale-bar" aria-hidden="true"></div>
-          <div class="scale-labels">
-            <span>lżej niż spokojny bieg</span>
-            <span>punkt odniesienia</span>
-            <span>wyraźnie ciężej</span>
-          </div>
-        </div>
-        <p class="legend-note">
-          <strong>1,0</strong> ≈ spokojny bieg ~5:00 min/km na płaskim przy Twojej
-          zwykłej kadencji. Porównujesz A vs B względnie — nie „ryzyko kontuzji
-          w %”.
-        </p>
-      </section>
-
-      <section class="controls" aria-label="Ustawienia scenariusza">
-        <div class="control-intro">
-          <h2>Ułóż dwa warianty biegu</h2>
-          <p>
-            <span class="pill a">A</span> start ·
-            <span class="pill b">B</span> zmiana. Jasny pasek = B, przygaszony = A.
-          </p>
-        </div>
-        <div class="control-grid">
-          <label class="field">
-            <span>Model OpenSim</span>
-            <select id="backend">
-              <option value="fitted">Dokładniejszy (fitted surrogate)</option>
-              <option value="heuristic">Prostszy wzorzec edukacyjny</option>
-            </select>
-            <small>Dotyczy kolana / goleni / Achillesa.</small>
-          </label>
-          <label class="field">
-            <span>Co Cię boli / interesuje</span>
-            <select id="focus"></select>
-            <small>Lista obejmuje tkanki + typowe kontuzje.</small>
-          </label>
-          <label class="field">
-            <span>Tempo A <em id="paceAVal">5.00</em> min/km</span>
-            <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
-          </label>
-          <label class="field">
-            <span>Tempo B <em id="paceBVal">5.00</em> min/km</span>
-            <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
-          </label>
-          <label class="field">
-            <span>Nachylenie A <em id="gradeAVal">0.0°</em></span>
-            <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
-            <small>− = zbieg, + = podbieg</small>
-          </label>
-          <label class="field">
-            <span>Nachylenie B <em id="gradeBVal">−4.0°</em></span>
-            <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="-4" />
-            <small>− = zbieg, + = podbieg</small>
-          </label>
-          <label class="field">
-            <span>Kadencja A <em id="cadAVal">+0 kroków/min</em></span>
-            <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
-            <small>Zmiana względem Twojej zwykłej kadencji</small>
-          </label>
-          <label class="field">
-            <span>Kadencja B <em id="cadBVal">+10 kroków/min</em></span>
-            <input id="cadB" type="range" min="-10" max="15" step="1" value="10" />
-            <small>+10 ≈ częstsze, krótsze kroki</small>
-          </label>
-        </div>
-        <div class="presets" role="group" aria-label="Gotowe przykłady">
-          <button type="button" data-preset="cadence">Więcej kroków</button>
-          <button type="button" data-preset="downhill">Zbieg vs kolano</button>
-          <button type="button" data-preset="uphill">Podbieg vs Achilles</button>
-          <button type="button" data-preset="itb">Zbieg vs ITB</button>
-          <button type="button" data-preset="plantar">Szybciej vs rozcięgno</button>
-          <button type="button" data-preset="bsi">Kadencja vs BSI piszczeli</button>
-          <button type="button" data-preset="metatarsal">Tempo vs śródstopie</button>
-          <button type="button" data-preset="reset">Wyczyść</button>
-        </div>
-      </section>
-
-      <section class="results" id="results" aria-live="polite">
-        <div class="result-head">
-          <div>
-            <h2>Porównanie obciążenia</h2>
+          <section class="compare" aria-label="Krok 3 — odczyt obciążenia">
+            <div class="step-label">Krok 3 · Obciążenie pod ten ból</div>
+            <h2 id="compareTitle">Porównanie</h2>
             <p class="bar-legend">
-              <span class="key"><i class="key-a"></i> A (start)</span>
-              <span class="key"><i class="key-b"></i> B (zmiana)</span>
-              <span class="key">1,0 = spokojny bieg odniesienia</span>
+              <span class="key"><i class="key-a"></i> A</span>
+              <span class="key"><i class="key-b"></i> B</span>
+              <span class="key">1,0 = spokojny bieg</span>
             </p>
-          </div>
-          <p id="deltaLine" class="delta-line">—</p>
+            <p id="verdict" class="verdict">—</p>
+            <div class="focus-card" id="focusCard"></div>
+            <div class="bars" id="bars"></div>
+            <button type="button" class="ghost" id="toggleAll">Pokaż inne okolice</button>
+            <aside class="tips" id="tips">
+              <h3>Co zmienić pod ten ból</h3>
+              <p class="tips-intro" id="tipsIntro"></p>
+              <ul id="tipList"></ul>
+            </aside>
+          </section>
         </div>
-        <p id="verdict" class="verdict">—</p>
-        <aside class="injury-panel" id="injuryPanel"></aside>
-        <div class="chart-legend" aria-label="Legenda warstw">
-          <p class="chart-legend-title">Dwie warstwy na wykresie</p>
-          <ul class="chart-legend-list chart-legend-tiers">
-            <li>
-              <span class="swatch pfj" aria-hidden="true"></span>
-              <div>
-                <strong>OpenSim</strong>
-                <span>Kolano · Goleń · Achilles — ilościowy surrogat</span>
-              </div>
-            </li>
-            <li>
-              <span class="swatch plantar" aria-hidden="true"></span>
-              <div>
-                <strong>Tkanki miękkie</strong>
-                <span>Ścięgno rzepki · ITB · rozcięgno · tył uda</span>
-              </div>
-            </li>
-            <li>
-              <span class="swatch metatarsal" aria-hidden="true"></span>
-              <div>
-                <strong>BSI (kości)</strong>
-                <span>Śródstopie · szyjka kości udowej (+ piszczel w OpenSim)</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-        <div class="bars" id="bars"></div>
-        <aside class="tips" id="tips">
-          <h3>Co możesz zrobić</h3>
-          <p class="tips-intro" id="tipsIntro">
-            Propozycje pod wybrany obszar — od największej ulgi.
-          </p>
-          <ul id="tipList"></ul>
-        </aside>
       </section>
 
-      <section class="atlas" aria-label="Atlas kontuzji">
-        <div class="atlas-head">
-          <h2>Atlas typowych bólów biegacza</h2>
-          <p>
-            Tkanki miękkie + złamania zmęczeniowe. Kliknij kartę, żeby podpiąć ją
-            pod symulację A/B. Badge mówi, czy mamy pomiar OpenSim, czy wzorzec
-            z literatury (BSI ≠ diagnoza).
-          </p>
-        </div>
-        <div class="injury-atlas" id="injuryAtlas"></div>
-      </section>
-
-      <section class="faq" aria-label="Najczęstsze pytania">
-        <h2>Pytania, które zwykle padają</h2>
+      <section class="faq" aria-label="Więcej kontekstu">
+        <h2>Kontekst (gdy chcesz głębiej)</h2>
         <details>
-          <summary>Czy to mówi, że dostanę kontuzję?</summary>
+          <summary>Jak atlas łączy się ze słupkami?</summary>
           <p>
-            Nie. Pokazuje względne obciążenie / wzorce, nie ryzyko w procentach.
-            Kontuzja zależy też od formy, snu, skoku kilometrów i historii bólu
-            (Bertelsen: load × capacity).
+            Każdy ból wskazuje jedną okolicę obciążenia (np. runner’s knee → kolano
+            PFJ). Krok 1 filtruje odczyt w kroku 3. Reszta okolic jest schowana, żeby
+            nie czytać wszystkiego naraz.
           </p>
         </details>
         <details>
-          <summary>Dlaczego ITB / rozcięgno / BSI śródstopia nie są w OpenSim?</summary>
+          <summary>OpenSim vs literatura — co jest „twardsze”?</summary>
           <p>
-            Van Hooren modelował trzy lokalizacje: PFJ, tibia, Achilles. Śródstopie
-            i szyjkę kości udowej dokładamy jako edukacyjne wskaźniki BSI z innych
-            badań — bez udawania tego samego pipeline’u.
+            Kolano, goleń i Achilles: surrogat OpenSim (Van Hooren). ITB, rozcięgno,
+            ścięgno rzepki, śródstopie, szyjka kości udowej: wzorce edukacyjne z
+            literatury — osobno oznaczone.
           </p>
         </details>
         <details>
-          <summary>Czy słupek BSI mówi, że mam złamanie zmęczeniowe?</summary>
+          <summary>Złamania zmęczeniowe (BSI) — low vs high risk</summary>
           <p>
-            Nie. Pokazuje tylko, jak tempo/teren/kadencja zmieniają względny
-            „stres” według wzorca literaturowego (albo OpenSim dla piszczeli).
-            Diagnoza BSI to obraz kliniczny + często obrazowanie — zwłaszcza
-            high-risk (szyjka kości udowej).
+            Low-risk (piszczel, śródstopie): częściej trening + biomechanika.
+            High-risk (szyjka kości udowej / miednica): silniej zdrowie kości —
+            nie lecz suwakami, idź do lekarza przy podejrzeniu.
           </p>
         </details>
         <details>
-          <summary>Co znaczy „1,0”?</summary>
+          <summary>Czy to ryzyko kontuzji w %?</summary>
           <p>
-            Umowny spokojny bieg na płaskim (~5:00/km) przy Twojej zwykłej kadencji.
-            1,2 ≈ ok. 20% ciężej dla tej okolicy niż ten spokojny bieg.
-          </p>
-        </details>
-        <details>
-          <summary>Od czego zacząć przy bólu boku kolana?</summary>
-          <p>
-            Preset „Zbieg vs ITB”, potem w B dodaj kroki. To warstwa literatura —
-            warto też pomyśleć o sile bioder / fizjo, nie tylko o suwakach.
+            Nie. To względne obciążenie A vs B (1,0 = spokojny bieg). Kontuzja zależy
+            też od formy, snu i skoku kilometrów.
           </p>
         </details>
       </section>
 
       <footer class="fineprint">
         <p id="disclaimer">
-          Narzędzie edukacyjne, nie diagnoza i nie zamiennik fizjoterapii / lekarza.
-          OpenSim: Van Hooren et al., Scand J Med Sci Sports 2024 (OSF 7qbxc).
-          Atlas: ROI biegaczy + BSI (Kliethermes step rate; Tenforde high/low-risk;
-          Warden/Davis; metatarsal SF review). Warstwa literatura ≠ fitted OpenSim.
+          Edukacja, nie diagnoza. OpenSim: Van Hooren 2024. Atlas/BSI: literatura
+          (m.in. Kliethermes, Tenforde, Warden/Davis) — nie fitted OpenSim.
         </p>
-        <p class="status" id="status">Ładowanie modelu…</p>
+        <p class="status" id="status">Ładowanie…</p>
       </footer>
     </main>
     <script type="module" src="./app.js"></script>

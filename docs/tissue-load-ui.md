@@ -17,10 +17,11 @@ python scripts/serve_tissue_ui.py
 # http://127.0.0.1:8765/
 ```
 
-## Features
+## UX flow
 
-- Pain / injury picker + 8-card atlas (OpenSim vs literature badges)
-- A/B pace, grade, cadence; dual bar groups; plain-language verdict + tips
-- Presets: cadence, downhill knee, uphill Achilles, ITB downhill, plantar speed
+1. **Atlas as filter** — pain chips pick the injury *and* the load site to read.
+2. **A/B controls** — pace / grade / cadence.
+3. **Focused bar** — only the linked site by default; “Pokaż inne okolice” expands the rest.
+4. Tips + FAQ for deeper BSI / OpenSim vs literature context.
 
 Vendored JSON: `tissue_surrogate_ridge.json`, `extended_injury_heuristic.json`.
