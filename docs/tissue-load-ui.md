@@ -19,9 +19,10 @@ python scripts/serve_tissue_ui.py
 
 ## UX flow
 
+0. **Your context** — easy pace, preferred cadence, mass, surface, session duration, weekly km vs typical, recent pain (saved in `localStorage`).
 1. **Atlas as filter** — pain chips pick the injury *and* the load site to read.
-2. **A/B controls** — pace / grade / cadence.
-3. **Focused bar** — only the linked site by default; “Pokaż inne okolice” expands the rest.
-4. Tips + FAQ for deeper BSI / OpenSim vs literature context.
+2. **A/B controls** — pace / grade / cadence (absolute spm shown from your preferred).
+3. **Focused bar** — loads renormalized so **your easy flat = 1.0**; session dose = load × time × mass × surface.
+4. Tips + FAQ (Bertelsen load×capacity framing; honest limits).
 
 Vendored JSON: `tissue_surrogate_ridge.json`, `extended_injury_heuristic.json`.

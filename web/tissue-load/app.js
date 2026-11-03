@@ -9,11 +9,16 @@ import {
   loadExtendedModel,
 } from "./injuries.js";
 
-const PREFERRED_SPM = 170;
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
+const STORAGE_KEY = "tissueload.you.v1";
+const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 const $ = (id) => document.getElementById(id);
 
 let showAllSites = false;
+
+function prefSpm() {
+  return Number($("prefCad")?.value || 170);
+}
 
 function clamp(x, lo, hi) {
   return Math.max(lo, Math.min(hi, x));
@@ -46,7 +51,7 @@ function estimateHeuristic({ speedMps, gradeDeg, cadenceDeltaPct }) {
 
 function makeFittedPredictor(model) {
   const coefs = model.coefs;
-  const preferred = model.preferred_spm_for_pct || PREFERRED_SPM;
+  const modelPreferred = model.preferred_spm_for_pct || 170;
   const refSpeed = model.ref_speed_mps ?? 3.33;
   const refGrade = model.ref_grade_deg ?? 0;
   const refCad = model.ref_cadence_delta_spm ?? 0;
@@ -67,7 +72,8 @@ function makeFittedPredictor(model) {
     const speed = clamp(speedMps, 2.5, 5.0);
     const grade = clamp(gradeDeg, -8, 8);
     const dCad = clamp(cadenceDeltaPct, -0.12, 0.15);
-    const cadSpm = dCad * preferred;
+    // Surrogate was trained with cad_spm = delta_pct * preferred_spm (~170).
+    const cadSpm = dCad * modelPreferred;
     const raw = rawLog(speed, grade, cadSpm);
     const ref = rawLog(refSpeed, refGrade, refCad);
     return {
@@ -115,15 +121,16 @@ function evidenceBadge(site, injury) {
 
 function recommend(current, estimateFn, focusSite) {
   const tips = [];
+  const base = prefSpm();
   for (const dSpm of [7.5, 10]) {
     if (dSpm <= current.cadSpm + 1e-9) continue;
     const loads = estimateFn({
       speedMps: current.speedMps,
       gradeDeg: current.gradeDeg,
-      cadenceDeltaPct: dSpm / PREFERRED_SPM,
+      cadenceDeltaPct: dSpm / base,
     });
     tips.push({
-      text: `Podnieś kadencję o +${dSpm % 1 ? dSpm.toFixed(1) : dSpm} kroków/min`,
+      text: `Podnieś kadencję o +${dSpm % 1 ? dSpm.toFixed(1) : dSpm} (do ~${Math.round(base + dSpm)}/min)`,
       why: "krótsze kroki",
       delta: pct(loads[focusSite], current.loads[focusSite]),
     });
@@ -132,7 +139,7 @@ function recommend(current, estimateFn, focusSite) {
     const loads = estimateFn({
       speedMps: current.speedMps,
       gradeDeg: 0,
-      cadenceDeltaPct: current.cadSpm / PREFERRED_SPM,
+      cadenceDeltaPct: current.cadSpm / base,
     });
     tips.push({
       text: "Spłaszcz zbieg (→ 0°)",
@@ -147,7 +154,7 @@ function recommend(current, estimateFn, focusSite) {
     const loads = estimateFn({
       speedMps: current.speedMps,
       gradeDeg: 0,
-      cadenceDeltaPct: current.cadSpm / PREFERRED_SPM,
+      cadenceDeltaPct: current.cadSpm / base,
     });
     tips.push({
       text: "Ogranicz podbiegi (→ 0°)",
@@ -160,7 +167,7 @@ function recommend(current, estimateFn, focusSite) {
     const loads = estimateFn({
       speedMps: slower,
       gradeDeg: current.gradeDeg,
-      cadenceDeltaPct: current.cadSpm / PREFERRED_SPM,
+      cadenceDeltaPct: current.cadSpm / base,
     });
     tips.push({
       text: `Zwolnij do ~${(1000 / (slower * 60)).toFixed(2)} min/km`,
@@ -172,27 +179,127 @@ function recommend(current, estimateFn, focusSite) {
   return tips.slice(0, 3);
 }
 
+function readYou() {
+  return {
+    easyPace: Number($("easyPace").value),
+    prefCad: prefSpm(),
+    massKg: Number($("massKg").value),
+    surface: $("surface").value,
+    durA: Number($("durA").value),
+    durB: Number($("durB").value),
+    kmWeek: $("kmWeek").value,
+    painNow: $("painNow").value,
+  };
+}
+
+function saveYou() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(readYou()));
+  } catch {
+    /* ignore */
+  }
+}
+
+function loadYou() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const y = JSON.parse(raw);
+    if (y.easyPace) $("easyPace").value = y.easyPace;
+    if (y.prefCad) $("prefCad").value = y.prefCad;
+    if (y.massKg) $("massKg").value = y.massKg;
+    if (y.surface) $("surface").value = y.surface;
+    if (y.durA) $("durA").value = y.durA;
+    if (y.durB) $("durB").value = y.durB;
+    if (y.kmWeek) $("kmWeek").value = y.kmWeek;
+    if (y.painNow) $("painNow").value = y.painNow;
+  } catch {
+    /* ignore */
+  }
+}
+
 function readScenario(prefix) {
   const pace = Number($(prefix === "A" ? "paceA" : "paceB").value);
   const grade = Number($(prefix === "A" ? "gradeA" : "gradeB").value);
   const cadSpm = Number($(prefix === "A" ? "cadA" : "cadB").value);
+  const base = prefSpm();
   return {
     pace,
     gradeDeg: grade,
     cadSpm,
     speedMps: paceToMps(pace),
-    cadenceDeltaPct: cadSpm / PREFERRED_SPM,
+    cadenceDeltaPct: cadSpm / base,
   };
 }
 
+function normalizeToPersonal(loads, refLoads) {
+  const out = {};
+  for (const site of ALL_SITES) {
+    const ref = refLoads[site] || 1;
+    out[site] = loads[site] / ref;
+  }
+  return out;
+}
+
+function sessionDose(relLoad, durationMin, massKg, surface) {
+  const surf = SURFACE_MULT[surface] || 1;
+  return relLoad * (durationMin / 45) * (massKg / 70) * surf;
+}
+
 function syncLabels() {
+  const you = readYou();
+  $("easyPaceVal").textContent = you.easyPace.toFixed(2);
+  $("prefCadVal").textContent = String(you.prefCad);
+  $("massVal").textContent = String(you.massKg);
+  $("durAVal").textContent = String(you.durA);
+  $("durBVal").textContent = String(you.durB);
   $("paceAVal").textContent = Number($("paceA").value).toFixed(2);
   $("paceBVal").textContent = Number($("paceB").value).toFixed(2);
   $("gradeAVal").textContent = `${Number($("gradeA").value).toFixed(1)}°`;
   $("gradeBVal").textContent = `${Number($("gradeB").value).toFixed(1)}°`;
-  const fmtCad = (v) => `${v >= 0 ? "+" : ""}${v}`;
-  $("cadAVal").textContent = fmtCad(Number($("cadA").value));
-  $("cadBVal").textContent = fmtCad(Number($("cadB").value));
+  const abs = (delta) => {
+    const n = Number(delta);
+    return `${you.prefCad + n}/min (${n >= 0 ? "+" : ""}${n})`;
+  };
+  $("cadAVal").textContent = abs($("cadA").value);
+  $("cadBVal").textContent = abs($("cadB").value);
+}
+
+function renderReality({ focusSite, aPers, bPers, doseA, doseB, you, injury }) {
+  const box = $("realityBox");
+  const dLoad = pct(bPers[focusSite], aPers[focusSite]);
+  const dDose = pct(doseB, doseA);
+  const name = SITE_META[focusSite].label;
+  const kmNote =
+    you.kmWeek === "up_40"
+      ? "Tydzień mocno powyżej normy — nawet „OK” technika może przeciążyć przy skoku km."
+      : you.kmWeek === "up_20_40"
+        ? "Tydzień +20–40% km: dawka sesji waży więcej niż sam słupek na krok."
+        : you.kmWeek === "up_10_20"
+          ? "Lekki wzrost km — pilnuj, by B nie dawało jednocześnie wyższej dawki i tempa."
+          : "Kilometraż tygodnia w normie lub niżej.";
+  const painNote =
+    you.painNow === "during"
+      ? " Ból w trakcie: traktuj odciążenie B jako priorytet, nie eksperyment."
+      : you.painNow === "after"
+        ? " Ból po biegu: nie dokładaj dawki (czas × intensywność) tydzień do tygodnia."
+        : you.painNow === "warmup"
+          ? " Ból tylko na rozgrzewce: i tak unikaj skoku dawki."
+          : "";
+  const warn =
+    (you.kmWeek === "up_20_40" || you.kmWeek === "up_40") && doseB > doseA * 1.05
+      ? `<p class="reality-warn">Uwaga: skok kilometrów + wyższa dawka w B — to częstszy scenariusz przeciążenia niż sam zbieg.</p>`
+      : injury?.category === "bone" && you.painNow !== "none"
+        ? `<p class="reality-warn">Przy podejrzeniu BSI liczby tu są tylko orientacją — decyzje medyczne poza suwakami.</p>`
+        : "";
+  box.innerHTML = `
+    <p class="reality-kicker">Odczyt bliższy Twojej rzeczywistości</p>
+    <ul>
+      <li><strong>Obciążenie ${name}:</strong> A ${aPers[focusSite].toFixed(2)} → B ${bPers[focusSite].toFixed(2)} (${fmtPct(dLoad)} vs Twój easy)</li>
+      <li><strong>Dawka sesji:</strong> A ${doseA.toFixed(2)} → B ${doseB.toFixed(2)} (${fmtPct(dDose)}; czas × obciążenie × masa × nawierzchnia)</li>
+      <li>${kmNote}${painNote}</li>
+    </ul>
+    ${warn}`;
 }
 
 function appendBarRow(parent, site, aLoads, bLoads, maxVal, focused) {
@@ -326,20 +433,25 @@ function renderTips(tips, focusSite, injury) {
   }
 }
 
-function buildVerdict(focusSite, dFocus, injury) {
+function buildVerdict(focusSite, dFocus, injury, dDose) {
   const name = SITE_META[focusSite]?.label || focusSite;
   let tone = "neutral";
   let lead;
   if (Math.abs(dFocus) < 3) {
-    lead = `B prawie nie zmienia obciążenia (${name}): ${fmtPct(dFocus)}.`;
+    lead = `B prawie nie zmienia obciążenia (${name}): ${fmtPct(dFocus)} vs Twój easy.`;
   } else if (dFocus < 0) {
     tone = "better";
-    lead = `B odciąża ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% vs A.`;
+    lead = `B odciąża ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem A (skala: Twój easy = 1,0).`;
   } else {
     tone = "worse";
-    lead = `B dokłada ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% vs A.`;
+    lead = `B dokłada ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem A (skala: Twój easy = 1,0).`;
   }
-  if (injury) lead += ` To odczyt pod „${injury.name}”.`;
+  if (Number.isFinite(dDose) && Math.abs(dDose - dFocus) > 8) {
+    lead += ` Dawka sesji zmienia się o ${fmtPct(dDose)} — czas/masa/nawierzchnia też liczą się.`;
+    if (dDose > 5 && tone !== "worse") tone = "worse";
+    if (dDose < -5 && dFocus < 0) tone = "better";
+  }
+  if (injury) lead += ` Odczyt pod „${injury.name}”.`;
   return { text: lead, tone };
 }
 
@@ -394,9 +506,10 @@ async function main() {
   }
   status.textContent = bits.join(" · ");
 
+  loadYou();
   populateFocusSelect();
 
-  const estimateAll = (scenario) => {
+  const estimateRaw = (scenario) => {
     const backend = $("backend").value;
     const fn = backend === "fitted" && fittedEstimate ? fittedEstimate : estimateHeuristic;
     const model = fn({
@@ -417,15 +530,27 @@ async function main() {
 
   const redraw = () => {
     syncLabels();
+    saveYou();
+    const you = readYou();
     const a = readScenario("A");
     const b = readScenario("B");
-    const aLoads = estimateAll(a);
-    const bLoads = estimateAll(b);
+    const personalRef = estimateRaw({
+      speedMps: paceToMps(you.easyPace),
+      gradeDeg: 0,
+      cadenceDeltaPct: 0,
+    });
+    const aRaw = estimateRaw(a);
+    const bRaw = estimateRaw(b);
+    const aLoads = normalizeToPersonal(aRaw, personalRef);
+    const bLoads = normalizeToPersonal(bRaw, personalRef);
     const focusValue = $("focus").value;
     const injury = injuryById(focusValue);
     const focusSite = resolveFocusSite(focusValue, bLoads);
     const dFocus = pct(bLoads[focusSite], aLoads[focusSite]);
-    const verdict = buildVerdict(focusSite, dFocus, injury);
+    const doseA = sessionDose(aLoads[focusSite], you.durA, you.massKg, you.surface);
+    const doseB = sessionDose(bLoads[focusSite], you.durB, you.massKg, you.surface);
+    const dDose = pct(doseB, doseA);
+    const verdict = buildVerdict(focusSite, dFocus, injury, dDose);
     const verdictEl = $("verdict");
     verdictEl.textContent = verdict.text;
     verdictEl.className = `verdict ${verdict.tone === "neutral" ? "" : verdict.tone}`.trim();
@@ -435,6 +560,15 @@ async function main() {
     renderChips(focusValue);
     renderBridge(injury, focusSite);
     renderFocusCard(injury, focusSite);
+    renderReality({
+      focusSite,
+      aPers: aLoads,
+      bPers: bLoads,
+      doseA,
+      doseB,
+      you,
+      injury,
+    });
     renderBars(aLoads, bLoads, focusSite);
     $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
     const tips = recommend(
@@ -444,13 +578,30 @@ async function main() {
         cadSpm: b.cadSpm,
         loads: bLoads,
       },
-      estimateAll,
+      (args) => normalizeToPersonal(estimateRaw(args), personalRef),
       focusSite
     );
     renderTips(tips, focusSite, injury);
   };
 
-  for (const id of ["backend", "focus", "paceA", "paceB", "gradeA", "gradeB", "cadA", "cadB"]) {
+  for (const id of [
+    "backend",
+    "focus",
+    "paceA",
+    "paceB",
+    "gradeA",
+    "gradeB",
+    "cadA",
+    "cadB",
+    "easyPace",
+    "prefCad",
+    "massKg",
+    "surface",
+    "durA",
+    "durB",
+    "kmWeek",
+    "painNow",
+  ]) {
     $(id).addEventListener("input", redraw);
     $(id).addEventListener("change", redraw);
   }
