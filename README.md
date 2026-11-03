@@ -28,9 +28,24 @@ python scripts/fused_risk.py --focus pfj --grade -4 --cadence-pct -0.05 \
 
 ### 2) TissueLoad what-if (technique only)
 
+Relative PFJ / tibia / Achilles load when you change pace, grade, or cadence.
+Supports pace in min/km, grade in %, cadence/grade sweeps, and unload suggestions.
+
 ```bash
-python scripts/tissue_whatif.py --speed 3.33 --grade 0 --cadence-pct 0.10
+# +10% cadence at easy pace
+python scripts/tissue_whatif.py --pace 5.0 --cadence-pct 0.10 --focus pfj
+
+# downhill PFJ spike vs flat
+python scripts/tissue_whatif.py --pace 5.0 --grade-pct 0 \
+  --compare-grade-pct -8 --cadence-pct 0 --focus pfj
+
+# cadence ladder / grade ladder / unload tips
+python scripts/tissue_whatif.py --mode sweep-cadence --pace 5.0 --focus pfj
+python scripts/tissue_whatif.py --mode sweep-grade --pace 5.0 --focus achilles
+python scripts/tissue_whatif.py --mode recommend --pace 5.0 --grade-pct -8 --focus pfj
 ```
+
+Details: [`docs/tissue-whatif.md`](docs/tissue-whatif.md).
 
 ### 3) RIC offline (no new subjects)
 

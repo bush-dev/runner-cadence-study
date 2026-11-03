@@ -3,14 +3,24 @@
 Anchored qualitatively in Van Hooren et al., Scand J Med Sci Sports
 (speed / gradient / cadence → PFJ, tibia, Achilles cumulative damage proxies).
 
-This is an **educational demo**, not a clinical predictor and not a refit of
-their OpenSim/ANN pipeline (N=19). Numbers are relative indices (1.0 = baseline
-condition), not absolute MPa or % strain.
+Educational demo — not a clinical predictor and not a refit of their
+OpenSim/ANN pipeline (N=19). Indices are relative (1.0 = preferred cadence
+at the given speed/grade reference), not absolute MPa or % strain.
 """
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from typing import Iterable, Literal
+
+Site = Literal["pfj", "tibia", "achilles", "any"]
+
+SITES: tuple[str, ...] = ("pfj", "tibia", "achilles")
+
+_DISCLAIMER = (
+    "Relative cumulative-damage index (Van Hooren-style patterns). "
+    "Educational what-if only — not diagnosis, not CE-marked, not a fitted OpenSim model."
+)
 
 
 @dataclass(frozen=True)
@@ -21,17 +31,49 @@ class TissueLoadEstimate:
     speed_mps: float
     grade_deg: float
     cadence_delta_pct: float
-    note: str = (
-        "Relative cumulative-damage index vs preferred cadence at given speed/grade. "
-        "Demo only (Van Hooren-style patterns)."
-    )
+    note: str = _DISCLAIMER
 
     def to_dict(self) -> dict:
         return asdict(self)
 
+    def site(self, name: str) -> float:
+        key = name.lower().strip()
+        if key not in SITES:
+            raise KeyError(f"Unknown site {name!r}; expected one of {SITES}")
+        return float(getattr(self, key))
+
+    def hottest(self) -> str:
+        return max(SITES, key=lambda s: self.site(s))
+
 
 def _clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))
+
+
+def pace_min_per_km_to_mps(pace_min_per_km: float) -> float:
+    """Convert min/km pace to m/s (e.g. 5.0 → 3.333)."""
+    if pace_min_per_km <= 0:
+        raise ValueError("pace_min_per_km must be > 0")
+    return 1000.0 / (pace_min_per_km * 60.0)
+
+
+def mps_to_pace_min_per_km(speed_mps: float) -> float:
+    if speed_mps <= 0:
+        raise ValueError("speed_mps must be > 0")
+    return (1000.0 / speed_mps) / 60.0
+
+
+def grade_pct_to_deg(grade_pct: float) -> float:
+    """Percent grade → degrees (atan). 10% ≈ 5.71°."""
+    import math
+
+    return math.degrees(math.atan(grade_pct / 100.0))
+
+
+def grade_deg_to_pct(grade_deg: float) -> float:
+    import math
+
+    return 100.0 * math.tan(math.radians(grade_deg))
 
 
 def estimate_relative_tissue_load(
@@ -47,7 +89,7 @@ def estimate_relative_tissue_load(
     speed_mps:
         Running speed (m/s). Typical easy ~2.8–3.3; tempo ~4.0.
     grade_deg:
-        Surface gradient in degrees (− downhill, + uphill). Demo range ≈ −6…+6.
+        Surface gradient in degrees (− downhill, + uphill). Demo range ≈ −8…+8.
     cadence_delta_pct:
         Change vs preferred cadence, e.g. +0.10 = +10% steps/min.
     """
@@ -70,8 +112,6 @@ def estimate_relative_tissue_load(
     ach_grade = 1.0 + 0.28 * g
 
     # Cadence: ↑ cadence reduces damage at all three sites (paper).
-    # ~10% cadence → order-of-magnitude mid-teens % relief in many reports;
-    # use smooth conservative factor.
     cad_factor = 1.0 - 1.2 * d_cad  # +10% → 0.88
     cad_factor = _clamp(cad_factor, 0.75, 1.20)
 
@@ -83,10 +123,59 @@ def estimate_relative_tissue_load(
         pfj=round(pfj, 3),
         tibia=round(tibia, 3),
         achilles=round(achilles, 3),
-        speed_mps=speed,
-        grade_deg=grade,
-        cadence_delta_pct=d_cad,
+        speed_mps=round(speed, 3),
+        grade_deg=round(grade, 2),
+        cadence_delta_pct=round(d_cad, 4),
     )
+
+
+def _pct_change(new: float, old: float) -> float:
+    return round(100.0 * (new - old) / old, 1) if old else float("nan")
+
+
+def compare_scenarios(
+    *,
+    a_speed_mps: float,
+    a_grade_deg: float,
+    a_cadence_delta_pct: float,
+    b_speed_mps: float,
+    b_grade_deg: float,
+    b_cadence_delta_pct: float,
+    focus: Site = "any",
+) -> dict:
+    """Full A→B what-if (any combination of speed / grade / cadence)."""
+    a = estimate_relative_tissue_load(
+        speed_mps=a_speed_mps,
+        grade_deg=a_grade_deg,
+        cadence_delta_pct=a_cadence_delta_pct,
+    )
+    b = estimate_relative_tissue_load(
+        speed_mps=b_speed_mps,
+        grade_deg=b_grade_deg,
+        cadence_delta_pct=b_cadence_delta_pct,
+    )
+    delta = {
+        site: _pct_change(b.site(site), a.site(site)) for site in SITES
+    }
+    focus_key = focus if focus in SITES else b.hottest()
+    return {
+        "baseline": a.to_dict(),
+        "scenario": b.to_dict(),
+        "delta_pct": delta,
+        "focus": focus_key,
+        "focus_delta_pct": delta[focus_key],
+        "hottest_baseline": a.hottest(),
+        "hottest_scenario": b.hottest(),
+        "pace_min_per_km": {
+            "baseline": round(mps_to_pace_min_per_km(a.speed_mps), 2),
+            "scenario": round(mps_to_pace_min_per_km(b.speed_mps), 2),
+        },
+        "grade_pct": {
+            "baseline": round(grade_deg_to_pct(a.grade_deg), 1),
+            "scenario": round(grade_deg_to_pct(b.grade_deg), 1),
+        },
+        "disclaimer": _DISCLAIMER,
+    }
 
 
 def compare_to_baseline(
@@ -95,29 +184,191 @@ def compare_to_baseline(
     grade_deg: float,
     cadence_delta_pct: float,
     baseline_cadence_delta_pct: float = 0.0,
+    focus: Site = "any",
 ) -> dict:
-    """Return scenario + % change vs same speed/grade at baseline cadence."""
-    base = estimate_relative_tissue_load(
-        speed_mps=speed_mps,
-        grade_deg=grade_deg,
-        cadence_delta_pct=baseline_cadence_delta_pct,
+    """Same speed/grade; vary cadence vs preferred (legacy helper)."""
+    out = compare_scenarios(
+        a_speed_mps=speed_mps,
+        a_grade_deg=grade_deg,
+        a_cadence_delta_pct=baseline_cadence_delta_pct,
+        b_speed_mps=speed_mps,
+        b_grade_deg=grade_deg,
+        b_cadence_delta_pct=cadence_delta_pct,
+        focus=focus,
     )
-    scen = estimate_relative_tissue_load(
+    # Keep prior key for fused_risk / older callers
+    out["delta_pct_vs_baseline_cadence"] = out["delta_pct"]
+    return out
+
+
+def sweep_cadence(
+    *,
+    speed_mps: float = 3.33,
+    grade_deg: float = 0.0,
+    deltas: Iterable[float] | None = None,
+    focus: Site = "any",
+) -> list[dict]:
+    """Table of relative loads across cadence deltas."""
+    if deltas is None:
+        deltas = (-0.05, 0.0, 0.05, 0.075, 0.10)
+    rows: list[dict] = []
+    base = estimate_relative_tissue_load(
+        speed_mps=speed_mps, grade_deg=grade_deg, cadence_delta_pct=0.0
+    )
+    focus_key = focus if focus in SITES else "pfj"
+    for d in deltas:
+        est = estimate_relative_tissue_load(
+            speed_mps=speed_mps, grade_deg=grade_deg, cadence_delta_pct=float(d)
+        )
+        rows.append(
+            {
+                "cadence_delta_pct": est.cadence_delta_pct,
+                "pfj": est.pfj,
+                "tibia": est.tibia,
+                "achilles": est.achilles,
+                "focus": focus_key,
+                "focus_index": est.site(focus_key),
+                "focus_delta_pct_vs_preferred": _pct_change(
+                    est.site(focus_key), base.site(focus_key)
+                ),
+                "hottest": est.hottest(),
+            }
+        )
+    return rows
+
+
+def sweep_grade(
+    *,
+    speed_mps: float = 3.33,
+    cadence_delta_pct: float = 0.0,
+    grades_deg: Iterable[float] | None = None,
+    focus: Site = "any",
+) -> list[dict]:
+    """Table of relative loads across grades."""
+    if grades_deg is None:
+        grades_deg = (-6.0, -3.0, 0.0, 3.0, 6.0)
+    rows: list[dict] = []
+    flat = estimate_relative_tissue_load(
+        speed_mps=speed_mps, grade_deg=0.0, cadence_delta_pct=cadence_delta_pct
+    )
+    focus_key = focus if focus in SITES else "pfj"
+    for g in grades_deg:
+        est = estimate_relative_tissue_load(
+            speed_mps=speed_mps,
+            grade_deg=float(g),
+            cadence_delta_pct=cadence_delta_pct,
+        )
+        rows.append(
+            {
+                "grade_deg": est.grade_deg,
+                "grade_pct": round(grade_deg_to_pct(est.grade_deg), 1),
+                "pfj": est.pfj,
+                "tibia": est.tibia,
+                "achilles": est.achilles,
+                "focus": focus_key,
+                "focus_index": est.site(focus_key),
+                "focus_delta_pct_vs_flat": _pct_change(
+                    est.site(focus_key), flat.site(focus_key)
+                ),
+                "hottest": est.hottest(),
+            }
+        )
+    return rows
+
+
+def recommend_unload(
+    *,
+    speed_mps: float = 3.33,
+    grade_deg: float = 0.0,
+    cadence_delta_pct: float = 0.0,
+    focus: Site = "pfj",
+) -> dict:
+    """Suggest simple levers to unload a focus tissue (demo heuristics)."""
+    site = focus if focus in SITES else "pfj"
+    current = estimate_relative_tissue_load(
         speed_mps=speed_mps,
         grade_deg=grade_deg,
         cadence_delta_pct=cadence_delta_pct,
     )
+    candidates: list[dict] = []
 
-    def pct(a: float, b: float) -> float:
-        return round(100.0 * (a - b) / b, 1) if b else float("nan")
+    # +7.5% / +10% cadence
+    for d in (0.075, 0.10):
+        if d <= cadence_delta_pct + 1e-9:
+            continue
+        scen = estimate_relative_tissue_load(
+            speed_mps=speed_mps, grade_deg=grade_deg, cadence_delta_pct=d
+        )
+        candidates.append(
+            {
+                "action": f"Raise cadence by {d:.0%} vs preferred",
+                "lever": "cadence",
+                "params": {"cadence_delta_pct": d},
+                "focus_index": scen.site(site),
+                "focus_delta_pct": _pct_change(scen.site(site), current.site(site)),
+                "loads": scen.to_dict(),
+            }
+        )
 
+    # Soften grade toward flat if uphill stresses Achilles/tibia or downhill PFJ
+    if site == "pfj" and grade_deg < -1.0:
+        flat = estimate_relative_tissue_load(
+            speed_mps=speed_mps, grade_deg=0.0, cadence_delta_pct=cadence_delta_pct
+        )
+        candidates.append(
+            {
+                "action": "Avoid / flatten downhill segments (grade → 0°)",
+                "lever": "grade",
+                "params": {"grade_deg": 0.0},
+                "focus_index": flat.site(site),
+                "focus_delta_pct": _pct_change(flat.site(site), current.site(site)),
+                "loads": flat.to_dict(),
+            }
+        )
+    if site in {"achilles", "tibia"} and grade_deg > 1.0:
+        flat = estimate_relative_tissue_load(
+            speed_mps=speed_mps, grade_deg=0.0, cadence_delta_pct=cadence_delta_pct
+        )
+        candidates.append(
+            {
+                "action": "Reduce uphill / steep segments (grade → 0°)",
+                "lever": "grade",
+                "params": {"grade_deg": 0.0},
+                "focus_index": flat.site(site),
+                "focus_delta_pct": _pct_change(flat.site(site), current.site(site)),
+                "loads": flat.to_dict(),
+            }
+        )
+
+    # Slightly slower pace (−0.25 m/s) if still in range
+    slower_speed = max(2.5, speed_mps - 0.25)
+    if slower_speed < speed_mps - 1e-9:
+        slower = estimate_relative_tissue_load(
+            speed_mps=slower_speed,
+            grade_deg=grade_deg,
+            cadence_delta_pct=cadence_delta_pct,
+        )
+        candidates.append(
+            {
+                "action": (
+                    f"Ease pace to ~{mps_to_pace_min_per_km(slower_speed):.2f} min/km "
+                    f"({slower_speed:.2f} m/s)"
+                ),
+                "lever": "speed",
+                "params": {"speed_mps": round(slower_speed, 3)},
+                "focus_index": slower.site(site),
+                "focus_delta_pct": _pct_change(slower.site(site), current.site(site)),
+                "loads": slower.to_dict(),
+            }
+        )
+
+    # Best = most negative focus_delta_pct
+    ranked = sorted(candidates, key=lambda c: c["focus_delta_pct"])
     return {
-        "baseline": base.to_dict(),
-        "scenario": scen.to_dict(),
-        "delta_pct_vs_baseline_cadence": {
-            "pfj": pct(scen.pfj, base.pfj),
-            "tibia": pct(scen.tibia, base.tibia),
-            "achilles": pct(scen.achilles, base.achilles),
-        },
-        "disclaimer": base.note,
+        "focus": site,
+        "current": current.to_dict(),
+        "current_focus_index": current.site(site),
+        "recommendations": ranked,
+        "best": ranked[0] if ranked else None,
+        "disclaimer": _DISCLAIMER,
     }
