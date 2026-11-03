@@ -5,6 +5,11 @@ const SITE_LABEL = {
   tibia: "Goleń",
   achilles: "Achilles",
 };
+const SITE_HINT = {
+  pfj: "przód · PFJ",
+  tibia: "piszczel · tibia",
+  achilles: "ścięgno",
+};
 const PREFERRED_SPM = 170;
 
 const $ = (id) => document.getElementById(id);
@@ -196,8 +201,7 @@ function renderBars(aLoads, bLoads) {
     row.className = "bar-row";
     const label = document.createElement("div");
     label.className = "bar-label";
-    label.textContent = SITE_LABEL[site];
-    label.style.color = SITE_COLOR[site];
+    label.innerHTML = `<strong style="color:${SITE_COLOR[site]}">${SITE_LABEL[site]}</strong><small>${SITE_HINT[site]}</small>`;
     const body = document.createElement("div");
     const track = document.createElement("div");
     track.className = "bar-track";

@@ -168,14 +168,40 @@
           <div>
             <h2>Porównanie obciążenia</h2>
             <p class="bar-legend">
-              <span class="key"><i class="key-a"></i> A (start)</span>
-              <span class="key"><i class="key-b"></i> B (zmiana)</span>
+              <span class="key"><i class="key-a"></i> A (start) — przygaszony pasek</span>
+              <span class="key"><i class="key-b"></i> B (zmiana) — jasny pasek</span>
               <span class="key">1,0 = spokojny bieg odniesienia</span>
             </p>
           </div>
           <p id="deltaLine" class="delta-line">—</p>
         </div>
         <p id="verdict" class="verdict">—</p>
+        <div class="chart-legend" aria-label="Legenda wykresu">
+          <p class="chart-legend-title">Co oznaczają wiersze wykresu</p>
+          <ul class="chart-legend-list">
+            <li>
+              <span class="swatch pfj" aria-hidden="true"></span>
+              <div>
+                <strong>Kolano (przód)</strong>
+                <span>okolica rzepki — w badaniach: PFJ</span>
+              </div>
+            </li>
+            <li>
+              <span class="swatch tibia" aria-hidden="true"></span>
+              <div>
+                <strong>Goleń</strong>
+                <span>kość piszczelowa — w badaniach: tibia</span>
+              </div>
+            </li>
+            <li>
+              <span class="swatch achilles" aria-hidden="true"></span>
+              <div>
+                <strong>Achilles</strong>
+                <span>ścięgno nad piętą</span>
+              </div>
+            </li>
+          </ul>
+        </div>
         <div class="bars" id="bars"></div>
         <aside class="tips" id="tips">
           <h3>Co możesz zrobić</h3>
