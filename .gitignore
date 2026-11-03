@@ -22,6 +22,7 @@ models/*.task
 models/**
 !models/.gitkeep
 !models/tissue_surrogate_ridge.json
+!models/extended_injury_heuristic.json
 reports/**
 !reports/.gitkeep
 !reports/*.json
