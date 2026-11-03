@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TissueLoad — running tissue what-if</title>
+    <meta
+      name="description"
+      content="Explore how pace, grade, and cadence shift relative load at the knee (PFJ), tibia, and Achilles."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="hero">
+        <p class="brand">TissueLoad</p>
+        <h1>What if this run loaded a different tissue?</h1>
+        <p class="lede">
+          Pace, hill, and cadence redistribute relative load across PFJ, tibia,
+          and Achilles — heuristic demo or OpenSim-fitted surrogate.
+        </p>
+      </header>
+
+      <section class="controls" aria-label="Scenario controls">
+        <div class="control-grid">
+          <label class="field">
+            <span>Backend</span>
+            <select id="backend">
+              <option value="fitted">Fitted (Van Hooren OpenSim)</option>
+              <option value="heuristic">Heuristic patterns</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Focus</span>
+            <select id="focus">
+              <option value="pfj">PFJ (front of knee)</option>
+              <option value="tibia">Tibia (shin)</option>
+              <option value="achilles">Achilles</option>
+              <option value="any">Hottest site</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Pace A <em id="paceAVal">5.00</em> min/km</span>
+            <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+          </label>
+          <label class="field">
+            <span>Pace B <em id="paceBVal">5.00</em> min/km</span>
+            <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+          </label>
+          <label class="field">
+            <span>Grade A <em id="gradeAVal">0.0°</em></span>
+            <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Grade B <em id="gradeBVal">0.0°</em></span>
+            <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="-4" />
+          </label>
+          <label class="field">
+            <span>Cadence Δ A <em id="cadAVal">+0 spm</em></span>
+            <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
+          </label>
+          <label class="field">
+            <span>Cadence Δ B <em id="cadBVal">+10 spm</em></span>
+            <input id="cadB" type="range" min="-10" max="15" step="1" value="10" />
+          </label>
+        </div>
+        <div class="presets" role="group" aria-label="Presets">
+          <button type="button" data-preset="cadence">+10 spm flat</button>
+          <button type="button" data-preset="downhill">Downhill knee</button>
+          <button type="button" data-preset="uphill">Uphill Achilles</button>
+          <button type="button" data-preset="reset">Reset</button>
+        </div>
+      </section>
+
+      <section class="results" aria-live="polite">
+        <div class="result-head">
+          <h2>Relative load</h2>
+          <p id="deltaLine" class="delta-line">—</p>
+        </div>
+        <div class="bars" id="bars"></div>
+        <aside class="tips" id="tips">
+          <h3>Unload tips</h3>
+          <ul id="tipList"></ul>
+        </aside>
+      </section>
+
+      <footer class="fineprint">
+        <p id="disclaimer">
+          Educational what-if. Not diagnosis. Fitted backend approximates Van Hooren
+          OpenSim tissue trials (OSF 7qbxc); cadence cues in that data are ±10 steps/min.
+        </p>
+        <p class="status" id="status">Loading model…</p>
+      </footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

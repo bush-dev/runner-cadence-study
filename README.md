@@ -56,6 +56,17 @@ python scripts/tissue_whatif.py --backend fitted --pace 5.0 --cadence-pct 0.0588
 
 See [`docs/tissue-surrogate.md`](docs/tissue-surrogate.md).
 
+### TissueLoad UI
+
+Static what-if page (heuristic + fitted model in the browser):
+
+```bash
+python scripts/serve_tissue_ui.py
+# open http://127.0.0.1:8765/
+```
+
+Files: `web/tissue-load/`.
+
 ### 3) RIC offline (no new subjects)
 
 ```bash
