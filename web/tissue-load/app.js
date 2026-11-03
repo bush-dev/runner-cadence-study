@@ -1,6 +1,7 @@
 import {
   MODEL_SITES,
-  LIT_SITES,
+  SOFT_SITES,
+  BONE_SITES,
   SITE_META,
   INJURIES,
   injuryById,
@@ -120,7 +121,13 @@ function recommend(current, estimateFn, focusSite) {
       delta: pct(loads[focusSite], current.loads[focusSite]),
     });
   }
-  if ((focusSite === "pfj" || focusSite === "itb" || focusSite === "plantar") && current.gradeDeg < -1) {
+  if (
+    (focusSite === "pfj" ||
+      focusSite === "itb" ||
+      focusSite === "plantar" ||
+      focusSite === "metatarsal") &&
+    current.gradeDeg < -1
+  ) {
     const loads = estimateFn({
       speedMps: current.speedMps,
       gradeDeg: 0,
@@ -128,7 +135,7 @@ function recommend(current, estimateFn, focusSite) {
     });
     tips.push({
       text: "Spłaszcz zbieg (nachylenie → 0°)",
-      why: "zbieg często dokłada przodowi kolana / ITB / uderzeniu",
+      why: "zbieg często dokłada kolanu / ITB / uderzeniu / śródstopiu",
       delta: pct(loads[focusSite], current.loads[focusSite]),
     });
   }
@@ -136,7 +143,8 @@ function recommend(current, estimateFn, focusSite) {
     (focusSite === "achilles" ||
       focusSite === "tibia" ||
       focusSite === "patellar" ||
-      focusSite === "hamstring") &&
+      focusSite === "hamstring" ||
+      focusSite === "femoral_neck") &&
     current.gradeDeg > 1
   ) {
     const loads = estimateFn({
@@ -196,9 +204,13 @@ function renderBarGroup(root, sites, aLoads, bLoads, title, badge) {
   wrap.className = "bar-group";
   const head = document.createElement("div");
   head.className = "bar-group-head";
-  head.innerHTML = `<h3>${title}</h3><span class="badge ${badge}">${
-    badge === "opensim" ? "OpenSim / Van Hooren" : "literatura · edukacyjnie"
-  }</span>`;
+  const badgeText =
+    badge === "opensim"
+      ? "OpenSim / Van Hooren"
+      : badge === "bone"
+        ? "BSI · literatura · nie diagnoza"
+        : "literatura · edukacyjnie";
+  head.innerHTML = `<h3>${title}</h3><span class="badge ${badge}">${badgeText}</span>`;
   wrap.append(head);
 
   const maxVal = Math.max(...sites.flatMap((s) => [aLoads[s], bLoads[s]]), 1.2);
@@ -242,11 +254,19 @@ function renderBars(aLoads, bLoads) {
   renderBarGroup(root, MODEL_SITES, aLoads, bLoads, "Tkanki z modelu OpenSim", "opensim");
   renderBarGroup(
     root,
-    LIT_SITES,
+    SOFT_SITES,
     aLoads,
     bLoads,
-    "Inne typowe miejsca bólu (wzorzec z literatury)",
+    "Tkanki miękkie (wzorzec z literatury)",
     "literature"
+  );
+  renderBarGroup(
+    root,
+    BONE_SITES,
+    aLoads,
+    bLoads,
+    "Złamania zmęczeniowe — wskaźniki edukacyjne (BSI)",
+    "bone"
   );
 }
 
@@ -537,6 +557,22 @@ async function main() {
         $("cadA").value = 0;
         $("cadB").value = 8;
         $("focus").value = "plantar_f";
+      } else if (p === "bsi") {
+        $("paceA").value = 5;
+        $("paceB").value = 4.5;
+        $("gradeA").value = 0;
+        $("gradeB").value = 0;
+        $("cadA").value = -5;
+        $("cadB").value = 10;
+        $("focus").value = "tibial_bsi";
+      } else if (p === "metatarsal") {
+        $("paceA").value = 5;
+        $("paceB").value = 4.6;
+        $("gradeA").value = 0;
+        $("gradeB").value = -3;
+        $("cadA").value = 0;
+        $("cadB").value = 10;
+        $("focus").value = "metatarsal_bsi";
       } else {
         $("paceA").value = 5;
         $("paceB").value = 5;

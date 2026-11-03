@@ -13,17 +13,22 @@ xlsx targets (columns are PFJ / tibia / Achilles + gastroc/soleus only).
 ## What Model B is
 
 `models/extended_injury_heuristic.json` — versioned **literature-multiplicative**
-relative indices for:
+relative indices (`extended_injury_heuristic_v2`) for:
 
 | Site | Typical pain | Directional cues baked in |
 |------|--------------|---------------------------|
-| `patellar` | ścięgno rzepki | speed ↑, |grade| ↑, cadence ↑ softens |
+| `patellar` | ścięgno rzepki | speed ↑, \|grade\| ↑, cadence ↑ softens |
 | `itb` | bok kolana | downhill ↑, cadence ↑ softens |
 | `plantar` | pięta / łuk | speed ↑, downhill mild ↑, cadence ↑ softens |
 | `hamstring` | tył uda | speed ↑, uphill mild ↑ |
+| `metatarsal` | BSI śródstopia (low-risk) | speed ↑, low cadence ↑, hills/impact cues |
+| `femoral_neck` | BSI szyjki kości udowej (high-risk) | mild speed/hill only — UI stresses bone health |
 
-Sources (orientation, not a meta-analytic fit): Lopes ROI list; Willwacher 2022;
-Heiderscheit step-rate meta; Bertelsen load×capacity; clinical hill/speed patterns.
+**Tibial BSI** uses Model A `tibia` (OpenSim), not a duplicate Model B bar.
+
+Sources: Lopes; Willwacher 2022; Heiderscheit; Bertelsen; Kliethermes 2021 (step rate↔BSI);
+Tenforde 2024 (high/low-risk); Warden/Davis JOSPT; metatarsal SF review 2024.
+Details: [`docs/bone-stress-injuries.md`](bone-stress-injuries.md).
 
 **Honest label in UI:** `literatura · edukacyjnie` — not OpenSim-fitted.
 

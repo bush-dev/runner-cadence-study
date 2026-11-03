@@ -48,23 +48,57 @@
         </ol>
       </section>
 
-      <section class="evidence-split" aria-label="Dwie warstwy dowodów">
+      <section class="evidence-split" aria-label="Warstwy dowodów">
         <article>
           <span class="badge opensim">Warstwa A · OpenSim</span>
           <h2>Kolano (PFJ), goleń, Achilles</h2>
           <p>
-            Względne obciążenie z surrogatu dopasowanego do badań Van Hooren
-            (2024) — tempo, gradient, kadencja.
+            Względne obciążenie z surrogatu Van Hooren (2024) — tempo, gradient,
+            kadencja. Goleń jest też kotwicą dla BSI piszczeli.
           </p>
         </article>
         <article>
           <span class="badge literature">Warstwa B · literatura</span>
-          <h2>ITB, rozcięgno, ścięgno rzepki, tył uda…</h2>
+          <h2>Tkanki miękkie + kości (BSI)</h2>
           <p>
-            Typowe ROI biegaczy (m.in. Lopes / Willwacher) i wzorce kliniczne —
-            pokazane osobno, żeby nie mylić z OpenSim.
+            ITB, rozcięgno, ścięgno rzepki, tył uda oraz edukacyjne wskaźniki
+            złamań zmęczeniowych śródstopia i szyjki kości udowej.
           </p>
         </article>
+      </section>
+
+      <section class="bsi-primer" aria-label="Złamania zmęczeniowe">
+        <h2>Złamania zmęczeniowe (bone stress injury)</h2>
+        <p class="bsi-lede">
+          To nie „naciągnięcie” — to spektrum od reakcji stresowej kości do
+          złamania zmęczeniowego. W UI rozróżniamy lokalizacje, bo rokowanie i
+          postępowanie są inne.
+        </p>
+        <div class="bsi-grid">
+          <article>
+            <span class="badge bone">Low-risk</span>
+            <h3>Piszczel, śródstopie (II/III), fibula</h3>
+            <p>
+              Częściej wiązane z biomechaniką i skokiem treningu. Piszczel
+              liczymy ilościowo (OpenSim); śródstopie — wzorzec z literatury.
+              Prospektywnie niska kadencja wiązała się z wyższym ryzykiem BSI.
+            </p>
+          </article>
+          <article>
+            <span class="badge bone-high">High-risk</span>
+            <h3>Szyjka kości udowej, miednica, kość krzyżowa</h3>
+            <p>
+              Silniej powiązane ze zdrowiem kości (energia, BMD, cykl). Suwaki
+              tempa to słaby proxy — przy podejrzeniu potrzebna ocena medyczna,
+              nie „co jeśli” w przeglądarce.
+            </p>
+          </article>
+        </div>
+        <p class="legend-note">
+          Źródła m.in.: Warden &amp; Davis (JOSPT 2014); Kliethermes et al.
+          (BJSM 2021, step rate); Tenforde et al. (2024, high- vs low-risk);
+          przegląd metatarsal SF (2024); meta Milner/Zifchock (tibial SF).
+        </p>
       </section>
 
       <section class="legend" aria-label="Legenda skali">
@@ -146,6 +180,8 @@
           <button type="button" data-preset="uphill">Podbieg vs Achilles</button>
           <button type="button" data-preset="itb">Zbieg vs ITB</button>
           <button type="button" data-preset="plantar">Szybciej vs rozcięgno</button>
+          <button type="button" data-preset="bsi">Kadencja vs BSI piszczeli</button>
+          <button type="button" data-preset="metatarsal">Tempo vs śródstopie</button>
           <button type="button" data-preset="reset">Wyczyść</button>
         </div>
       </section>
@@ -177,8 +213,15 @@
             <li>
               <span class="swatch plantar" aria-hidden="true"></span>
               <div>
-                <strong>Literatura</strong>
+                <strong>Tkanki miękkie</strong>
                 <span>Ścięgno rzepki · ITB · rozcięgno · tył uda</span>
+              </div>
+            </li>
+            <li>
+              <span class="swatch metatarsal" aria-hidden="true"></span>
+              <div>
+                <strong>BSI (kości)</strong>
+                <span>Śródstopie · szyjka kości udowej (+ piszczel w OpenSim)</span>
               </div>
             </li>
           </ul>
@@ -197,9 +240,9 @@
         <div class="atlas-head">
           <h2>Atlas typowych bólów biegacza</h2>
           <p>
-            Osiem częstych dolegliwości. Kliknij kartę, żeby podpiąć ją pod
-            symulację A/B. Badge mówi, czy mamy pomiar OpenSim, czy tylko wzorzec
-            z literatury.
+            Tkanki miękkie + złamania zmęczeniowe. Kliknij kartę, żeby podpiąć ją
+            pod symulację A/B. Badge mówi, czy mamy pomiar OpenSim, czy wzorzec
+            z literatury (BSI ≠ diagnoza).
           </p>
         </div>
         <div class="injury-atlas" id="injuryAtlas"></div>
@@ -216,11 +259,20 @@
           </p>
         </details>
         <details>
-          <summary>Dlaczego ITB / rozcięgno nie są w OpenSim?</summary>
+          <summary>Dlaczego ITB / rozcięgno / BSI śródstopia nie są w OpenSim?</summary>
           <p>
-            Badanie Van Hooren modelowało trzy lokalizacje: PFJ, tibia, Achilles.
-            Resztę dokładamy uczciwie jako warstwę edukacyjną z innych przeglądów
-            — bez udawania, że to ten sam pipeline.
+            Van Hooren modelował trzy lokalizacje: PFJ, tibia, Achilles. Śródstopie
+            i szyjkę kości udowej dokładamy jako edukacyjne wskaźniki BSI z innych
+            badań — bez udawania tego samego pipeline’u.
+          </p>
+        </details>
+        <details>
+          <summary>Czy słupek BSI mówi, że mam złamanie zmęczeniowe?</summary>
+          <p>
+            Nie. Pokazuje tylko, jak tempo/teren/kadencja zmieniają względny
+            „stres” według wzorca literaturowego (albo OpenSim dla piszczeli).
+            Diagnoza BSI to obraz kliniczny + często obrazowanie — zwłaszcza
+            high-risk (szyjka kości udowej).
           </p>
         </details>
         <details>
@@ -243,8 +295,8 @@
         <p id="disclaimer">
           Narzędzie edukacyjne, nie diagnoza i nie zamiennik fizjoterapii / lekarza.
           OpenSim: Van Hooren et al., Scand J Med Sci Sports 2024 (OSF 7qbxc).
-          Atlas: typowe ROI biegaczy (m.in. Lopes; Willwacher 2022) + wzorce
-          kadencji (Heiderscheit meta). Warstwa literatura ≠ fitted OpenSim.
+          Atlas: ROI biegaczy + BSI (Kliethermes step rate; Tenforde high/low-risk;
+          Warden/Davis; metatarsal SF review). Warstwa literatura ≠ fitted OpenSim.
         </p>
         <p class="status" id="status">Ładowanie modelu…</p>
       </footer>

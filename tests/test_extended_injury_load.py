@@ -1,15 +1,15 @@
 from cadence_study.extended_injury_load import (
+    BONE_SITES,
+    EXTENDED_SITES,
     estimate_extended_injury_load,
     export_extended_model_json,
 )
 
 
-def test_reference_near_one(tmp_path):
+def test_reference_near_one():
     est = estimate_extended_injury_load(speed_mps=3.33, grade_deg=0.0, cadence_delta_pct=0.0)
-    assert est.patellar == 1.0
-    assert est.itb == 1.0
-    assert est.plantar == 1.0
-    assert est.hamstring == 1.0
+    for site in EXTENDED_SITES:
+        assert est.site(site) == 1.0
 
 
 def test_downhill_raises_itb_and_plantar():
@@ -33,9 +33,20 @@ def test_cadence_lowers_sites():
     assert up.plantar < base.plantar
 
 
+def test_bsi_sites_respond_to_speed_and_cadence():
+    easy = estimate_extended_injury_load(speed_mps=3.33, grade_deg=0.0, cadence_delta_pct=0.0)
+    hard = estimate_extended_injury_load(speed_mps=4.5, grade_deg=0.0, cadence_delta_pct=-0.05)
+    soft = estimate_extended_injury_load(speed_mps=4.5, grade_deg=0.0, cadence_delta_pct=0.10)
+    assert hard.metatarsal > easy.metatarsal
+    assert soft.metatarsal < hard.metatarsal
+    assert hard.femoral_neck > easy.femoral_neck
+    assert set(BONE_SITES) == {"metatarsal", "femoral_neck"}
+
+
 def test_export_json(tmp_path):
     path = export_extended_model_json(tmp_path / "extended_injury_heuristic.json")
-    assert path.exists()
     text = path.read_text(encoding="utf-8")
-    assert "literature_multiplicative" in text
-    assert "patellar" in text
+    assert "extended_injury_heuristic_v2" in text
+    assert "metatarsal" in text
+    assert "femoral_neck" in text
+    assert "Kliethermes" in text

@@ -1,9 +1,8 @@
 """Model B — literature-pattern relative load for extra runner injury sites.
 
 Van Hooren OpenSim (Model A) covers PFJ / tibia / Achilles only. This module
-adds educational relative indices for other common running overuse sites
-(Lopes ROI list; Willwacher 2022 BRF review; Heiderscheit cadence meta;
-Bertelsen load×capacity framing).
+adds educational relative indices for other common running overuse sites,
+including bone stress injury (BSI) locations.
 
 Not OpenSim-fitted. Not a clinical predictor. Indices are relative
 (1.0 ≈ 3.33 m/s, 0°, preferred cadence).
@@ -16,7 +15,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Iterable
 
-EXTENDED_SITES: tuple[str, ...] = ("patellar", "itb", "plantar", "hamstring")
+# Soft-tissue / tendon-fascia patterns
+SOFT_SITES: tuple[str, ...] = ("patellar", "itb", "plantar", "hamstring")
+# Bone stress injury patterns (educational; low- vs high-risk framing in UI/docs)
+BONE_SITES: tuple[str, ...] = ("metatarsal", "femoral_neck")
+EXTENDED_SITES: tuple[str, ...] = SOFT_SITES + BONE_SITES
 
 _DEFAULT_PARAMS: dict[str, dict[str, float]] = {
     # Hills + speed → patellar tendon demand (clinical pattern).
@@ -52,22 +55,47 @@ _DEFAULT_PARAMS: dict[str, dict[str, float]] = {
         "floor": 0.4,
         "grade_positive_only": 1.0,
     },
+    # Metatarsal BSI (low-risk bone): distance runners + intensity; low step rate
+    # prospectively linked to BSI (Kliethermes 2021); 2nd/3rd MT common in running.
+    "metatarsal": {
+        "speed_coef": 0.42,
+        "grade_signed_coef": -0.10,
+        "grade_abs_coef": 0.08,
+        "cadence_coef": 1.45,
+        "floor": 0.4,
+    },
+    # Femoral-neck / trabecular “high-risk” BSI: biomechanics weaker than bone
+    # health (LEA / BMD / menstrual). Mild speed/hill cue only — UI stresses
+    # medical red flags over suwaków.
+    "femoral_neck": {
+        "speed_coef": 0.28,
+        "grade_signed_coef": 0.0,
+        "grade_abs_coef": 0.16,
+        "cadence_coef": 0.85,
+        "floor": 0.4,
+    },
 }
 
 _ATTRIBUTION = {
-    "kind": "literature_multiplicative_v1",
+    "kind": "literature_multiplicative_v2",
     "not": "OpenSim / Van Hooren fitted surrogate",
     "sites": list(EXTENDED_SITES),
+    "soft_sites": list(SOFT_SITES),
+    "bone_sites": list(BONE_SITES),
     "sources": [
         "Lopes et al. — common running injury locations (ROI list)",
         "Willwacher et al. 2022 — biomechanical risk factors by ROI (Sports Med)",
         "Heiderscheit meta — step-rate effects on knee/hip mechanics",
         "Bertelsen et al. — training load × tissue capacity framework",
-        "Clinical patterns: ITBS↔downhill; patellar↔hills/speed; PF↔loading rate",
+        "Milner / Zifchock meta — tibial stress fracture biomechanics (mixed GRF evidence)",
+        "Kliethermes et al. 2021 BJSM — lower step rate ↔ higher BSI risk (prospective XC)",
+        "Warden/Davis JOSPT 2014 — bone stress injury management in distance runners",
+        "Tenforde et al. 2024 — high-risk (femoral neck/pelvis) vs low-risk (tibia/MT) BSI",
+        "Metatarsal SF review 2024 — 2nd/3rd MT in distance running; training adaptation",
     ],
     "next_upgrade": (
-        "Derive muscle/JRA proxies from Van Hooren OSF DO outputs "
-        "(quads→patellar, hip abductors/TFL→ITB) when those folders are ingested."
+        "Derive muscle/JRA proxies from Van Hooren OSF DO outputs; "
+        "tibial BSI remains Model A tibia cumulative stress as primary quantitative bar."
     ),
 }
 
@@ -87,11 +115,13 @@ class ExtendedInjuryEstimate:
     itb: float
     plantar: float
     hamstring: float
+    metatarsal: float
+    femoral_neck: float
     speed_mps: float
     grade_deg: float
     cadence_delta_pct: float
     note: str = (
-        "Literature-pattern relative indices (Model B). "
+        "Literature-pattern relative indices (Model B v2, incl. BSI sites). "
         "Educational what-if only — not OpenSim-fitted / not diagnosis."
     )
 
@@ -136,6 +166,8 @@ def estimate_extended_injury_load(
         itb=out["itb"],
         plantar=out["plantar"],
         hamstring=out["hamstring"],
+        metatarsal=out["metatarsal"],
+        femoral_neck=out["femoral_neck"],
         speed_mps=round(speed, 3),
         grade_deg=round(grade, 2),
         cadence_delta_pct=round(d_cad, 4),
@@ -147,13 +179,15 @@ def export_extended_model_json(path: Path | None = None) -> Path:
     dest = path or default_extended_model_path()
     dest.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "model_id": "extended_injury_heuristic_v1",
+        "model_id": "extended_injury_heuristic_v2",
         "kind": "literature_multiplicative",
         "ref_speed_mps": 3.33,
         "ref_grade_deg": 0.0,
         "ref_cadence_delta_pct": 0.0,
         "preferred_spm_for_pct": 170.0,
         "sites": EXTENDED_SITES,
+        "soft_sites": SOFT_SITES,
+        "bone_sites": BONE_SITES,
         "params": _DEFAULT_PARAMS,
         "attribution": _ATTRIBUTION,
     }
