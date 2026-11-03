@@ -368,17 +368,15 @@ function renderFocusCard(injury, focusSite) {
   const meta = SITE_META[focusSite];
   if (!injury) {
     card.innerHTML = `
-      <p class="focus-kicker">Wybrana okolica</p>
-      <h3>${meta.label} ${evidenceBadge(focusSite)}</h3>
-      <p>Brak konkretnego bólu — czytasz sam słupek obciążenia.</p>`;
+      <p class="focus-kicker">Okolica</p>
+      <h3>${meta.label} ${evidenceBadge(focusSite)}</h3>`;
     return;
   }
   card.innerHTML = `
-    <p class="focus-kicker">Wybrany ból → słupek</p>
+    <p class="focus-kicker">Ból → okolica</p>
     <h3>${injury.name} ${evidenceBadge(focusSite, injury)}</h3>
-    <p class="map-line"><strong>${injury.name}</strong> mapuje się na <strong style="color:${meta.color}">${meta.label}</strong>.</p>
-    <p><strong>Gdzie:</strong> ${injury.where}</p>
-    <p><strong>Kiedy dokucza:</strong> ${injury.flares}</p>`;
+    <p class="map-line">Patrzymy na <strong style="color:${meta.color}">${meta.label}</strong></p>
+    <p>${injury.where}</p>`;
 }
 
 function renderBridge(injury, focusSite) {
