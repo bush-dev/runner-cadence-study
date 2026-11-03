@@ -1,5 +1,10 @@
 const SITES = ["pfj", "tibia", "achilles"];
 const SITE_COLOR = { pfj: "var(--pfj)", tibia: "var(--tibia)", achilles: "var(--achilles)" };
+const SITE_LABEL = {
+  pfj: "Kolano",
+  tibia: "Goleń",
+  achilles: "Achilles",
+};
 const PREFERRED_SPM = 170;
 
 const $ = (id) => document.getElementById(id);
@@ -94,6 +99,11 @@ function pct(a, b) {
   return (100 * (a - b)) / b;
 }
 
+function fmtPct(v) {
+  const n = Number.isFinite(v) ? v : 0;
+  return `${n >= 0 ? "+" : ""}${n.toFixed(0)}%`;
+}
+
 function recommend(current, estimateFn, focus) {
   const site = focus === "any" ? hottest(current.loads) : focus;
   const tips = [];
@@ -105,7 +115,8 @@ function recommend(current, estimateFn, focus) {
       cadenceDeltaPct: dSpm / PREFERRED_SPM,
     });
     tips.push({
-      text: `Raise cadence by +${dSpm} spm`,
+      text: `Podnieś kadencję o +${dSpm % 1 ? dSpm.toFixed(1) : dSpm} kroków/min`,
+      why: "krótsze kroki, zwykle lżej na kolanie",
       delta: pct(loads[site], current.loads[site]),
     });
   }
@@ -116,7 +127,8 @@ function recommend(current, estimateFn, focus) {
       cadenceDeltaPct: current.cadSpm / PREFERRED_SPM,
     });
     tips.push({
-      text: "Flatten downhill segments (grade → 0°)",
+      text: "Spłaszcz zbieg (nachylenie → 0°)",
+      why: "zbieg mocno obciąża przód kolana",
       delta: pct(loads[site], current.loads[site]),
     });
   }
@@ -127,7 +139,8 @@ function recommend(current, estimateFn, focus) {
       cadenceDeltaPct: current.cadSpm / PREFERRED_SPM,
     });
     tips.push({
-      text: "Reduce uphill segments (grade → 0°)",
+      text: "Ogranicz podbiegi (nachylenie → 0°)",
+      why: site === "achilles" ? "góra mocniej ciągnie Achillesa" : "góra dokłada goleni",
       delta: pct(loads[site], current.loads[site]),
     });
   }
@@ -138,8 +151,10 @@ function recommend(current, estimateFn, focus) {
       gradeDeg: current.gradeDeg,
       cadenceDeltaPct: current.cadSpm / PREFERRED_SPM,
     });
+    const slowerPace = 1000 / (slower * 60);
     tips.push({
-      text: "Ease pace slightly (−0.25 m/s)",
+      text: `Zwolnij tempo do ~${slowerPace.toFixed(2)} min/km`,
+      why: "niższa prędkość = mniej obciążenia na krok",
       delta: pct(loads[site], current.loads[site]),
     });
   }
@@ -163,11 +178,13 @@ function readScenario(prefix) {
 function syncLabels() {
   $("paceAVal").textContent = Number($("paceA").value).toFixed(2);
   $("paceBVal").textContent = Number($("paceB").value).toFixed(2);
-  $("gradeAVal").textContent = `${Number($("gradeA").value).toFixed(1)}°`;
-  $("gradeBVal").textContent = `${Number($("gradeB").value).toFixed(1)}°`;
-  const fmt = (v) => `${v >= 0 ? "+" : ""}${v} spm`;
-  $("cadAVal").textContent = fmt(Number($("cadA").value));
-  $("cadBVal").textContent = fmt(Number($("cadB").value));
+  const gradeA = Number($("gradeA").value);
+  const gradeB = Number($("gradeB").value);
+  $("gradeAVal").textContent = `${gradeA.toFixed(1)}°`;
+  $("gradeBVal").textContent = `${gradeB.toFixed(1)}°`;
+  const fmtCad = (v) => `${v >= 0 ? "+" : ""}${v} kroków/min`;
+  $("cadAVal").textContent = fmtCad(Number($("cadA").value));
+  $("cadBVal").textContent = fmtCad(Number($("cadB").value));
 }
 
 function renderBars(aLoads, bLoads) {
@@ -179,7 +196,8 @@ function renderBars(aLoads, bLoads) {
     row.className = "bar-row";
     const label = document.createElement("div");
     label.className = "bar-label";
-    label.textContent = site.toUpperCase();
+    label.textContent = SITE_LABEL[site];
+    label.style.color = SITE_COLOR[site];
     const body = document.createElement("div");
     const track = document.createElement("div");
     track.className = "bar-track";
@@ -193,7 +211,9 @@ function renderBars(aLoads, bLoads) {
     const meta = document.createElement("div");
     meta.className = "bar-meta";
     const d = pct(bLoads[site], aLoads[site]);
-    meta.innerHTML = `<span>A ${aLoads[site].toFixed(2)} → B ${bLoads[site].toFixed(2)}</span><span>${d >= 0 ? "+" : ""}${d.toFixed(1)}%</span>`;
+    const sense =
+      Math.abs(d) < 3 ? "prawie bez zmian" : d < 0 ? "lżej w B" : "ciężej w B";
+    meta.innerHTML = `<span>A ${aLoads[site].toFixed(2)} → B ${bLoads[site].toFixed(2)}</span><span>${fmtPct(d)} · ${sense}</span>`;
     body.append(track, meta);
     row.append(label, body);
     root.append(row);
@@ -208,14 +228,48 @@ function renderTips(rec) {
   const ul = $("tipList");
   ul.innerHTML = "";
   if (!rec.tips.length) {
-    ul.innerHTML = "<li>No unload levers left in the demo range.</li>";
+    ul.innerHTML =
+      "<li>W tym zakresie suwaków nie ma już prostego dźwigni odciążenia — spróbuj innego terenu albo tempa.</li>";
     return;
   }
   for (const tip of rec.tips) {
     const li = document.createElement("li");
-    li.innerHTML = `<strong>${tip.text}</strong> → focus ${tip.delta >= 0 ? "+" : ""}${tip.delta.toFixed(1)}%`;
+    const relief =
+      tip.delta < -1
+        ? `ok. ${fmtPct(tip.delta)} obciążenia (${SITE_LABEL[rec.site].toLowerCase()})`
+        : tip.delta > 1
+          ? `raczej nie pomoże (${fmtPct(tip.delta)})`
+          : "efekt niewielki";
+    li.innerHTML = `<strong>${tip.text}</strong> — ${tip.why}. <em>${relief}</em>`;
     ul.append(li);
   }
+}
+
+function buildVerdict(focusSite, dFocus, hotSite, bLoads) {
+  const name = SITE_LABEL[focusSite];
+  const hotName = SITE_LABEL[hotSite];
+  let tone = "neutral";
+  let lead;
+  if (Math.abs(dFocus) < 3) {
+    lead = `Wariant B prawie nie zmienia obciążenia ${name.toLowerCase()} względem A (${fmtPct(dFocus)}).`;
+  } else if (dFocus < 0) {
+    tone = "better";
+    lead = `Wariant B odciąża ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem A.`;
+  } else {
+    tone = "worse";
+    lead = `Wariant B dokłada ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem A.`;
+  }
+  const refNote =
+    bLoads[focusSite] > 1.15
+      ? ` To też powyżej spokojnego biegu odniesienia (1,0 → ${bLoads[focusSite].toFixed(2)}).`
+      : bLoads[focusSite] < 0.9
+        ? ` Względem spokojnego biegu (1,0) ta okolica jest lżejsza (${bLoads[focusSite].toFixed(2)}).`
+        : ` Względem spokojnego biegu (1,0) jesteś blisko normy (${bLoads[focusSite].toFixed(2)}).`;
+  const hotNote =
+    hotSite !== focusSite
+      ? ` Najmocniej w B pracuje teraz: ${hotName.toLowerCase()}.`
+      : "";
+  return { text: lead + refNote + hotNote, tone };
 }
 
 async function main() {
@@ -225,9 +279,9 @@ async function main() {
     const res = await fetch("./tissue_surrogate_ridge.json");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     fittedEstimate = makeFittedPredictor(await res.json());
-    status.textContent = "Fitted model loaded.";
+    status.textContent = "Model z badań załadowany.";
   } catch (err) {
-    status.textContent = `Fitted model missing (${err.message}). Heuristic still works.`;
+    status.textContent = `Brak modelu dokładniejszego (${err.message}). Działa wersja prostsza.`;
     $("backend").value = "heuristic";
   }
 
@@ -249,8 +303,13 @@ async function main() {
     const bLoads = estimate(b);
     const focus = $("focus").value;
     const focusSite = focus === "any" ? hottest(bLoads) : focus;
+    const hotSite = hottest(bLoads);
     const dFocus = pct(bLoads[focusSite], aLoads[focusSite]);
-    $("deltaLine").textContent = `Focus ${focusSite.toUpperCase()}: ${dFocus >= 0 ? "+" : ""}${dFocus.toFixed(1)}% (B vs A). Hottest B: ${hottest(bLoads).toUpperCase()}.`;
+    $("deltaLine").textContent = `${SITE_LABEL[focusSite]}: ${fmtPct(dFocus)} (B względem A)`;
+    const verdict = buildVerdict(focusSite, dFocus, hotSite, bLoads);
+    const verdictEl = $("verdict");
+    verdictEl.textContent = verdict.text;
+    verdictEl.className = `verdict ${verdict.tone === "neutral" ? "" : verdict.tone}`.trim();
     renderBars(aLoads, bLoads);
     const rec = recommend(
       {

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TissueLoad — running tissue what-if</title>
+    <title>TissueLoad — co obciąża kolano, goleń i Achillesa</title>
     <meta
       name="description"
-      content="Explore how pace, grade, and cadence shift relative load at the knee (PFJ), tibia, and Achilles."
+      content="Prosty symulator: tempo, góra/dół i kadencja zmieniają obciążenie kolana, goleni i Achillesa. Dla biegaczy amatorów — nie diagnoza."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,82 +21,220 @@
     <main class="shell">
       <header class="hero">
         <p class="brand">TissueLoad</p>
-        <h1>What if this run loaded a different tissue?</h1>
+        <h1>Zobacz, co bardziej męczy ciało na tym treningu</h1>
         <p class="lede">
-          Pace, hill, and cadence redistribute relative load across PFJ, tibia,
-          and Achilles — heuristic demo or OpenSim-fitted surrogate.
+          Zmień tempo, nachylenie albo kadencję i porównaj dwa warianty biegu.
+          To nie diagnoza — tylko czytelny „co jeśli?”, żeby świadomiej dobrać
+          trening, gdy coś dokucza.
         </p>
       </header>
 
-      <section class="controls" aria-label="Scenario controls">
+      <section class="howto" aria-label="Jak z tego korzystać">
+        <h2>Jak czytać to w 30 sekund</h2>
+        <ol class="howto-steps">
+          <li>
+            <strong>A = Twój zwykły bieg</strong> (tempo, płasko/góra, kadencja).
+          </li>
+          <li>
+            <strong>B = wariant „co jeśli”</strong> — np. więcej kroków albo mniej zbiegów.
+          </li>
+          <li>
+            <strong>Słupki poniżej 1,0</strong> = lżej niż typowy spokojny bieg;
+            <strong>powyżej 1,0</strong> = ciężej dla tej okolicy.
+          </li>
+        </ol>
+      </section>
+
+      <section class="legend" aria-label="Legenda tkanek">
+        <h2>Co oznaczają kolory i liczby</h2>
+        <div class="legend-grid">
+          <article class="legend-item">
+            <span class="swatch pfj" aria-hidden="true"></span>
+            <div>
+              <h3>Kolano (przód)</h3>
+              <p>
+                Okolica pod rzepką — często dokucza na
+                <strong>zbiegach</strong> i przy zbyt „długim” kroku.
+              </p>
+            </div>
+          </article>
+          <article class="legend-item">
+            <span class="swatch tibia" aria-hidden="true"></span>
+            <div>
+              <h3>Goleń / piszczel</h3>
+              <p>
+                Kość piszczelowa — bywa wrażliwa przy
+                <strong>skokach kilometrażu</strong> i twardym terenie.
+              </p>
+            </div>
+          </article>
+          <article class="legend-item">
+            <span class="swatch achilles" aria-hidden="true"></span>
+            <div>
+              <h3>Achilles</h3>
+              <p>
+                Ścięgno nad piętą — zwykle bardziej obciążone na
+                <strong>podbiegach</strong>.
+              </p>
+            </div>
+          </article>
+        </div>
+        <div class="scale" aria-label="Skala obciążenia">
+          <div class="scale-row">
+            <span class="scale-mark low">0,8</span>
+            <span class="scale-mark mid">1,0</span>
+            <span class="scale-mark high">1,2+</span>
+          </div>
+          <div class="scale-bar" aria-hidden="true"></div>
+          <div class="scale-labels">
+            <span>lżej niż spokojny bieg</span>
+            <span>punkt odniesienia</span>
+            <span>wyraźnie ciężej</span>
+          </div>
+        </div>
+        <p class="legend-note">
+          <strong>1,0</strong> ≈ spokojny bieg ~5:00 min/km na płaskim przy Twojej
+          zwykłej kadencji. Porównujesz tylko <em>względnie</em> A vs B — nie „ile
+          Newtonów” i nie ryzyko kontuzji w %.
+        </p>
+      </section>
+
+      <section class="controls" aria-label="Ustawienia scenariusza">
+        <div class="control-intro">
+          <h2>Ułóż dwa warianty biegu</h2>
+          <p>
+            <span class="pill a">A</span> start ·
+            <span class="pill b">B</span> zmiana. Jasny pasek = B, przygaszony = A.
+          </p>
+        </div>
         <div class="control-grid">
           <label class="field">
-            <span>Backend</span>
+            <span>Model</span>
             <select id="backend">
-              <option value="fitted">Fitted (Van Hooren OpenSim)</option>
-              <option value="heuristic">Heuristic patterns</option>
+              <option value="fitted">Dokładniejszy (z badań OpenSim)</option>
+              <option value="heuristic">Prostszy (wzorzec edukacyjny)</option>
             </select>
+            <small>Na start zostaw „dokładniejszy”.</small>
           </label>
           <label class="field">
-            <span>Focus</span>
+            <span>Co Cię interesuje</span>
             <select id="focus">
-              <option value="pfj">PFJ (front of knee)</option>
-              <option value="tibia">Tibia (shin)</option>
+              <option value="pfj">Kolano (przód)</option>
+              <option value="tibia">Goleń</option>
               <option value="achilles">Achilles</option>
-              <option value="any">Hottest site</option>
+              <option value="any">Gdzie jest najciężej w B</option>
             </select>
+            <small>Pod to dopasujemy wskazówki na dole.</small>
           </label>
           <label class="field">
-            <span>Pace A <em id="paceAVal">5.00</em> min/km</span>
+            <span>Tempo A <em id="paceAVal">5.00</em> min/km</span>
             <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
           </label>
           <label class="field">
-            <span>Pace B <em id="paceBVal">5.00</em> min/km</span>
+            <span>Tempo B <em id="paceBVal">5.00</em> min/km</span>
             <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
           </label>
           <label class="field">
-            <span>Grade A <em id="gradeAVal">0.0°</em></span>
+            <span>Nachylenie A <em id="gradeAVal">0.0°</em></span>
             <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
+            <small>− = zbieg, + = podbieg</small>
           </label>
           <label class="field">
-            <span>Grade B <em id="gradeBVal">0.0°</em></span>
+            <span>Nachylenie B <em id="gradeBVal">−4.0°</em></span>
             <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="-4" />
+            <small>− = zbieg, + = podbieg</small>
           </label>
           <label class="field">
-            <span>Cadence Δ A <em id="cadAVal">+0 spm</em></span>
+            <span>Kadencja A <em id="cadAVal">+0 kroków/min</em></span>
             <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
+            <small>Zmiana względem Twojej zwykłej kadencji</small>
           </label>
           <label class="field">
-            <span>Cadence Δ B <em id="cadBVal">+10 spm</em></span>
+            <span>Kadencja B <em id="cadBVal">+10 kroków/min</em></span>
             <input id="cadB" type="range" min="-10" max="15" step="1" value="10" />
+            <small>+10 ≈ częstsze, krótsze kroki</small>
           </label>
         </div>
-        <div class="presets" role="group" aria-label="Presets">
-          <button type="button" data-preset="cadence">+10 spm flat</button>
-          <button type="button" data-preset="downhill">Downhill knee</button>
-          <button type="button" data-preset="uphill">Uphill Achilles</button>
-          <button type="button" data-preset="reset">Reset</button>
+        <div class="presets" role="group" aria-label="Gotowe przykłady">
+          <button type="button" data-preset="cadence">Więcej kroków na płaskim</button>
+          <button type="button" data-preset="downhill">Zbieg vs kolano</button>
+          <button type="button" data-preset="uphill">Podbieg vs Achilles</button>
+          <button type="button" data-preset="reset">Wyczyść</button>
         </div>
       </section>
 
       <section class="results" aria-live="polite">
         <div class="result-head">
-          <h2>Relative load</h2>
+          <div>
+            <h2>Porównanie obciążenia</h2>
+            <p class="bar-legend">
+              <span class="key"><i class="key-a"></i> A (start)</span>
+              <span class="key"><i class="key-b"></i> B (zmiana)</span>
+              <span class="key">1,0 = spokojny bieg odniesienia</span>
+            </p>
+          </div>
           <p id="deltaLine" class="delta-line">—</p>
         </div>
+        <p id="verdict" class="verdict">—</p>
         <div class="bars" id="bars"></div>
         <aside class="tips" id="tips">
-          <h3>Unload tips</h3>
+          <h3>Co możesz zrobić</h3>
+          <p class="tips-intro">
+            Propozycje pod wybrany obszar — od największej ulgi. To wskazówki
+            treningowe, nie zalecenie medyczne.
+          </p>
           <ul id="tipList"></ul>
         </aside>
       </section>
 
+      <section class="faq" aria-label="Najczęstsze pytania">
+        <h2>Pytania, które zwykle padają</h2>
+        <details>
+          <summary>Czy to mówi, że dostanę kontuzję?</summary>
+          <p>
+            Nie. Pokazuje tylko, <em>która okolica dostaje względnie więcej roboty</em>
+            przy danym tempie/terenie/kadencji. Kontuzja zależy też od formy, snu,
+            skoku kilometrów i historii bólu.
+          </p>
+        </details>
+        <details>
+          <summary>Co znaczy „1,0”?</summary>
+          <p>
+            Umowny spokojny bieg na płaskim (~5:00/km) przy Twojej zwykłej kadencji.
+            1,2 ≈ ok. 20% ciężej dla tej okolicy niż ten spokojny bieg; 0,8 ≈ lżej.
+          </p>
+        </details>
+        <details>
+          <summary>Co to jest kadencja?</summary>
+          <p>
+            Ile razy stopa ląduje na minutę. Wyższa kadencja = zwykle krótsze kroki.
+            W praktyce +8…+10 względem Twojej normy bywa łagodniejsze dla kolana —
+            zwłaszcza na zbiegach. Suwak pokazuje zmianę, nie absolutną wartość z zegarka.
+          </p>
+        </details>
+        <details>
+          <summary>Od czego zacząć, jeśli boli kolano na zbiegach?</summary>
+          <p>
+            Kliknij preset „Zbieg vs kolano”, potem w B dodaj +8…+10 kroków/min
+            albo spłaszcz zbieg. Patrz, czy niebieski słupek (kolano) spada względem A.
+          </p>
+        </details>
+        <details>
+          <summary>A vs B — jak to czytać jednym zdaniem?</summary>
+          <p>
+            A to „jak zwykle biegam”, B to „a jak zmienię jedną rzecz”. Jeśli słupek B
+            jest krótszy od A przy wybranym obszarze — ta zmiana odciąża tę okolicę.
+          </p>
+        </details>
+      </section>
+
       <footer class="fineprint">
         <p id="disclaimer">
-          Educational what-if. Not diagnosis. Fitted backend approximates Van Hooren
-          OpenSim tissue trials (OSF 7qbxc); cadence cues in that data are ±10 steps/min.
+          Narzędzie edukacyjne, nie diagnoza i nie zamiennik fizjoterapii / lekarza.
+          Wersja „dokładniejsza” przybliża wyniki badań biomechanicznych (OpenSim /
+          Van Hooren); kadencja w tych danych to zwykle ±10 kroków na minutę.
         </p>
-        <p class="status" id="status">Loading model…</p>
+        <p class="status" id="status">Ładowanie modelu…</p>
       </footer>
     </main>
     <script type="module" src="./app.js"></script>
