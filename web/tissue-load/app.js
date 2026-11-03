@@ -28,6 +28,14 @@ function paceToMps(paceMinPerKm) {
   return 1000 / (paceMinPerKm * 60);
 }
 
+/** 5.95 min/km → "5:57" (how runners read pace). */
+function formatPace(paceMinPerKm) {
+  const totalSec = Math.round(Number(paceMinPerKm) * 60);
+  const mm = Math.floor(totalSec / 60);
+  const ss = totalSec % 60;
+  return `${mm}:${String(ss).padStart(2, "0")}`;
+}
+
 function poly2(speed, grade, cadSpm) {
   const x0 = speed;
   const x1 = grade;
@@ -170,7 +178,7 @@ function recommend(current, estimateFn, focusSite) {
       cadenceDeltaPct: current.cadSpm / base,
     });
     tips.push({
-      text: `Zwolnij do ~${(1000 / (slower * 60)).toFixed(2)} min/km`,
+      text: `Zwolnij do ~${formatPace(1000 / (slower * 60))} /km`,
       why: "mniej obciążenia na krok",
       delta: pct(loads[focusSite], current.loads[focusSite]),
     });
@@ -248,13 +256,13 @@ function sessionDose(relLoad, durationMin, massKg, surface) {
 
 function syncLabels() {
   const you = readYou();
-  $("easyPaceVal").textContent = you.easyPace.toFixed(2);
+  $("easyPaceVal").textContent = formatPace(you.easyPace);
   $("prefCadVal").textContent = String(you.prefCad);
   $("massVal").textContent = String(you.massKg);
   $("durAVal").textContent = String(you.durA);
   $("durBVal").textContent = String(you.durB);
-  $("paceAVal").textContent = Number($("paceA").value).toFixed(2);
-  $("paceBVal").textContent = Number($("paceB").value).toFixed(2);
+  $("paceAVal").textContent = formatPace(Number($("paceA").value));
+  $("paceBVal").textContent = formatPace(Number($("paceB").value));
   $("gradeAVal").textContent = `${Number($("gradeA").value).toFixed(1)}°`;
   $("gradeBVal").textContent = `${Number($("gradeB").value).toFixed(1)}°`;
   const abs = (delta) => {
