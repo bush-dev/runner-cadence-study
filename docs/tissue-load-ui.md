@@ -1,23 +1,26 @@
 # TissueLoad UI
 
-Static browser what-if for relative load on knee (PFJ), shin (tibia), and Achilles.
-Polish UI copy is aimed at amateur runners (legend, scale, FAQ, plain-language verdict).
+Static browser what-if for relative tissue load + amateur-friendly injury atlas (PL).
+
+## Two models
+
+| Layer | Sites | Source |
+|-------|-------|--------|
+| **Model A** | PFJ, tibia, Achilles | Fitted Van Hooren OpenSim surrogate |
+| **Model B** | patellar, ITB, plantar, hamstring | Literature-pattern JSON (`docs/extended-injury-model.md`) |
 
 ## Run
 
 ```bash
+python scripts/export_extended_injury_model.py  # if Model B JSON missing
 python scripts/serve_tissue_ui.py
 # http://127.0.0.1:8765/
 ```
 
 ## Features
 
-- 30-second howto + tissue color legend + 0.8 / 1.0 / 1.2 scale
-- Backend toggle: fitted OpenSim surrogate vs heuristic
-- A/B pace, grade, cadence (± steps/min)
-- Animated relative-load bars with A→B % and plain verdict
-- Focus-site unload tips in everyday Polish
-- Presets: more steps, downhill vs knee, uphill vs Achilles
-- FAQ: injury myth, what 1.0 means, cadence, downhill knee start
+- Pain / injury picker + 8-card atlas (OpenSim vs literature badges)
+- A/B pace, grade, cadence; dual bar groups; plain-language verdict + tips
+- Presets: cadence, downhill knee, uphill Achilles, ITB downhill, plantar speed
 
-Model JSON is vendored at `web/tissue-load/tissue_surrogate_ridge.json`.
+Vendored JSON: `tissue_surrogate_ridge.json`, `extended_injury_heuristic.json`.

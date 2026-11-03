@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TissueLoad — co obciąża kolano, goleń i Achillesa</title>
+    <title>TissueLoad — obciążenie i typowe bóle biegacza</title>
     <meta
       name="description"
-      content="Prosty symulator: tempo, góra/dół i kadencja zmieniają obciążenie kolana, goleni i Achillesa. Dla biegaczy amatorów — nie diagnoza."
+      content="Co jeśli zmienisz tempo, zbieg albo kadencję? OpenSim dla kolana, goleni i Achillesa plus atlas typowych kontuzji biegowych z literatury."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,11 +21,11 @@
     <main class="shell">
       <header class="hero">
         <p class="brand">TissueLoad</p>
-        <h1>Zobacz, co bardziej męczy ciało na tym treningu</h1>
+        <h1>Zobacz, co męczy ciało — i jak to łączy się z typowym bólem</h1>
         <p class="lede">
-          Zmień tempo, nachylenie albo kadencję i porównaj dwa warianty biegu.
-          To nie diagnoza — tylko czytelny „co jeśli?”, żeby świadomiej dobrać
-          trening, gdy coś dokucza.
+          Porównaj dwa warianty biegu (tempo, nachylenie, kadencja). Trzy okolice
+          liczymy z modelu OpenSim; kolejne typowe kontuzje biegaczy dokładamy
+          jako czytelny atlas z literatury — bez udawania diagnozy.
         </p>
       </header>
 
@@ -33,52 +33,42 @@
         <h2>Jak czytać to w 30 sekund</h2>
         <ol class="howto-steps">
           <li>
-            <strong>A = Twój zwykły bieg</strong> (tempo, płasko/góra, kadencja).
+            <strong>Wybierz, co boli</strong> (albo tkankę z modelu) — tipy i
+            werdykt dopasują się do tego.
           </li>
           <li>
-            <strong>B = wariant „co jeśli”</strong> — np. więcej kroków albo mniej zbiegów.
+            <strong>A = zwykły bieg</strong>, <strong>B = „co jeśli”</strong>
+            (więcej kroków, mniej zbiegów, wolniej…).
           </li>
           <li>
-            <strong>Słupki poniżej 1,0</strong> = lżej niż typowy spokojny bieg;
-            <strong>powyżej 1,0</strong> = ciężej dla tej okolicy.
+            <strong>Słupki OpenSim</strong> = ilościowy model z badań;
+            <strong>słupki „literatura”</strong> = edukacyjny wzorzec, nie pomiar
+            z laboratorium.
           </li>
         </ol>
       </section>
 
-      <section class="legend" aria-label="Legenda tkanek">
-        <h2>Co oznaczają kolory i liczby</h2>
-        <div class="legend-grid">
-          <article class="legend-item">
-            <span class="swatch pfj" aria-hidden="true"></span>
-            <div>
-              <h3>Kolano (przód)</h3>
-              <p>
-                Okolica pod rzepką — często dokucza na
-                <strong>zbiegach</strong> i przy zbyt „długim” kroku.
-              </p>
-            </div>
-          </article>
-          <article class="legend-item">
-            <span class="swatch tibia" aria-hidden="true"></span>
-            <div>
-              <h3>Goleń / piszczel</h3>
-              <p>
-                Kość piszczelowa — bywa wrażliwa przy
-                <strong>skokach kilometrażu</strong> i twardym terenie.
-              </p>
-            </div>
-          </article>
-          <article class="legend-item">
-            <span class="swatch achilles" aria-hidden="true"></span>
-            <div>
-              <h3>Achilles</h3>
-              <p>
-                Ścięgno nad piętą — zwykle bardziej obciążone na
-                <strong>podbiegach</strong>.
-              </p>
-            </div>
-          </article>
-        </div>
+      <section class="evidence-split" aria-label="Dwie warstwy dowodów">
+        <article>
+          <span class="badge opensim">Warstwa A · OpenSim</span>
+          <h2>Kolano (PFJ), goleń, Achilles</h2>
+          <p>
+            Względne obciążenie z surrogatu dopasowanego do badań Van Hooren
+            (2024) — tempo, gradient, kadencja.
+          </p>
+        </article>
+        <article>
+          <span class="badge literature">Warstwa B · literatura</span>
+          <h2>ITB, rozcięgno, ścięgno rzepki, tył uda…</h2>
+          <p>
+            Typowe ROI biegaczy (m.in. Lopes / Willwacher) i wzorce kliniczne —
+            pokazane osobno, żeby nie mylić z OpenSim.
+          </p>
+        </article>
+      </section>
+
+      <section class="legend" aria-label="Legenda skali">
+        <h2>Skala liczb (obie warstwy)</h2>
         <div class="scale" aria-label="Skala obciążenia">
           <div class="scale-row">
             <span class="scale-mark low">0,8</span>
@@ -94,8 +84,8 @@
         </div>
         <p class="legend-note">
           <strong>1,0</strong> ≈ spokojny bieg ~5:00 min/km na płaskim przy Twojej
-          zwykłej kadencji. Porównujesz tylko <em>względnie</em> A vs B — nie „ile
-          Newtonów” i nie ryzyko kontuzji w %.
+          zwykłej kadencji. Porównujesz A vs B względnie — nie „ryzyko kontuzji
+          w %”.
         </p>
       </section>
 
@@ -109,22 +99,17 @@
         </div>
         <div class="control-grid">
           <label class="field">
-            <span>Model</span>
+            <span>Model OpenSim</span>
             <select id="backend">
-              <option value="fitted">Dokładniejszy (z badań OpenSim)</option>
-              <option value="heuristic">Prostszy (wzorzec edukacyjny)</option>
+              <option value="fitted">Dokładniejszy (fitted surrogate)</option>
+              <option value="heuristic">Prostszy wzorzec edukacyjny</option>
             </select>
-            <small>Na start zostaw „dokładniejszy”.</small>
+            <small>Dotyczy kolana / goleni / Achillesa.</small>
           </label>
           <label class="field">
-            <span>Co Cię interesuje</span>
-            <select id="focus">
-              <option value="pfj">Kolano (przód)</option>
-              <option value="tibia">Goleń</option>
-              <option value="achilles">Achilles</option>
-              <option value="any">Gdzie jest najciężej w B</option>
-            </select>
-            <small>Pod to dopasujemy wskazówki na dole.</small>
+            <span>Co Cię boli / interesuje</span>
+            <select id="focus"></select>
+            <small>Lista obejmuje tkanki + typowe kontuzje.</small>
           </label>
           <label class="field">
             <span>Tempo A <em id="paceAVal">5.00</em> min/km</span>
@@ -156,48 +141,44 @@
           </label>
         </div>
         <div class="presets" role="group" aria-label="Gotowe przykłady">
-          <button type="button" data-preset="cadence">Więcej kroków na płaskim</button>
+          <button type="button" data-preset="cadence">Więcej kroków</button>
           <button type="button" data-preset="downhill">Zbieg vs kolano</button>
           <button type="button" data-preset="uphill">Podbieg vs Achilles</button>
+          <button type="button" data-preset="itb">Zbieg vs ITB</button>
+          <button type="button" data-preset="plantar">Szybciej vs rozcięgno</button>
           <button type="button" data-preset="reset">Wyczyść</button>
         </div>
       </section>
 
-      <section class="results" aria-live="polite">
+      <section class="results" id="results" aria-live="polite">
         <div class="result-head">
           <div>
             <h2>Porównanie obciążenia</h2>
             <p class="bar-legend">
-              <span class="key"><i class="key-a"></i> A (start) — przygaszony pasek</span>
-              <span class="key"><i class="key-b"></i> B (zmiana) — jasny pasek</span>
+              <span class="key"><i class="key-a"></i> A (start)</span>
+              <span class="key"><i class="key-b"></i> B (zmiana)</span>
               <span class="key">1,0 = spokojny bieg odniesienia</span>
             </p>
           </div>
           <p id="deltaLine" class="delta-line">—</p>
         </div>
         <p id="verdict" class="verdict">—</p>
-        <div class="chart-legend" aria-label="Legenda wykresu">
-          <p class="chart-legend-title">Co oznaczają wiersze wykresu</p>
-          <ul class="chart-legend-list">
+        <aside class="injury-panel" id="injuryPanel"></aside>
+        <div class="chart-legend" aria-label="Legenda warstw">
+          <p class="chart-legend-title">Dwie warstwy na wykresie</p>
+          <ul class="chart-legend-list chart-legend-tiers">
             <li>
               <span class="swatch pfj" aria-hidden="true"></span>
               <div>
-                <strong>Kolano (przód)</strong>
-                <span>okolica rzepki — w badaniach: PFJ</span>
+                <strong>OpenSim</strong>
+                <span>Kolano · Goleń · Achilles — ilościowy surrogat</span>
               </div>
             </li>
             <li>
-              <span class="swatch tibia" aria-hidden="true"></span>
+              <span class="swatch plantar" aria-hidden="true"></span>
               <div>
-                <strong>Goleń</strong>
-                <span>kość piszczelowa — w badaniach: tibia</span>
-              </div>
-            </li>
-            <li>
-              <span class="swatch achilles" aria-hidden="true"></span>
-              <div>
-                <strong>Achilles</strong>
-                <span>ścięgno nad piętą</span>
+                <strong>Literatura</strong>
+                <span>Ścięgno rzepki · ITB · rozcięgno · tył uda</span>
               </div>
             </li>
           </ul>
@@ -205,12 +186,23 @@
         <div class="bars" id="bars"></div>
         <aside class="tips" id="tips">
           <h3>Co możesz zrobić</h3>
-          <p class="tips-intro">
-            Propozycje pod wybrany obszar — od największej ulgi. To wskazówki
-            treningowe, nie zalecenie medyczne.
+          <p class="tips-intro" id="tipsIntro">
+            Propozycje pod wybrany obszar — od największej ulgi.
           </p>
           <ul id="tipList"></ul>
         </aside>
+      </section>
+
+      <section class="atlas" aria-label="Atlas kontuzji">
+        <div class="atlas-head">
+          <h2>Atlas typowych bólów biegacza</h2>
+          <p>
+            Osiem częstych dolegliwości. Kliknij kartę, żeby podpiąć ją pod
+            symulację A/B. Badge mówi, czy mamy pomiar OpenSim, czy tylko wzorzec
+            z literatury.
+          </p>
+        </div>
+        <div class="injury-atlas" id="injuryAtlas"></div>
       </section>
 
       <section class="faq" aria-label="Najczęstsze pytania">
@@ -218,38 +210,31 @@
         <details>
           <summary>Czy to mówi, że dostanę kontuzję?</summary>
           <p>
-            Nie. Pokazuje tylko, <em>która okolica dostaje względnie więcej roboty</em>
-            przy danym tempie/terenie/kadencji. Kontuzja zależy też od formy, snu,
-            skoku kilometrów i historii bólu.
+            Nie. Pokazuje względne obciążenie / wzorce, nie ryzyko w procentach.
+            Kontuzja zależy też od formy, snu, skoku kilometrów i historii bólu
+            (Bertelsen: load × capacity).
+          </p>
+        </details>
+        <details>
+          <summary>Dlaczego ITB / rozcięgno nie są w OpenSim?</summary>
+          <p>
+            Badanie Van Hooren modelowało trzy lokalizacje: PFJ, tibia, Achilles.
+            Resztę dokładamy uczciwie jako warstwę edukacyjną z innych przeglądów
+            — bez udawania, że to ten sam pipeline.
           </p>
         </details>
         <details>
           <summary>Co znaczy „1,0”?</summary>
           <p>
             Umowny spokojny bieg na płaskim (~5:00/km) przy Twojej zwykłej kadencji.
-            1,2 ≈ ok. 20% ciężej dla tej okolicy niż ten spokojny bieg; 0,8 ≈ lżej.
+            1,2 ≈ ok. 20% ciężej dla tej okolicy niż ten spokojny bieg.
           </p>
         </details>
         <details>
-          <summary>Co to jest kadencja?</summary>
+          <summary>Od czego zacząć przy bólu boku kolana?</summary>
           <p>
-            Ile razy stopa ląduje na minutę. Wyższa kadencja = zwykle krótsze kroki.
-            W praktyce +8…+10 względem Twojej normy bywa łagodniejsze dla kolana —
-            zwłaszcza na zbiegach. Suwak pokazuje zmianę, nie absolutną wartość z zegarka.
-          </p>
-        </details>
-        <details>
-          <summary>Od czego zacząć, jeśli boli kolano na zbiegach?</summary>
-          <p>
-            Kliknij preset „Zbieg vs kolano”, potem w B dodaj +8…+10 kroków/min
-            albo spłaszcz zbieg. Patrz, czy niebieski słupek (kolano) spada względem A.
-          </p>
-        </details>
-        <details>
-          <summary>A vs B — jak to czytać jednym zdaniem?</summary>
-          <p>
-            A to „jak zwykle biegam”, B to „a jak zmienię jedną rzecz”. Jeśli słupek B
-            jest krótszy od A przy wybranym obszarze — ta zmiana odciąża tę okolicę.
+            Preset „Zbieg vs ITB”, potem w B dodaj kroki. To warstwa literatura —
+            warto też pomyśleć o sile bioder / fizjo, nie tylko o suwakach.
           </p>
         </details>
       </section>
@@ -257,8 +242,9 @@
       <footer class="fineprint">
         <p id="disclaimer">
           Narzędzie edukacyjne, nie diagnoza i nie zamiennik fizjoterapii / lekarza.
-          Wersja „dokładniejsza” przybliża wyniki badań biomechanicznych (OpenSim /
-          Van Hooren); kadencja w tych danych to zwykle ±10 kroków na minutę.
+          OpenSim: Van Hooren et al., Scand J Med Sci Sports 2024 (OSF 7qbxc).
+          Atlas: typowe ROI biegaczy (m.in. Lopes; Willwacher 2022) + wzorce
+          kadencji (Heiderscheit meta). Warstwa literatura ≠ fitted OpenSim.
         </p>
         <p class="status" id="status">Ładowanie modelu…</p>
       </footer>

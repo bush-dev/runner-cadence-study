@@ -1,0 +1,63 @@
+{
+  "model_id": "extended_injury_heuristic_v1",
+  "kind": "literature_multiplicative",
+  "ref_speed_mps": 3.33,
+  "ref_grade_deg": 0.0,
+  "ref_cadence_delta_pct": 0.0,
+  "preferred_spm_for_pct": 170.0,
+  "sites": [
+    "patellar",
+    "itb",
+    "plantar",
+    "hamstring"
+  ],
+  "params": {
+    "patellar": {
+      "speed_coef": 0.45,
+      "grade_signed_coef": 0.0,
+      "grade_abs_coef": 0.2,
+      "cadence_coef": 1.15,
+      "floor": 0.4
+    },
+    "itb": {
+      "speed_coef": 0.15,
+      "grade_signed_coef": -0.32,
+      "grade_abs_coef": 0.0,
+      "cadence_coef": 1.35,
+      "floor": 0.4
+    },
+    "plantar": {
+      "speed_coef": 0.35,
+      "grade_signed_coef": -0.12,
+      "grade_abs_coef": 0.0,
+      "cadence_coef": 1.25,
+      "floor": 0.4
+    },
+    "hamstring": {
+      "speed_coef": 0.55,
+      "grade_signed_coef": 0.12,
+      "grade_abs_coef": 0.0,
+      "cadence_coef": 0.9,
+      "floor": 0.4,
+      "grade_positive_only": 1.0
+    }
+  },
+  "attribution": {
+    "kind": "literature_multiplicative_v1",
+    "not": "OpenSim / Van Hooren fitted surrogate",
+    "sites": [
+      "patellar",
+      "itb",
+      "plantar",
+      "hamstring"
+    ],
+    "sources": [
+      "Lopes et al. \u2014 common running injury locations (ROI list)",
+      "Willwacher et al. 2022 \u2014 biomechanical risk factors by ROI (Sports Med)",
+      "Heiderscheit meta \u2014 step-rate effects on knee/hip mechanics",
+      "Bertelsen et al. \u2014 training load \u00d7 tissue capacity framework",
+      "Clinical patterns: ITBS\u2194downhill; patellar\u2194hills/speed; PF\u2194loading rate"
+    ],
+    "next_upgrade": "Derive muscle/JRA proxies from Van Hooren OSF DO outputs (quads\u2192patellar, hip abductors/TFL\u2192ITB) when those folders are ingested."
+  }
+}
