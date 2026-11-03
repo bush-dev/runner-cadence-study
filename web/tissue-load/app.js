@@ -265,41 +265,49 @@ function syncLabels() {
   $("cadBVal").textContent = abs($("cadB").value);
 }
 
-function renderReality({ focusSite, aPers, bPers, doseA, doseB, you, injury }) {
-  const box = $("realityBox");
+function renderDeltaBoard({ focusSite, aPers, bPers, doseA, doseB }) {
   const dLoad = pct(bPers[focusSite], aPers[focusSite]);
   const dDose = pct(doseB, doseA);
-  const name = SITE_META[focusSite].label;
-  const kmNote =
-    you.kmWeek === "up_40"
-      ? "Tydzień mocno powyżej normy — nawet „OK” technika może przeciążyć przy skoku km."
-      : you.kmWeek === "up_20_40"
-        ? "Tydzień +20–40% km: dawka sesji waży więcej niż sam słupek na krok."
-        : you.kmWeek === "up_10_20"
-          ? "Lekki wzrost km — pilnuj, by B nie dawało jednocześnie wyższej dawki i tempa."
-          : "Kilometraż tygodnia w normie lub niżej.";
-  const painNote =
-    you.painNow === "during"
-      ? " Ból w trakcie: traktuj odciążenie B jako priorytet, nie eksperyment."
-      : you.painNow === "after"
-        ? " Ból po biegu: nie dokładaj dawki (czas × intensywność) tydzień do tygodnia."
-        : you.painNow === "warmup"
-          ? " Ból tylko na rozgrzewce: i tak unikaj skoku dawki."
-          : "";
-  const warn =
-    (you.kmWeek === "up_20_40" || you.kmWeek === "up_40") && doseB > doseA * 1.05
-      ? `<p class="reality-warn">Uwaga: skok kilometrów + wyższa dawka w B — to częstszy scenariusz przeciążenia niż sam zbieg.</p>`
-      : injury?.category === "bone" && you.painNow !== "none"
-        ? `<p class="reality-warn">Przy podejrzeniu BSI liczby tu są tylko orientacją — decyzje medyczne poza suwakami.</p>`
-        : "";
-  box.innerHTML = `
-    <p class="reality-kicker">Odczyt bliższy Twojej rzeczywistości</p>
-    <ul>
-      <li><strong>Obciążenie ${name}:</strong> A ${aPers[focusSite].toFixed(2)} → B ${bPers[focusSite].toFixed(2)} (${fmtPct(dLoad)} vs Twój easy)</li>
-      <li><strong>Dawka sesji:</strong> A ${doseA.toFixed(2)} → B ${doseB.toFixed(2)} (${fmtPct(dDose)}; czas × obciążenie × masa × nawierzchnia)</li>
-      <li>${kmNote}${painNote}</li>
-    </ul>
-    ${warn}`;
+  const loadClass = Math.abs(dLoad) < 3 ? "flat" : dLoad < 0 ? "down" : "up";
+  const doseClass = Math.abs(dDose) < 3 ? "flat" : dDose < 0 ? "down" : "up";
+  $("deltaBoard").innerHTML = `
+    <div class="delta-col">
+      <span class="delta-label">Jak zwykle</span>
+      <strong>${aPers[focusSite].toFixed(2)}</strong>
+      <small>obciążenie · Twój easy = 1,0</small>
+    </div>
+    <div class="delta-mid ${loadClass}">
+      <span>${fmtPct(dLoad)}</span>
+      <small>różnica</small>
+    </div>
+    <div class="delta-col">
+      <span class="delta-label">Co jeśli</span>
+      <strong>${bPers[focusSite].toFixed(2)}</strong>
+      <small>ta sama okolica</small>
+    </div>
+    <div class="delta-dose ${doseClass}">
+      <span>Dawka sesji ${fmtPct(dDose)}</span>
+      <small>zwykle ${doseA.toFixed(2)} · co jeśli ${doseB.toFixed(2)}</small>
+    </div>`;
+}
+
+function renderReality({ you, injury }) {
+  const box = $("realityBox");
+  const bits = [];
+  if (you.kmWeek === "up_40") bits.push("Ten tydzień mocno powyżej normy km.");
+  else if (you.kmWeek === "up_20_40") bits.push("Km +20–40%: dawka sesji waży mocniej niż sam słupek.");
+  else if (you.kmWeek === "up_10_20") bits.push("Lekki wzrost km — unikaj dokładania tempa i czasu naraz.");
+  if (you.painNow === "during") bits.push("Przy bólu w trakcie priorytetem jest odciążenie, nie eksperyment.");
+  else if (you.painNow === "after") bits.push("Ból po biegu: nie dokładaj dawki tydzień do tygodnia.");
+  else if (you.painNow === "warmup") bits.push("Ból na rozgrzewce: i tak pilnuj skoku dawki.");
+  if (injury?.category === "bone" && you.painNow !== "none") {
+    bits.push("Przy podejrzeniu BSI te liczby są tylko orientacją.");
+  }
+  if (!bits.length) {
+    box.innerHTML = `<p class="reality-note">Tydzień i objawy w normie — czytaj głównie różnicę „jak zwykle / co jeśli”.</p>`;
+    return;
+  }
+  box.innerHTML = `<ul>${bits.map((b) => `<li>${b}</li>`).join("")}</ul>`;
 }
 
 function appendBarRow(parent, site, aLoads, bLoads, maxVal, focused) {
@@ -322,8 +330,8 @@ function appendBarRow(parent, site, aLoads, bLoads, maxVal, focused) {
   const info = document.createElement("div");
   info.className = "bar-meta";
   const d = pct(bLoads[site], aLoads[site]);
-  const sense = Math.abs(d) < 3 ? "≈ bez zmian" : d < 0 ? "lżej w B" : "ciężej w B";
-  info.innerHTML = `<span>A ${aLoads[site].toFixed(2)} → B ${bLoads[site].toFixed(2)}</span><span>${fmtPct(d)} · ${sense}</span>`;
+  const sense = Math.abs(d) < 3 ? "prawie to samo" : d < 0 ? "lżej po zmianie" : "ciężej po zmianie";
+  info.innerHTML = `<span>zwykle ${aLoads[site].toFixed(2)} · co jeśli ${bLoads[site].toFixed(2)}</span><span>${fmtPct(d)} · ${sense}</span>`;
   body.append(track, info);
   row.append(label, body);
   parent.append(row);
@@ -338,7 +346,8 @@ function renderBars(aLoads, bLoads, focusSite) {
   root.innerHTML = "";
   const primary = document.createElement("div");
   primary.className = "bar-group primary";
-  primary.innerHTML = `<div class="bar-group-head"><h3>Okolica powiązana z wybranym bólem</h3>${evidenceBadge(focusSite)}</div>`;
+  primary.innerHTML = `<div class="bar-group-head"><h3>Obciążenie okolicy</h3>${evidenceBadge(focusSite)}</div>
+    <p class="bar-key"><i class="key-a"></i> zwykle (przygaszony) · <i class="key-b"></i> co jeśli (jasny)</p>`;
   const maxFocus = Math.max(aLoads[focusSite], bLoads[focusSite], 1.2);
   appendBarRow(primary, focusSite, aLoads, bLoads, maxFocus, true);
   root.append(primary);
@@ -374,14 +383,13 @@ function renderFocusCard(injury, focusSite) {
 
 function renderBridge(injury, focusSite) {
   const meta = SITE_META[focusSite];
+  const src = meta.tier === "opensim" ? "OpenSim" : "literatura";
   const el = $("bridge");
   if (!injury) {
-    el.innerHTML = `Czytasz okolicę <strong style="color:${meta.color}">${meta.label}</strong> na wykresie poniżej.`;
+    el.innerHTML = `Porównujemy okolicę <strong style="color:${meta.color}">${meta.label}</strong> (${src}).`;
     return;
   }
-  el.innerHTML = `Ból <strong>${injury.name}</strong> → słupek <strong style="color:${meta.color}">${meta.label}</strong> (${
-    SITE_META[focusSite].tier === "opensim" ? "OpenSim" : "literatura"
-  }). Reszta okolic jest schowana.`;
+  el.innerHTML = `<strong>${injury.name}</strong> → czytamy <strong style="color:${meta.color}">${meta.label}</strong> · ${src}`;
 }
 
 function renderChips(activeId) {
@@ -402,35 +410,39 @@ function renderChips(activeId) {
 }
 
 function renderTips(tips, focusSite, injury) {
-  const ul = $("tipList");
-  ul.innerHTML = "";
-  $("tipsIntro").textContent = injury
-    ? `Najpierw dźwignie A/B dla „${injury.name}”, potem kontekst kliniczny.`
-    : "Dźwignie pod wybraną okolicę — od największej ulgi.";
+  const mount = $("tipsMount");
+  const label = SITE_META[focusSite]?.label?.toLowerCase() || focusSite;
+  const leverItems = tips.length
+    ? tips
+        .map((tip) => {
+          const relief =
+            tip.delta < -1
+              ? `${fmtPct(tip.delta)} na ${label}`
+              : tip.delta > 1
+                ? `raczej nie ulży (${fmtPct(tip.delta)})`
+                : "efekt mały";
+          return `<li><strong>${tip.text}</strong><span>${tip.why} · ${relief}</span></li>`;
+        })
+        .join("")
+    : "<li><strong>Brak prostej dźwigni</strong><span>W tym zakresie suwaków niewiele się zmienia.</span></li>";
 
-  if (injury) {
-    for (const t of injury.tips.slice(0, 2)) {
-      const li = document.createElement("li");
-      li.innerHTML = `<strong>Kontekst:</strong> ${t}`;
-      ul.append(li);
-    }
-  }
-  if (!tips.length) {
-    ul.insertAdjacentHTML("beforeend", "<li>Brak prostej dźwigni w tym zakresie suwaków.</li>");
-    return;
-  }
-  for (const tip of tips) {
-    const li = document.createElement("li");
-    const label = SITE_META[focusSite]?.label?.toLowerCase() || focusSite;
-    const relief =
-      tip.delta < -1
-        ? `${fmtPct(tip.delta)} na ${label}`
-        : tip.delta > 1
-          ? `raczej nie pomoże (${fmtPct(tip.delta)})`
-          : "efekt niewielki";
-    li.innerHTML = `<strong>${tip.text}</strong> — ${tip.why}. <em>${relief}</em>`;
-    ul.append(li);
-  }
+  const practice = injury
+    ? injury.tips
+        .slice(0, 2)
+        .map((t) => `<li>${t}</li>`)
+        .join("")
+    : "<li>Wybierz ból wyżej, żeby dostać wskazówki praktyczne pod objaw.</li>";
+
+  mount.innerHTML = `
+    <div class="tip-block">
+      <h3>Zmiany w „co jeśli”</h3>
+      <p class="tips-intro">Sugestie z suwaków — od największej ulgi dla ${label}.</p>
+      <ul class="tip-levers">${leverItems}</ul>
+    </div>
+    <div class="tip-block">
+      <h3>Na treningu</h3>
+      <ul class="tip-practice">${practice}</ul>
+    </div>`;
 }
 
 function buildVerdict(focusSite, dFocus, injury, dDose) {
@@ -438,20 +450,19 @@ function buildVerdict(focusSite, dFocus, injury, dDose) {
   let tone = "neutral";
   let lead;
   if (Math.abs(dFocus) < 3) {
-    lead = `B prawie nie zmienia obciążenia (${name}): ${fmtPct(dFocus)} vs Twój easy.`;
+    lead = `„Co jeśli” prawie nie zmienia obciążenia (${name}): ${fmtPct(dFocus)}.`;
   } else if (dFocus < 0) {
     tone = "better";
-    lead = `B odciąża ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem A (skala: Twój easy = 1,0).`;
+    lead = `„Co jeśli” odciąża ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem „jak zwykle”.`;
   } else {
     tone = "worse";
-    lead = `B dokłada ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem A (skala: Twój easy = 1,0).`;
+    lead = `„Co jeśli” dokłada ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem „jak zwykle”.`;
   }
   if (Number.isFinite(dDose) && Math.abs(dDose - dFocus) > 8) {
-    lead += ` Dawka sesji zmienia się o ${fmtPct(dDose)} — czas/masa/nawierzchnia też liczą się.`;
+    lead += ` Dawka sesji: ${fmtPct(dDose)}.`;
     if (dDose > 5 && tone !== "worse") tone = "worse";
     if (dDose < -5 && dFocus < 0) tone = "better";
   }
-  if (injury) lead += ` Odczyt pod „${injury.name}”.`;
   return { text: lead, tone };
 }
 
@@ -560,15 +571,14 @@ async function main() {
     renderChips(focusValue);
     renderBridge(injury, focusSite);
     renderFocusCard(injury, focusSite);
-    renderReality({
+    renderDeltaBoard({
       focusSite,
       aPers: aLoads,
       bPers: bLoads,
       doseA,
       doseB,
-      you,
-      injury,
     });
+    renderReality({ you, injury });
     renderBars(aLoads, bLoads, focusSite);
     $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
     const tips = recommend(
