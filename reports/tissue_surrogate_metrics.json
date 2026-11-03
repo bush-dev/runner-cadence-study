@@ -1,0 +1,47 @@
+{
+  "model_path": "models/tissue_surrogate_ridge.json",
+  "n_rows": 176,
+  "metrics": {
+    "targets": {
+      "pfj_rel_cum": {
+        "r2_in_sample": 0.7449735419648336,
+        "mae_in_sample": 0.6697417319017753,
+        "mae_log_in_sample": 0.3277856840819671
+      },
+      "tibia_rel_cum": {
+        "r2_in_sample": 0.39798413107656394,
+        "mae_in_sample": 0.3295524721713177,
+        "mae_log_in_sample": 0.266621090450557
+      },
+      "achilles_rel_cum": {
+        "r2_in_sample": 0.6728133064526403,
+        "mae_in_sample": 3.4403114724439856,
+        "mae_log_in_sample": 0.7360457680346303
+      }
+    },
+    "loso": {
+      "pfj_rel_cum": {
+        "r2": 0.7259044175225104,
+        "mae": 0.6916885880999101,
+        "n_subjects": 16
+      },
+      "tibia_rel_cum": {
+        "r2": 0.3476362812233248,
+        "mae": 0.3421298215180084,
+        "n_subjects": 16
+      },
+      "achilles_rel_cum": {
+        "r2": 0.6586430463257245,
+        "mae": 3.5266186572078833,
+        "n_subjects": 16
+      }
+    }
+  },
+  "attribution": {
+    "dataset": "Van Hooren OSF 7qbxc tissue loading (OpenSim-derived)",
+    "doi": "10.17605/OSF.IO/7QBXC",
+    "paper": "Van Hooren et al., Scand J Med Sci Sports 2024",
+    "target": "within-subject relative cumulative weighted impulse vs 3.33 m/s flat preferred",
+    "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
+  }
+}

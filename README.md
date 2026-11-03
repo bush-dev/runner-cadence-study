@@ -47,6 +47,15 @@ python scripts/tissue_whatif.py --mode recommend --pace 5.0 --grade-pct -8 --foc
 
 Details: [`docs/tissue-whatif.md`](docs/tissue-whatif.md).
 
+**Fitted backend** (ridge surrogate on Van Hooren OpenSim tissue trials):
+
+```bash
+# after download/build/train — or use committed models/tissue_surrogate_ridge.json
+python scripts/tissue_whatif.py --backend fitted --pace 5.0 --cadence-pct 0.0588 --focus pfj
+```
+
+See [`docs/tissue-surrogate.md`](docs/tissue-surrogate.md).
+
 ### 3) RIC offline (no new subjects)
 
 ```bash

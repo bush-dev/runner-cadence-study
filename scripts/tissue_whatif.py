@@ -106,6 +106,12 @@ def main() -> int:
         default=0.0,
         help="baseline cadence delta for compare mode (default preferred=0)",
     )
+    p.add_argument(
+        "--backend",
+        choices=["heuristic", "fitted"],
+        default="heuristic",
+        help="heuristic patterns or Van Hooren OpenSim ridge surrogate",
+    )
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
 
@@ -113,7 +119,9 @@ def main() -> int:
     grade = _resolve_grade(args)
 
     if args.mode == "sweep-cadence":
-        rows = sweep_cadence(speed_mps=speed, grade_deg=grade, focus=args.focus)
+        rows = sweep_cadence(
+            speed_mps=speed, grade_deg=grade, focus=args.focus, backend=args.backend
+        )
         payload = {
             "mode": "sweep-cadence",
             "speed_mps": speed,
@@ -141,7 +149,10 @@ def main() -> int:
 
     if args.mode == "sweep-grade":
         rows = sweep_grade(
-            speed_mps=speed, cadence_delta_pct=args.cadence_pct, focus=args.focus
+            speed_mps=speed,
+            cadence_delta_pct=args.cadence_pct,
+            focus=args.focus,
+            backend=args.backend,
         )
         payload = {
             "mode": "sweep-grade",
@@ -178,6 +189,7 @@ def main() -> int:
             grade_deg=grade,
             cadence_delta_pct=args.cadence_pct,
             focus=args.focus if args.focus != "any" else "pfj",
+            backend=args.backend,
         )
         if args.json:
             print(json.dumps(out, indent=2))
@@ -221,6 +233,7 @@ def main() -> int:
             b_grade_deg=b_grade,
             b_cadence_delta_pct=args.cadence_pct,
             focus=args.focus,
+            backend=args.backend,
         )
     else:
         out = compare_to_baseline(
@@ -229,6 +242,7 @@ def main() -> int:
             cadence_delta_pct=args.cadence_pct,
             baseline_cadence_delta_pct=args.baseline_cadence_pct,
             focus=args.focus,
+            backend=args.backend,
         )
 
     if args.json:

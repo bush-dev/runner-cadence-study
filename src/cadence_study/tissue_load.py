@@ -17,10 +17,16 @@ Site = Literal["pfj", "tibia", "achilles", "any"]
 
 SITES: tuple[str, ...] = ("pfj", "tibia", "achilles")
 
-_DISCLAIMER = (
-    "Relative cumulative-damage index (Van Hooren-style patterns). "
-    "Educational what-if only — not diagnosis, not CE-marked, not a fitted OpenSim model."
+_DISCLAIMER_HEURISTIC = (
+    "Relative cumulative-damage index (hand-tuned Van Hooren-style patterns). "
+    "Educational what-if only — not diagnosis / not CE-marked."
 )
+_DISCLAIMER_FITTED = (
+    "Relative cumulative weighted-impulse index from a ridge surrogate fit to "
+    "Van Hooren OSF OpenSim tissue-loading trials (N≈19). "
+    "Educational what-if only — not diagnosis / not CE-marked / not subject-specific OpenSim."
+)
+_DISCLAIMER = _DISCLAIMER_HEURISTIC
 
 
 @dataclass(frozen=True)
@@ -81,6 +87,7 @@ def estimate_relative_tissue_load(
     speed_mps: float = 3.33,
     grade_deg: float = 0.0,
     cadence_delta_pct: float = 0.0,
+    backend: Literal["heuristic", "fitted"] = "heuristic",
 ) -> TissueLoadEstimate:
     """Estimate relative load indices for PFJ / tibia / Achilles.
 
@@ -92,7 +99,55 @@ def estimate_relative_tissue_load(
         Surface gradient in degrees (− downhill, + uphill). Demo range ≈ −8…+8.
     cadence_delta_pct:
         Change vs preferred cadence, e.g. +0.10 = +10% steps/min.
+    backend:
+        ``heuristic`` — hand-tuned pattern demo.
+        ``fitted`` — ridge surrogate on Van Hooren OpenSim tissue trials.
     """
+    if backend == "fitted":
+        return _estimate_fitted(
+            speed_mps=speed_mps,
+            grade_deg=grade_deg,
+            cadence_delta_pct=cadence_delta_pct,
+        )
+    return _estimate_heuristic(
+        speed_mps=speed_mps,
+        grade_deg=grade_deg,
+        cadence_delta_pct=cadence_delta_pct,
+    )
+
+
+def _estimate_fitted(
+    *,
+    speed_mps: float,
+    grade_deg: float,
+    cadence_delta_pct: float,
+) -> TissueLoadEstimate:
+    from cadence_study.tissue_surrogate import TissueSurrogateModel
+
+    speed = _clamp(float(speed_mps), 2.5, 5.0)
+    grade = _clamp(float(grade_deg), -8.0, 8.0)
+    d_cad = _clamp(float(cadence_delta_pct), -0.12, 0.15)
+    model = TissueSurrogateModel.load()
+    pred = model.predict_rel(
+        speed_mps=speed, grade_deg=grade, cadence_delta_pct=d_cad
+    )
+    return TissueLoadEstimate(
+        pfj=round(max(0.2, pred["pfj_rel_cum"]), 3),
+        tibia=round(max(0.2, pred["tibia_rel_cum"]), 3),
+        achilles=round(max(0.2, pred["achilles_rel_cum"]), 3),
+        speed_mps=round(speed, 3),
+        grade_deg=round(grade, 2),
+        cadence_delta_pct=round(d_cad, 4),
+        note=_DISCLAIMER_FITTED,
+    )
+
+
+def _estimate_heuristic(
+    *,
+    speed_mps: float,
+    grade_deg: float,
+    cadence_delta_pct: float,
+) -> TissueLoadEstimate:
     speed = _clamp(float(speed_mps), 2.5, 5.0)
     grade = _clamp(float(grade_deg), -8.0, 8.0)
     d_cad = _clamp(float(cadence_delta_pct), -0.12, 0.15)
@@ -126,6 +181,7 @@ def estimate_relative_tissue_load(
         speed_mps=round(speed, 3),
         grade_deg=round(grade, 2),
         cadence_delta_pct=round(d_cad, 4),
+        note=_DISCLAIMER_HEURISTIC,
     )
 
 
@@ -142,17 +198,20 @@ def compare_scenarios(
     b_grade_deg: float,
     b_cadence_delta_pct: float,
     focus: Site = "any",
+    backend: Literal["heuristic", "fitted"] = "heuristic",
 ) -> dict:
     """Full A→B what-if (any combination of speed / grade / cadence)."""
     a = estimate_relative_tissue_load(
         speed_mps=a_speed_mps,
         grade_deg=a_grade_deg,
         cadence_delta_pct=a_cadence_delta_pct,
+        backend=backend,
     )
     b = estimate_relative_tissue_load(
         speed_mps=b_speed_mps,
         grade_deg=b_grade_deg,
         cadence_delta_pct=b_cadence_delta_pct,
+        backend=backend,
     )
     delta = {
         site: _pct_change(b.site(site), a.site(site)) for site in SITES
@@ -174,7 +233,8 @@ def compare_scenarios(
             "baseline": round(grade_deg_to_pct(a.grade_deg), 1),
             "scenario": round(grade_deg_to_pct(b.grade_deg), 1),
         },
-        "disclaimer": _DISCLAIMER,
+        "backend": backend,
+        "disclaimer": a.note,
     }
 
 
@@ -185,6 +245,7 @@ def compare_to_baseline(
     cadence_delta_pct: float,
     baseline_cadence_delta_pct: float = 0.0,
     focus: Site = "any",
+    backend: Literal["heuristic", "fitted"] = "heuristic",
 ) -> dict:
     """Same speed/grade; vary cadence vs preferred (legacy helper)."""
     out = compare_scenarios(
@@ -195,6 +256,7 @@ def compare_to_baseline(
         b_grade_deg=grade_deg,
         b_cadence_delta_pct=cadence_delta_pct,
         focus=focus,
+        backend=backend,
     )
     # Keep prior key for fused_risk / older callers
     out["delta_pct_vs_baseline_cadence"] = out["delta_pct"]
@@ -207,18 +269,25 @@ def sweep_cadence(
     grade_deg: float = 0.0,
     deltas: Iterable[float] | None = None,
     focus: Site = "any",
+    backend: Literal["heuristic", "fitted"] = "heuristic",
 ) -> list[dict]:
     """Table of relative loads across cadence deltas."""
     if deltas is None:
         deltas = (-0.05, 0.0, 0.05, 0.075, 0.10)
     rows: list[dict] = []
     base = estimate_relative_tissue_load(
-        speed_mps=speed_mps, grade_deg=grade_deg, cadence_delta_pct=0.0
+        speed_mps=speed_mps,
+        grade_deg=grade_deg,
+        cadence_delta_pct=0.0,
+        backend=backend,
     )
     focus_key = focus if focus in SITES else "pfj"
     for d in deltas:
         est = estimate_relative_tissue_load(
-            speed_mps=speed_mps, grade_deg=grade_deg, cadence_delta_pct=float(d)
+            speed_mps=speed_mps,
+            grade_deg=grade_deg,
+            cadence_delta_pct=float(d),
+            backend=backend,
         )
         rows.append(
             {
@@ -243,13 +312,17 @@ def sweep_grade(
     cadence_delta_pct: float = 0.0,
     grades_deg: Iterable[float] | None = None,
     focus: Site = "any",
+    backend: Literal["heuristic", "fitted"] = "heuristic",
 ) -> list[dict]:
     """Table of relative loads across grades."""
     if grades_deg is None:
         grades_deg = (-6.0, -3.0, 0.0, 3.0, 6.0)
     rows: list[dict] = []
     flat = estimate_relative_tissue_load(
-        speed_mps=speed_mps, grade_deg=0.0, cadence_delta_pct=cadence_delta_pct
+        speed_mps=speed_mps,
+        grade_deg=0.0,
+        cadence_delta_pct=cadence_delta_pct,
+        backend=backend,
     )
     focus_key = focus if focus in SITES else "pfj"
     for g in grades_deg:
@@ -257,6 +330,7 @@ def sweep_grade(
             speed_mps=speed_mps,
             grade_deg=float(g),
             cadence_delta_pct=cadence_delta_pct,
+            backend=backend,
         )
         rows.append(
             {
@@ -282,6 +356,7 @@ def recommend_unload(
     grade_deg: float = 0.0,
     cadence_delta_pct: float = 0.0,
     focus: Site = "pfj",
+    backend: Literal["heuristic", "fitted"] = "heuristic",
 ) -> dict:
     """Suggest simple levers to unload a focus tissue (demo heuristics)."""
     site = focus if focus in SITES else "pfj"
@@ -289,6 +364,7 @@ def recommend_unload(
         speed_mps=speed_mps,
         grade_deg=grade_deg,
         cadence_delta_pct=cadence_delta_pct,
+        backend=backend,
     )
     candidates: list[dict] = []
 
@@ -297,7 +373,10 @@ def recommend_unload(
         if d <= cadence_delta_pct + 1e-9:
             continue
         scen = estimate_relative_tissue_load(
-            speed_mps=speed_mps, grade_deg=grade_deg, cadence_delta_pct=d
+            speed_mps=speed_mps,
+            grade_deg=grade_deg,
+            cadence_delta_pct=d,
+            backend=backend,
         )
         candidates.append(
             {
@@ -313,7 +392,10 @@ def recommend_unload(
     # Soften grade toward flat if uphill stresses Achilles/tibia or downhill PFJ
     if site == "pfj" and grade_deg < -1.0:
         flat = estimate_relative_tissue_load(
-            speed_mps=speed_mps, grade_deg=0.0, cadence_delta_pct=cadence_delta_pct
+            speed_mps=speed_mps,
+            grade_deg=0.0,
+            cadence_delta_pct=cadence_delta_pct,
+            backend=backend,
         )
         candidates.append(
             {
@@ -327,7 +409,10 @@ def recommend_unload(
         )
     if site in {"achilles", "tibia"} and grade_deg > 1.0:
         flat = estimate_relative_tissue_load(
-            speed_mps=speed_mps, grade_deg=0.0, cadence_delta_pct=cadence_delta_pct
+            speed_mps=speed_mps,
+            grade_deg=0.0,
+            cadence_delta_pct=cadence_delta_pct,
+            backend=backend,
         )
         candidates.append(
             {
@@ -347,6 +432,7 @@ def recommend_unload(
             speed_mps=slower_speed,
             grade_deg=grade_deg,
             cadence_delta_pct=cadence_delta_pct,
+            backend=backend,
         )
         candidates.append(
             {
