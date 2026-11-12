@@ -100,6 +100,6 @@
       "Tenforde et al. 2024 \u2014 high-risk (femoral neck/pelvis) vs low-risk (tibia/MT) BSI",
       "Metatarsal SF review 2024 \u2014 2nd/3rd MT in distance running; training adaptation"
     ],
-    "next_upgrade": "Derive muscle/JRA proxies from Van Hooren OSF DO outputs; tibial BSI remains Model A tibia cumulative stress as primary quantitative bar."
+    "next_upgrade": "Model B2 DO muscle proxies shipped for patellar/ITB/hamstring (see muscle_proxy_surrogate_ridge.json); plantar + bone stay literature; tibial BSI remains Model A tibia."
   }
 }

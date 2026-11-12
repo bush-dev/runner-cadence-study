@@ -58,18 +58,22 @@ See [`docs/tissue-surrogate.md`](docs/tissue-surrogate.md).
 
 ### TissueLoad UI
 
-Browser what-if with **two layers**:
+Browser what-if with **three layers**:
 
-- **Model A** — fitted Van Hooren OpenSim (PFJ / tibia / Achilles)
-- **Model B** — literature-pattern sites (patellar / ITB / plantar / hamstring) + injury atlas
+- **Model A** — fitted Van Hooren OpenSim tissue stress (PFJ / tibia / Achilles)
+- **Model B2** — DO muscle-force proxies (patellar / ITB / plantar / hamstring)
+- **Model B** — literature BSI sites (+ soft fallback) + injury atlas
 
 ```bash
+python scripts/download_vanhooren_timenorm.py   # once
+python scripts/build_vanhooren_do_table.py
+python scripts/train_muscle_proxy_surrogate.py
 python scripts/export_extended_injury_model.py
 python scripts/serve_tissue_ui.py
 # open http://127.0.0.1:8765/
 ```
 
-Docs: [`docs/tissue-load-ui.md`](docs/tissue-load-ui.md), [`docs/extended-injury-model.md`](docs/extended-injury-model.md).  
+Docs: [`docs/tissue-load-ui.md`](docs/tissue-load-ui.md), [`docs/muscle-proxy-model.md`](docs/muscle-proxy-model.md), [`docs/extended-injury-model.md`](docs/extended-injury-model.md).  
 Files: `web/tissue-load/`.
 
 ### 3) RIC offline (no new subjects)

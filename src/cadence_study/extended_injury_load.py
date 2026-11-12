@@ -94,8 +94,9 @@ _ATTRIBUTION = {
         "Metatarsal SF review 2024 — 2nd/3rd MT in distance running; training adaptation",
     ],
     "next_upgrade": (
-        "Derive muscle/JRA proxies from Van Hooren OSF DO outputs; "
-        "tibial BSI remains Model A tibia cumulative stress as primary quantitative bar."
+        "Model B2 DO muscle proxies shipped for patellar/ITB/hamstring "
+        "(see muscle_proxy_surrogate_ridge.json); plantar + bone stay literature; "
+        "tibial BSI remains Model A tibia."
     ),
 }
 

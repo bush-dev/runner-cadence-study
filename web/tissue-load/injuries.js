@@ -1,8 +1,9 @@
 /**
  * Injury / pain atlas for amateur runners.
  *
- * Tier A (opensim): Van Hooren OpenSim — PFJ, tibia, Achilles.
- * Tier B (literature): soft-tissue + bone-stress (BSI) educational indices.
+ * Tier A (opensim): Van Hooren tissue stress — PFJ, tibia, Achilles.
+ * Tier B2 (do_proxy): DO muscle-force proxies — patellar/ITB/plantar/hamstring.
+ * Tier B (literature): bone-stress (BSI) educational indices (+ soft fallback).
  */
 
 export const MODEL_SITES = ["pfj", "tibia", "achilles"];
@@ -10,6 +11,7 @@ export const MODEL_SITES = ["pfj", "tibia", "achilles"];
 export const SOFT_SITES = ["patellar", "itb", "plantar", "hamstring"];
 export const BONE_SITES = ["metatarsal", "femoral_neck"];
 export const LIT_SITES = [...SOFT_SITES, ...BONE_SITES];
+export const PROXY_SITES = [...SOFT_SITES];
 
 export const SITE_META = {
   pfj: {
@@ -32,15 +34,15 @@ export const SITE_META = {
   },
   patellar: {
     label: "Ścięgno rzepki",
-    hint: "pod rzepką · lit.",
+    hint: "pod rzepką · DO quads",
     color: "var(--patellar)",
-    tier: "literature",
+    tier: "do_proxy",
   },
   itb: {
     label: "Pasmo biodrowo-piszczelowe",
-    hint: "bok kolana · lit.",
+    hint: "bok kolana · DO TFL/gmed",
     color: "var(--itb)",
-    tier: "literature",
+    tier: "do_proxy",
   },
   plantar: {
     label: "Rozcięgno podeszwowe",
@@ -50,9 +52,9 @@ export const SITE_META = {
   },
   hamstring: {
     label: "Tył uda",
-    hint: "kulszowo-goleniowe · lit.",
+    hint: "kulszowo-goleniowe · DO ham",
     color: "var(--hamstring)",
-    tier: "literature",
+    tier: "do_proxy",
   },
   metatarsal: {
     label: "Śródstopie (kości)",
@@ -144,6 +146,59 @@ export async function loadExtendedModel() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   return json.params || FALLBACK_PARAMS;
+}
+
+/** Model B2 — ridge poly-2 on Van Hooren DO muscle-group relatives. */
+export function makeMuscleProxyPredictor(model) {
+  const coefs = model.coefs;
+  const modelPreferred = model.preferred_spm_for_pct || 170;
+  const refSpeed = model.ref_speed_mps ?? 3.33;
+  const refGrade = model.ref_grade_deg ?? 0;
+  const refCad = model.ref_cadence_delta_spm ?? 0;
+  const targets = model.target_names || PROXY_SITES.map((s) => `${s}_rel`);
+
+  const poly2 = (speed, grade, cadSpm) => {
+    const x0 = speed;
+    const x1 = grade;
+    const x2 = cadSpm;
+    return [1, x0, x1, x2, x0 * x0, x1 * x1, x2 * x2, x0 * x1, x0 * x2, x1 * x2];
+  };
+
+  const rawLog = (speed, grade, cadSpm) => {
+    const phi = poly2(speed, grade, cadSpm);
+    const out = {};
+    for (const site of targets) {
+      const w = coefs[site];
+      if (!w) continue;
+      let s = 0;
+      for (let i = 0; i < w.length; i += 1) s += w[i] * phi[i];
+      out[site] = s;
+    }
+    return out;
+  };
+
+  return ({ speedMps, gradeDeg, cadenceDeltaPct }) => {
+    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const speed = clamp(speedMps, 2.5, 5.0);
+    const grade = clamp(gradeDeg, -8, 8);
+    const dCad = clamp(cadenceDeltaPct, -0.12, 0.15);
+    const cadSpm = dCad * modelPreferred;
+    const raw = rawLog(speed, grade, cadSpm);
+    const ref = rawLog(refSpeed, refGrade, refCad);
+    const out = {};
+    for (const site of PROXY_SITES) {
+      const key = `${site}_rel`;
+      if (raw[key] == null || ref[key] == null) continue;
+      out[site] = Math.max(0.2, Math.exp(raw[key] - ref[key]));
+    }
+    return out;
+  };
+}
+
+export async function loadMuscleProxyModel() {
+  const res = await fetch("./muscle_proxy_surrogate_ridge.json");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return makeMuscleProxyPredictor(await res.json());
 }
 
 export const INJURIES = [
@@ -260,11 +315,12 @@ export const INJURIES = [
     where: "Tuż pod rzepką, na ścięgnie — nie „za” rzepką.",
     flares: "Podbiegi, szybkie odcinki, skoki / podbiegi siłowe.",
     site: "patellar",
-    evidence: "literature",
-    sources: "Wzorce kliniczne + lista ROI (Lopes / Willwacher); nie OpenSim Van Hooren",
+    evidence: "do_proxy",
+    sources:
+      "Model B2: Van Hooren DO quads force (recfem+vasti) vs easy; nie bezpośredni stress PFJ",
     tips: [
       "Zmniejsz szybkie odcinki i strome powtórki podbiegowe.",
-      "Patrz na słupek „ścięgno rzepki” (warstwa literatura) oraz kolano PFJ.",
+      "Patrz na słupek „ścięgno rzepki” (proxy quads DO) oraz kolano PFJ.",
       "Buduj obciążenie stopniowo — ścięgna lubią progresję, nie skoki.",
     ],
   },
@@ -276,10 +332,11 @@ export const INJURIES = [
     where: "Zewnętrzna strona kolana, często w tym samym kilometrze.",
     flares: "Zbiegi, szybki wzrost kilometrów, długi krok / niska kadencja.",
     site: "itb",
-    evidence: "literature",
-    sources: "Wzorce kliniczne ITBS; kadencja ↓ addukcja biodra (Heiderscheit meta) — nie OpenSim",
+    evidence: "do_proxy",
+    sources:
+      "Model B2: DO TFL + gluteus medius force (proxy kompleksu ITB) — nie strain samego pasma",
     tips: [
-      "Preset zbieg + wyższa kadencja w B — patrz słupek ITB (literatura).",
+      "Preset zbieg + wyższa kadencja w B — patrz słupek ITB (proxy DO).",
       "Skróć zbiegi albo biegnij je częstszym krokiem.",
       "Siła bioder / fizjo bywa ważniejsza niż sama zmiana tempa.",
     ],
@@ -293,11 +350,12 @@ export const INJURIES = [
     flares: "Twarde podłoże, skok objętości, wysokie tempo lądowania.",
     site: "plantar",
     evidence: "literature",
-    sources: "Willwacher 2022 — wyższe vertical loading rates przy PF; kadencja jako dźwignia",
+    sources:
+      "Willwacher 2022 — vertical loading rates / PF; DO deep-PF proxy miał słabe LOSO R² (~0.05), więc UI zostaje na literaturze",
     tips: [
       "Podnieś kadencję (krótsze, miększe lądowanie).",
       "Ogranicz bardzo twarde/szybsze treningi na start powrotu.",
-      "Słupek „rozcięgno” to wzorzec z literatury, nie pomiar OpenSim.",
+      "Słupek „rozcięgno” to wzorzec z literatury (nie fitted DO).",
     ],
   },
   {
@@ -308,12 +366,12 @@ export const INJURIES = [
     where: "Tył uda, czasem bliżej pośladka przy przyspieszeniach.",
     flares: "Szybkie odcinki, finisze, nagły powrót do szybkości.",
     site: "hamstring",
-    evidence: "literature",
-    sources: "Typowy ROI biegaczy (Lopes); tu tylko edukacyjny wskaźnik tempa/kroku",
+    evidence: "do_proxy",
+    sources: "Model B2: DO hamstring tendon force (BF + SM/ST) vs easy",
     tips: [
       "Ogranicz sprinty i ostre finisze, dopóki ból się uspokoi.",
       "Buduj szybkość krótkimi odcinkami, nie od razu pełnymi powtórkami.",
-      "To nie jest model OpenSim — traktuj jako orientację treningową.",
+      "To proxy siły ścięgien z DO — orientacja treningowa, nie diagnoza.",
     ],
   },
 ];

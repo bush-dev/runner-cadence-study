@@ -51,9 +51,8 @@ estimate_extended_injury_load(speed_mps=3.33, grade_deg=-6, cadence_delta_pct=0.
 - SimTK IT-band models exist, but are not a drop-in speed/grade/cadence table
   aligned with Model A’s condition grid.
 
-## Next upgrade (Model B2 / C)
+## Next upgrade — shipped as Model B2
 
-Ingest Van Hooren OSF **dynamic optimization / JRA** muscle outputs and derive
-proxies (e.g. quads → patellar demand; hip abductors/TFL → ITB-related demand),
-then fit a ridge surrogate like Model A. Until then, keep Model B clearly
-labeled as literature patterns.
+Soft sites now have an optional **DO muscle-force ridge** (`muscle_proxy_surrogate_ridge.json`)
+fit on Van Hooren TimeNorm `DOforMean`. See [`docs/muscle-proxy-model.md`](muscle-proxy-model.md).
+Model B literature remains the fallback and the only source for bone sites.

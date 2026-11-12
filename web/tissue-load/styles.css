@@ -585,6 +585,10 @@ body {
   color: var(--pfj);
 }
 
+.badge.do_proxy {
+  background: color-mix(in oklab, var(--patellar) 22%, transparent);
+  color: #e8d9ff;
+}
 .badge.literature {
   background: rgba(240, 198, 116, 0.16);
   color: var(--plantar);

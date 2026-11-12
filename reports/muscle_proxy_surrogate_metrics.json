@@ -1,0 +1,65 @@
+{
+  "model_path": "models/muscle_proxy_surrogate_ridge.json",
+  "web_path": "web/tissue-load/muscle_proxy_surrogate_ridge.json",
+  "n_rows": 209,
+  "metrics": {
+    "targets": {
+      "patellar_rel": {
+        "r2_in_sample": 0.784357027951613,
+        "mae_in_sample": 0.03521078813958562,
+        "mae_log_in_sample": 0.03372651860593768
+      },
+      "itb_rel": {
+        "r2_in_sample": 0.4399878855124091,
+        "mae_in_sample": 0.01913037656658154,
+        "mae_log_in_sample": 0.01865269049563728
+      },
+      "hamstring_rel": {
+        "r2_in_sample": 0.8810371412315443,
+        "mae_in_sample": 0.02924628051465482,
+        "mae_log_in_sample": 0.027048362809754152
+      },
+      "plantar_rel": {
+        "r2_in_sample": 0.10508720652581116,
+        "mae_in_sample": 0.01971242816549588,
+        "mae_log_in_sample": 0.020758604267385884
+      }
+    },
+    "loso": {
+      "patellar_rel": {
+        "r2": 0.7738064885906876,
+        "mae": 0.03594410555083578,
+        "n_subjects": 19
+      },
+      "itb_rel": {
+        "r2": 0.40112737334015625,
+        "mae": 0.019710359391764173,
+        "n_subjects": 19
+      },
+      "hamstring_rel": {
+        "r2": 0.8726000194937289,
+        "mae": 0.030065491504818416,
+        "n_subjects": 19
+      },
+      "plantar_rel": {
+        "r2": 0.053057948336520444,
+        "mae": 0.020267087662246382,
+        "n_subjects": 19
+      }
+    }
+  },
+  "attribution": {
+    "dataset": "Van Hooren OSF 7qbxc TimeNorm DOforMean (OpenSim DO muscle forces)",
+    "doi": "10.17605/OSF.IO/7QBXC",
+    "paper": "Van Hooren et al., Scand J Med Sci Sports 2024",
+    "kind": "muscle_force_proxy_ridge_v1",
+    "proxies": {
+      "patellar": "quads (recfem + vasti) mean tendon force",
+      "itb": "TFL + gluteus medius mean tendon force",
+      "hamstring": "BF + SM/ST mean tendon force",
+      "plantar": "FHL + FDL + tibialis posterior mean tendon force"
+    },
+    "not": "direct PFJ/tibia/Achilles tissue stress; not IT-band strain continuum",
+    "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
+  }
+}

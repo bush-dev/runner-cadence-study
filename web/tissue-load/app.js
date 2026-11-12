@@ -7,6 +7,7 @@ import {
   injuryById,
   estimateLiteratureSites,
   loadExtendedModel,
+  loadMuscleProxyModel,
 } from "./injuries.js";
 
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
@@ -120,6 +121,13 @@ function resolveFocusSite(focusValue, loads) {
 function evidenceBadge(site, injury) {
   if (injury?.evidence === "opensim" || SITE_META[site]?.tier === "opensim") {
     return `<span class="badge opensim">OpenSim</span>`;
+  }
+  if (
+    injury?.evidence === "do_proxy" ||
+    SITE_META[site]?.tier === "do_proxy" ||
+    ["patellar", "itb", "hamstring"].includes(site)
+  ) {
+    return `<span class="badge do_proxy">DO proxy</span>`;
   }
   if (BONE_SITES.includes(site) || injury?.category === "bone") {
     return `<span class="badge bone">BSI · literatura</span>`;
@@ -505,6 +513,7 @@ async function main() {
   const status = $("status");
   let fittedEstimate = null;
   let extendedParams = null;
+  let muscleProxyEstimate = null;
   const bits = [];
   try {
     const res = await fetch("./tissue_surrogate_ridge.json");
@@ -516,10 +525,16 @@ async function main() {
     $("backend").value = "heuristic";
   }
   try {
-    extendedParams = await loadExtendedModel();
-    bits.push("Model B OK");
+    muscleProxyEstimate = await loadMuscleProxyModel();
+    bits.push("Model B2 DO OK");
   } catch (err) {
-    bits.push(`Model B fallback (${err.message})`);
+    bits.push(`Model B2 fallback (${err.message})`);
+  }
+  try {
+    extendedParams = await loadExtendedModel();
+    bits.push("Model B lit OK");
+  } catch (err) {
+    bits.push(`Model B lit fallback (${err.message})`);
   }
   status.textContent = bits.join(" · ");
 
@@ -542,7 +557,23 @@ async function main() {
       },
       extendedParams || undefined
     );
-    return mergeLoads(model, lit);
+    // Soft sites: B2 DO proxies where LOSO is usable; plantar stays literature
+    // (plantar DO R² ≈ 0.05 — too weak to prefer over lit pattern).
+    const proxy = muscleProxyEstimate
+      ? muscleProxyEstimate({
+          speedMps: scenario.speedMps,
+          gradeDeg: scenario.gradeDeg,
+          cadenceDeltaPct: scenario.cadenceDeltaPct,
+        })
+      : {};
+    const soft = {
+      patellar: proxy.patellar ?? lit.patellar,
+      itb: proxy.itb ?? lit.itb,
+      hamstring: proxy.hamstring ?? lit.hamstring,
+      plantar: lit.plantar,
+    };
+    const bone = Object.fromEntries(BONE_SITES.map((s) => [s, lit[s]]));
+    return mergeLoads(model, { ...soft, ...bone });
   };
 
   const redraw = () => {
