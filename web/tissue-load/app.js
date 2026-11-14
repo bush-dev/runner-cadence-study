@@ -4,7 +4,9 @@ import {
   BONE_SITES,
   SITE_META,
   INJURIES,
+  REGIONS,
   injuryById,
+  injuriesInRegion,
   estimateLiteratureSites,
   loadExtendedModel,
   loadMuscleProxyModel,
@@ -12,11 +14,12 @@ import {
 import { fuseRisk, mapPainNow } from "./fused.js";
 
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
-const STORAGE_KEY = "tissueload.you.v1";
+const STORAGE_KEY = "tissueload.you.v2";
 const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 const $ = (id) => document.getElementById(id);
 
 let showAllSites = false;
+let activeRegion = "knee";
 
 function prefSpm() {
   return Number($("prefCad")?.value || 170);
@@ -233,7 +236,8 @@ function saveYou() {
 
 function loadYou() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) || localStorage.getItem("tissueload.you.v1");
     if (!raw) return;
     const y = JSON.parse(raw);
     if (y.easyPace) $("easyPace").value = y.easyPace;
@@ -490,31 +494,78 @@ function renderFocusCard(injury, focusSite) {
 }
 
 function renderBridge(injury, focusSite) {
-  const meta = SITE_META[focusSite];
-  const src = meta.tier === "opensim" ? "OpenSim" : "literatura";
   const el = $("bridge");
+  const meta = SITE_META[focusSite];
   if (!injury) {
-    el.innerHTML = `Porównujemy okolicę <strong style="color:${meta.color}">${meta.label}</strong> (${src}).`;
+    el.innerHTML =
+      "<p>Wybierz strefę i ból — wynik poniżej czyta tylko tę okolicę.</p>";
     return;
   }
-  el.innerHTML = `<strong>${injury.name}</strong> → czytamy <strong style="color:${meta.color}">${meta.label}</strong> · ${src}`;
+  const src = evidenceKind(injury);
+  el.innerHTML = `
+    <p><strong>${injury.short || injury.name}</strong> → słupek
+    <strong style="color:${meta.color}">${meta.label}</strong>
+    <span class="bridge-src">· ${src}</span></p>
+    <p class="bridge-where">${injury.where}</p>
+    <button type="button" class="bridge-action" id="bridgeTypical">Ustaw typowe «co jeśli»</button>`;
+}
+
+function evidenceKind(inj) {
+  if (inj.category === "bone") return "kość · ostrożnie";
+  if (inj.evidence === "opensim") return "OpenSim";
+  if (inj.evidence === "do_proxy") return "DO proxy";
+  return "literatura";
+}
+
+function renderRegionTabs() {
+  const tabs = $("regionTabs");
+  if (!tabs) return;
+  tabs.innerHTML = "";
+  for (const region of REGIONS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `region-tab${activeRegion === region.id ? " active" : ""}`;
+    btn.dataset.region = region.id;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", activeRegion === region.id ? "true" : "false");
+    btn.innerHTML = `<strong>${region.label}</strong><span>${region.hint}</span>`;
+    tabs.append(btn);
+  }
+}
+
+function selectRegion(regionId) {
+  activeRegion = regionId;
+  const list = injuriesInRegion(regionId);
+  const current = $("focus").value;
+  if (!list.some((inj) => inj.id === current) && list[0]) {
+    $("focus").value = list[0].id;
+  }
 }
 
 function renderChips(activeId) {
   const root = $("painChips");
   root.innerHTML = "";
-  for (const inj of INJURIES) {
+  const injury = injuryById(activeId);
+  if (injury?.region) activeRegion = injury.region;
+  renderRegionTabs();
+  const list = injuriesInRegion(activeRegion);
+  const head = document.createElement("p");
+  head.className = "atlas-count";
+  head.textContent = `${list.length} typowe bóle w tej strefie`;
+  root.append(head);
+  const wrap = document.createElement("div");
+  wrap.className = "pain-chips";
+  for (const inj of list) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `chip${activeId === inj.id ? " active" : ""}`;
     btn.dataset.pickInjury = inj.id;
     btn.setAttribute("role", "option");
     btn.setAttribute("aria-selected", activeId === inj.id ? "true" : "false");
-    const kind =
-      inj.category === "bone" ? "kość" : inj.evidence === "opensim" ? "OpenSim" : "lit.";
-    btn.innerHTML = `<span class="chip-name">${inj.name}</span><span class="chip-meta">${kind}</span>`;
-    root.append(btn);
+    btn.innerHTML = `<span class="chip-name">${inj.short || inj.name}</span><span class="chip-meta">${evidenceKind(inj)}</span>`;
+    wrap.append(btn);
   }
+  root.append(wrap);
 }
 
 function renderTips(tips, focusSite, injury) {
@@ -586,7 +637,8 @@ function populateFocusSelect() {
   sel.value = "pfps";
 }
 
-function applyPreset(p) {
+function applyPreset(p, { keepFocus = false } = {}) {
+  const focusNow = $("focus").value;
   const set = (paceA, paceB, gradeA, gradeB, cadA, cadB, focus) => {
     $("paceA").value = paceA;
     $("paceB").value = paceB;
@@ -594,17 +646,29 @@ function applyPreset(p) {
     $("gradeB").value = gradeB;
     $("cadA").value = cadA;
     $("cadB").value = cadB;
-    $("focus").value = focus;
+    if (!keepFocus) $("focus").value = focus;
   };
-  if (p === "cadence") set(5, 5, 0, 0, 0, 10, "pfps");
-  else if (p === "downhill") set(5, 5, 0, -6, 0, 0, "pfps");
-  else if (p === "uphill") set(5, 5, 0, 6, 0, 0, "achilles_t");
-  else if (p === "bsi") set(5, 4.5, 0, 0, -5, 10, "tibial_bsi");
-  else if (p === "rectus") set(5.3, 4.2, 0, 0, 0, 0, "rectus_prox");
-  else if (p === "hamstring") set(5.2, 4.3, 0, 4, 0, 0, "hamstring_t");
-  else if (p === "iliopsoas") set(5.2, 5.2, 0, 6, 0, 0, "iliopsoas_t");
-  else if (p === "gtps") set(5.2, 5.2, 0, -5, 0, 8, "gtps");
-  else set(5, 5, 0, 0, 0, 0, "pfps");
+  if (p === "cadence") set(5, 5, 0, 0, 0, 10, keepFocus ? focusNow : "pfps");
+  else if (p === "downhill") set(5, 5, 0, -6, 0, 0, keepFocus ? focusNow : "pfps");
+  else if (p === "uphill") set(5, 5, 0, 6, 0, 0, keepFocus ? focusNow : "achilles_t");
+  else if (p === "bsi") set(5, 4.5, 0, 0, -5, 10, keepFocus ? focusNow : "tibial_bsi");
+  else if (p === "rectus") set(5.3, 4.2, 0, 0, 0, 0, keepFocus ? focusNow : "rectus_prox");
+  else if (p === "hamstring") set(5.2, 4.3, 0, 4, 0, 0, keepFocus ? focusNow : "hamstring_t");
+  else if (p === "iliopsoas") set(5.2, 5.2, 0, 6, 0, 0, keepFocus ? focusNow : "iliopsoas_t");
+  else if (p === "gtps") set(5.2, 5.2, 0, -5, 0, 8, keepFocus ? focusNow : "gtps");
+  else {
+    // reset: match B to A
+    $("paceB").value = $("paceA").value;
+    $("gradeB").value = $("gradeA").value;
+    $("cadB").value = $("cadA").value;
+    $("durB").value = $("durA").value;
+  }
+}
+
+function applyTypicalForCurrentInjury() {
+  const inj = injuryById($("focus").value);
+  const preset = inj?.preset || "cadence";
+  applyPreset(preset, { keepFocus: true });
 }
 
 async function main() {
@@ -762,11 +826,25 @@ async function main() {
   }
 
   document.body.addEventListener("click", (ev) => {
-    const btn = ev.target.closest("[data-pick-injury]");
-    if (!btn) return;
-    $("focus").value = btn.dataset.pickInjury;
-    showAllSites = false;
-    redraw();
+    const regionBtn = ev.target.closest("[data-region]");
+    if (regionBtn) {
+      selectRegion(regionBtn.dataset.region);
+      showAllSites = false;
+      redraw();
+      return;
+    }
+    const injuryBtn = ev.target.closest("[data-pick-injury]");
+    if (injuryBtn) {
+      $("focus").value = injuryBtn.dataset.pickInjury;
+      showAllSites = false;
+      redraw();
+      return;
+    }
+    if (ev.target.closest("#bridgeTypical") || ev.target.closest("#applyTypical")) {
+      applyTypicalForCurrentInjury();
+      showAllSites = false;
+      redraw();
+    }
   });
 
   $("toggleAll").addEventListener("click", () => {

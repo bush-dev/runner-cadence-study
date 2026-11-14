@@ -496,8 +496,46 @@ export const INJURIES = [
   },
 ];
 
+/** Atlas UX: region groups + short chip labels + default what-if preset. */
+export const REGIONS = [
+  { id: "knee", label: "Kolano", hint: "przód, rzepka, bok kolana" },
+  { id: "hip", label: "Biodro i udo", hint: "przyczepy, krętarz, kulsz" },
+  { id: "lower", label: "Goleń i stopa", hint: "piszczel, Achilles, łuk" },
+];
+
+const INJURY_UX = {
+  pfps: { region: "knee", short: "Przód kolana", preset: "downhill" },
+  patellar_t: { region: "knee", short: "Ścięgno rzepki", preset: "uphill" },
+  itbs: { region: "knee", short: "ITB (bok kolana)", preset: "downhill" },
+  rectus_prox: { region: "hip", short: "Prosty uda", preset: "rectus" },
+  iliopsoas_t: { region: "hip", short: "Biodrowo-lędźwiowy", preset: "iliopsoas" },
+  gtps: { region: "hip", short: "Krętarz (bok biodra)", preset: "gtps" },
+  hamstring_t: { region: "hip", short: "Przyczep kulszowy", preset: "hamstring" },
+  femoral_bsi: { region: "hip", short: "BSI szyjki udowej", preset: "bsi" },
+  mtss: { region: "lower", short: "Shin splints", preset: "cadence" },
+  tibial_bsi: { region: "lower", short: "BSI piszczeli", preset: "bsi" },
+  achilles_t: { region: "lower", short: "Achilles", preset: "uphill" },
+  plantar_f: { region: "lower", short: "Rozcięgno / pięta", preset: "cadence" },
+  metatarsal_bsi: { region: "lower", short: "BSI śródstopia", preset: "bsi" },
+};
+
+for (const inj of INJURIES) {
+  const ux = INJURY_UX[inj.id] || {
+    region: "knee",
+    short: inj.name,
+    preset: "cadence",
+  };
+  inj.region = ux.region;
+  inj.short = ux.short;
+  inj.preset = ux.preset;
+}
+
 export function injuryById(id) {
   return INJURIES.find((x) => x.id === id) || null;
+}
+
+export function injuriesInRegion(regionId) {
+  return INJURIES.filter((x) => x.region === regionId);
 }
 
 export function injuriesForSite(site) {

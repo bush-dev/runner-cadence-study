@@ -23,18 +23,27 @@
         <p class="brand">TissueLoad</p>
         <h1>Co boli → co obciąża → co zmienić</h1>
         <p class="lede">
-          Ustaw swój easy, wskaż ból, porównaj <strong>jak zwykle</strong> z
-          <strong>co jeśli</strong>. 1,0 = Twój spokojny bieg — nie laboratorium.
+          Wskaż okolicę bólu, porównaj <strong>jak zwykle</strong> z
+          <strong>co jeśli</strong>. 1,0 = Twój easy — nie laboratorium.
         </p>
       </header>
 
-      <section class="flow you" aria-label="Twój kontekst">
-        <div class="step-label">1 · Ty</div>
-        <h2>Twój spokojny bieg</h2>
+      <section class="flow pick" aria-label="Wybór bólu">
+        <div class="step-label">1 · Gdzie boli</div>
+        <h2>Wybierz okolicę</h2>
         <p class="step-help">
-          To punkt odniesienia. Potem porównujemy tylko wybraną okolicę bólu.
+          Najpierw strefa ciała, potem konkretny ból. Reszta ekranu czyta tylko tę okolicę.
         </p>
-        <div class="control-grid you-grid">
+        <div class="region-tabs" id="regionTabs" role="tablist" aria-label="Strefa ciała"></div>
+        <div class="pain-atlas" id="painChips" role="listbox" aria-label="Typowe bóle"></div>
+        <div class="bridge" id="bridge">—</div>
+      </section>
+
+      <section class="flow you" aria-label="Twój kontekst">
+        <div class="step-label">2 · Twój easy</div>
+        <h2>Punkt odniesienia</h2>
+        <p class="step-help">Względem tego ustawiamy 1,0 na słupkach.</p>
+        <div class="control-grid you-grid core-you">
           <label class="field">
             <span>Easy <em id="easyPaceVal">5:18</em> /km</span>
             <input id="easyPace" type="range" min="4.0" max="7.0" step="0.05" value="5.3" />
@@ -55,62 +64,58 @@
               <option value="track">Tarta / twarde</option>
             </select>
           </label>
-          <label class="field">
-            <span>Km w tym tyg. vs norma</span>
-            <select id="kmWeek">
-              <option value="down">mniej</option>
-              <option value="similar" selected>podobnie</option>
-              <option value="up_10_20">+10–20%</option>
-              <option value="up_20_40">+20–40%</option>
-              <option value="up_40">+40% / chaos</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Ból ostatnio</span>
-            <select id="painNow">
-              <option value="none" selected>bez bólu</option>
-              <option value="warmup">na rozgrzewce</option>
-              <option value="during">w trakcie</option>
-              <option value="after">po biegu</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Ostre treningi w 2 tyg. <em id="hardVal">1</em></span>
-            <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
-            <small class="field-hint">Interwały, biegi tempo, starty — nie spokojne easy</small>
-          </label>
-          <label class="field">
-            <span>Ćwiczenia siłowe w 2 tyg. <em id="strengthVal">1</em></span>
-            <input id="strength14" type="range" min="0" max="4" step="1" value="1" />
-            <small class="field-hint">Przysiady, biodra, core — siłownia albo w domu</small>
-          </label>
-          <label class="field">
-            <span>Sen w nocy</span>
-            <select id="sleepBand">
-              <option value="lt6">&lt;6 h</option>
-              <option value="6_7">6–7 h</option>
-              <option value="7_8" selected>7–8 h</option>
-              <option value="gt8">&gt;8 h</option>
-              <option value="variable">różnie</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Ile dni bez biegania / tydzień <em id="restVal">2</em></span>
-            <input id="restDays" type="range" min="0" max="4" step="1" value="2" />
-          </label>
         </div>
-        <p class="step-help fuse-hint">
-          To buduje <strong>indeks przeciążenia</strong>: jak biegniesz + ile km/ostrych
-          + czy coś boli + czy masz bufor (siła, sen, odpoczynek).
-        </p>
-      </section>
-
-      <section class="flow pick" aria-label="Wybór bólu">
-        <div class="step-label">2 · Ból</div>
-        <h2>Co dokucza?</h2>
-        <p class="step-help">Wybór filtruje, którą okolicę czytamy poniżej.</p>
-        <div class="pain-chips" id="painChips" role="listbox" aria-label="Typowe bóle"></div>
-        <p class="bridge" id="bridge">—</p>
+        <details class="more-panel">
+          <summary>Tydzień i bufor (indeks przeciążenia)</summary>
+          <p class="step-help">
+            Opcjonalne — składa się na indeks poniżej: km, ostre treningi, ból, siła, sen.
+          </p>
+          <div class="control-grid you-grid">
+            <label class="field">
+              <span>Km w tym tyg. vs norma</span>
+              <select id="kmWeek">
+                <option value="down">mniej</option>
+                <option value="similar" selected>podobnie</option>
+                <option value="up_10_20">+10–20%</option>
+                <option value="up_20_40">+20–40%</option>
+                <option value="up_40">+40% / chaos</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Ból ostatnio</span>
+              <select id="painNow">
+                <option value="none" selected>bez bólu</option>
+                <option value="warmup">na rozgrzewce</option>
+                <option value="during">w trakcie</option>
+                <option value="after">po biegu</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Ostre treningi w 2 tyg. <em id="hardVal">1</em></span>
+              <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
+              <small class="field-hint">Interwały, tempo, starty — nie easy</small>
+            </label>
+            <label class="field">
+              <span>Ćwiczenia siłowe w 2 tyg. <em id="strengthVal">1</em></span>
+              <input id="strength14" type="range" min="0" max="4" step="1" value="1" />
+              <small class="field-hint">Przysiady, biodra, core</small>
+            </label>
+            <label class="field">
+              <span>Sen w nocy</span>
+              <select id="sleepBand">
+                <option value="lt6">&lt;6 h</option>
+                <option value="6_7">6–7 h</option>
+                <option value="7_8" selected>7–8 h</option>
+                <option value="gt8">&gt;8 h</option>
+                <option value="variable">różnie</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Dni bez biegania / tydzień <em id="restVal">2</em></span>
+              <input id="restDays" type="range" min="0" max="4" step="1" value="2" />
+            </label>
+          </div>
+        </details>
       </section>
 
       <section class="flow workspace" id="results" aria-live="polite">
@@ -118,21 +123,60 @@
           <section class="controls" aria-label="Porównanie wariantów">
             <div class="step-label">3 · Porównanie</div>
             <h2>Jak zwykle vs co jeśli</h2>
-            <div class="variant-legend">
-              <div class="variant-card usual">
+            <p class="step-help">Zmień jedną rzecz naraz — tempo, zbieg albo kadencję.</p>
+            <div class="ab-grid">
+              <div class="ab-col usual">
                 <span class="variant-tag">Jak zwykle</span>
-                <p>Twój startowy wariant treningu</p>
+                <label class="field">
+                  <span>Tempo <em id="paceAVal">5:00</em> /km</span>
+                  <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+                </label>
+                <label class="field">
+                  <span>Nachylenie <em id="gradeAVal">0.0°</em></span>
+                  <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
+                </label>
+                <label class="field">
+                  <span>Kadencja <em id="cadAVal">+0</em></span>
+                  <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
+                </label>
+                <label class="field">
+                  <span>Czas <em id="durAVal">45</em> min</span>
+                  <input id="durA" type="range" min="20" max="150" step="5" value="45" />
+                </label>
               </div>
-              <div class="variant-card change">
+              <div class="ab-col change">
                 <span class="variant-tag">Co jeśli</span>
-                <p>Zmiana tempa, terenu lub kadencji</p>
+                <label class="field">
+                  <span>Tempo <em id="paceBVal">5:00</em> /km</span>
+                  <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+                </label>
+                <label class="field">
+                  <span>Nachylenie <em id="gradeBVal">−4.0°</em></span>
+                  <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="-4" />
+                </label>
+                <label class="field">
+                  <span>Kadencja <em id="cadBVal">+10</em></span>
+                  <input id="cadB" type="range" min="-10" max="15" step="1" value="10" />
+                </label>
+                <label class="field">
+                  <span>Czas <em id="durBVal">45</em> min</span>
+                  <input id="durB" type="range" min="20" max="150" step="5" value="45" />
+                </label>
               </div>
             </div>
-            <div class="control-grid compact">
+            <div class="presets" role="group" aria-label="Szybkie przykłady">
+              <button type="button" id="applyTypical" class="primary-preset">
+                Typowa zmiana dla tego bólu
+              </button>
+              <button type="button" data-preset="cadence">+ kroki</button>
+              <button type="button" data-preset="reset">Wyrównaj A=B</button>
+            </div>
+            <details class="more-panel compact">
+              <summary>Zaawansowane</summary>
               <label class="field">
-                <span>Model OpenSim</span>
+                <span>Model OpenSim (kolano / goleń / Achilles)</span>
                 <select id="backend">
-                  <option value="fitted">Dokładniejszy</option>
+                  <option value="fitted">Dokładniejszy (fitted)</option>
                   <option value="heuristic">Prostszy</option>
                 </select>
               </label>
@@ -140,65 +184,22 @@
                 <span>Fokus</span>
                 <select id="focus"></select>
               </label>
-              <label class="field">
-                <span>Tempo · zwykle <em id="paceAVal">5:00</em> /km</span>
-                <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
-              </label>
-              <label class="field">
-                <span>Tempo · co jeśli <em id="paceBVal">5:00</em> /km</span>
-                <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
-              </label>
-              <label class="field">
-                <span>Nachylenie · zwykle <em id="gradeAVal">0.0°</em></span>
-                <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
-              </label>
-              <label class="field">
-                <span>Nachylenie · co jeśli <em id="gradeBVal">−4.0°</em></span>
-                <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="-4" />
-              </label>
-              <label class="field">
-                <span>Kadencja · zwykle <em id="cadAVal">+0</em></span>
-                <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
-              </label>
-              <label class="field">
-                <span>Kadencja · co jeśli <em id="cadBVal">+10</em></span>
-                <input id="cadB" type="range" min="-10" max="15" step="1" value="10" />
-              </label>
-              <label class="field">
-                <span>Czas · zwykle <em id="durAVal">45</em> min</span>
-                <input id="durA" type="range" min="20" max="150" step="5" value="45" />
-              </label>
-              <label class="field">
-                <span>Czas · co jeśli <em id="durBVal">45</em> min</span>
-                <input id="durB" type="range" min="20" max="150" step="5" value="45" />
-              </label>
-            </div>
-            <div class="presets" role="group" aria-label="Szybkie przykłady">
-              <button type="button" data-preset="downhill">Zbieg vs kolano</button>
-              <button type="button" data-preset="cadence">Więcej kroków</button>
-              <button type="button" data-preset="uphill">Podbieg vs Achilles</button>
-              <button type="button" data-preset="bsi">Kadencja vs BSI</button>
-              <button type="button" data-preset="rectus">Szybkość vs prosty uda</button>
-              <button type="button" data-preset="hamstring">Szybkość vs kulsz</button>
-              <button type="button" data-preset="iliopsoas">Podbieg vs biodrowo-lędźwiowy</button>
-              <button type="button" data-preset="gtps">Zbieg vs krętarz</button>
-              <button type="button" data-preset="reset">Wyczyść</button>
-            </div>
+            </details>
           </section>
 
           <section class="compare" aria-label="Wynik porównania">
             <div class="step-label">4 · Wynik</div>
             <h2 id="compareTitle">Dla wybranej okolicy</h2>
+            <div class="focus-card" id="focusCard"></div>
             <div class="delta-board" id="deltaBoard"></div>
             <p id="verdict" class="verdict">—</p>
-            <div class="fused-board" id="fusedBoard" aria-label="Indeks przeciążenia"></div>
-            <div class="reality" id="realityBox"></div>
-            <div class="focus-card" id="focusCard"></div>
-            <div class="bars" id="bars"></div>
-            <button type="button" class="ghost" id="toggleAll">Pokaż inne okolice</button>
             <aside class="tips" id="tips">
               <div id="tipsMount"></div>
             </aside>
+            <div class="fused-board" id="fusedBoard" aria-label="Indeks przeciążenia"></div>
+            <div class="reality" id="realityBox"></div>
+            <div class="bars" id="bars"></div>
+            <button type="button" class="ghost" id="toggleAll">Pokaż inne okolice</button>
           </section>
         </div>
       </section>
@@ -206,48 +207,32 @@
       <section class="faq" aria-label="Więcej kontekstu">
         <h2>Gdy chcesz głębiej</h2>
         <details>
-          <summary>Jak zwykle vs co jeśli — jak czytać?</summary>
+          <summary>Jak czytać wynik?</summary>
           <p>
-            „Jak zwykle” to baza. „Co jeśli” to jedna zmiana (tempo, zbieg, kadencja,
-            czas). Na wyniku widzisz różnicę obciążenia i dawki sesji dla okolicy
-            powiązanej z bólem.
+            Słupek = obciążenie okolicy vs Twój easy. Indeks przeciążenia = technika + km/ostre
+            + ból + bufor. To nie % ryzyka kontuzji.
           </p>
         </details>
         <details>
-          <summary>OpenSim vs DO proxy vs literatura</summary>
+          <summary>Skąd biorą się okolice?</summary>
           <p>
-            Kolano, goleń, Achilles: OpenSim tissue stress (Van Hooren). Ścięgno rzepki,
-            prosty uda, biodrowo-lędźwiowy, krętarz/GTPS, ITB, przyczep kulszowy: proxy DO.
-            Rozcięgno i BSI: literatura (DO plantar był za słaby w LOSO).
+            Kolano / goleń / Achilles: OpenSim (Van Hooren). Przyczepy i ITB: proxy sił mięśni DO.
+            Rozcięgno i część BSI: literatura edukacyjna.
           </p>
         </details>
         <details>
           <summary>BSI low vs high risk</summary>
           <p>
-            Low-risk (piszczel, śródstopie): częściej trening + biomechanika.
-            High-risk (szyjka kości udowej): silniej zdrowie kości — nie lecz suwakami.
-          </p>
-        </details>
-        <details>
-          <summary>Czy to % ryzyka kontuzji?</summary>
-          <p>
-            Nie. Słupki = względne obciążenie vs Twój easy. Indeks przeciążenia =
-            wyjaśnialna fuzja technika×load×objawy×pojemność — bez AUC onset.
-          </p>
-        </details>
-        <details>
-          <summary>Co łączy tor techniki i tor load?</summary>
-          <p>
-            TissueLoad liczy okolice. Indeks bierze ten wynik + kilometraż i ostre
-            treningi + ból + ćwiczenia/sen/odpoczynek — w jednym ekranie.
+            Low-risk (piszczel, śródstopie): częściej trening + biomechanika. High-risk (szyjka
+            kości udowej): silniej zdrowie kości — nie lecz suwakami.
           </p>
         </details>
       </section>
 
       <footer class="fineprint">
         <p id="disclaimer">
-          Edukacja, nie diagnoza. OpenSim + DO proxies: Van Hooren 2024. Indeks
-          przeciążenia = heurystyka wyjaśnialna, nie model onset.
+          Edukacja, nie diagnoza. OpenSim + DO proxies: Van Hooren 2024. Indeks przeciążenia =
+          heurystyka wyjaśnialna, nie model onset.
         </p>
         <p class="status" id="status">Ładowanie…</p>
       </footer>
