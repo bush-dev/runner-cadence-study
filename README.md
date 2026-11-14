@@ -58,11 +58,12 @@ See [`docs/tissue-surrogate.md`](docs/tissue-surrogate.md).
 
 ### TissueLoad UI
 
-Browser what-if with **three layers**:
+Browser what-if with **technique layers + fused overload bridge**:
 
 - **Model A** — fitted Van Hooren OpenSim tissue stress (PFJ / tibia / Achilles)
-- **Model B2** — DO muscle-force proxies (patellar / ITB / plantar / hamstring)
-- **Model B** — literature BSI sites (+ soft fallback) + injury atlas
+- **Model B2** — DO muscle-force proxies (patellar / ITB / hamstring)
+- **Model B** — literature plantar + BSI + injury atlas
+- **Fused index** — technique × km/hard × pain × capacity (usual vs what-if)
 
 ```bash
 python scripts/download_vanhooren_timenorm.py   # once

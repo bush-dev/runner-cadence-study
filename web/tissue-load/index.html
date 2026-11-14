@@ -74,7 +74,33 @@
               <option value="after">po biegu</option>
             </select>
           </label>
+          <label class="field">
+            <span>Hard / jakość · 14 dni <em id="hardVal">1</em></span>
+            <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
+          </label>
+          <label class="field">
+            <span>Siła nóg · 14 dni <em id="strengthVal">1</em></span>
+            <input id="strength14" type="range" min="0" max="4" step="1" value="1" />
+          </label>
+          <label class="field">
+            <span>Sen</span>
+            <select id="sleepBand">
+              <option value="lt6">&lt;6 h</option>
+              <option value="6_7">6–7 h</option>
+              <option value="7_8" selected>7–8 h</option>
+              <option value="gt8">&gt;8 h</option>
+              <option value="variable">różnie</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Dni bez biegu / tydz. <em id="restVal">2</em></span>
+            <input id="restDays" type="range" min="0" max="4" step="1" value="2" />
+          </label>
         </div>
+        <p class="step-help fuse-hint">
+          Te pola + porównanie poniżej składają się na <strong>indeks przeciążenia</strong>
+          (technika × km × ból × pojemność) — most między torami.
+        </p>
       </section>
 
       <section class="flow pick" aria-label="Wybór bólu">
@@ -159,6 +185,7 @@
             <h2 id="compareTitle">Dla wybranej okolicy</h2>
             <div class="delta-board" id="deltaBoard"></div>
             <p id="verdict" class="verdict">—</p>
+            <div class="fused-board" id="fusedBoard" aria-label="Indeks przeciążenia"></div>
             <div class="reality" id="realityBox"></div>
             <div class="focus-card" id="focusCard"></div>
             <div class="bars" id="bars"></div>
@@ -197,14 +224,25 @@
         </details>
         <details>
           <summary>Czy to % ryzyka kontuzji?</summary>
-          <p>Nie. To względne obciążenie i dawka sesji względem Twojego easy.</p>
+          <p>
+            Nie. Słupki = względne obciążenie vs Twój easy. Indeks przeciążenia =
+            wyjaśnialna fuzja technika×load×objawy×pojemność — bez AUC onset.
+          </p>
+        </details>
+        <details>
+          <summary>Co łączy tor techniki i tor load?</summary>
+          <p>
+            TissueLoad liczy okolice (OpenSim / DO / lit.). Indeks bierze ten wynik
+            + km/hard + ból + siłę/sen/odpoczynek — ten sam silnik co CLI
+            <code>fuse_risk</code>, w przeglądarce.
+          </p>
         </details>
       </section>
 
       <footer class="fineprint">
         <p id="disclaimer">
-          Edukacja, nie diagnoza. OpenSim tissue + DO muscle proxies: Van Hooren 2024.
-          BSI atlas: literatura — nie fitted tissue stress.
+          Edukacja, nie diagnoza. OpenSim + DO proxies: Van Hooren 2024. Indeks
+          przeciążenia = heurystyka wyjaśnialna, nie model onset.
         </p>
         <p class="status" id="status">Ładowanie…</p>
       </footer>

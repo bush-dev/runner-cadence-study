@@ -9,6 +9,7 @@ import {
   loadExtendedModel,
   loadMuscleProxyModel,
 } from "./injuries.js";
+import { fuseRisk, mapPainNow } from "./fused.js";
 
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
 const STORAGE_KEY = "tissueload.you.v1";
@@ -205,6 +206,10 @@ function readYou() {
     durB: Number($("durB").value),
     kmWeek: $("kmWeek").value,
     painNow: $("painNow").value,
+    hard14: Number($("hard14").value),
+    strength14: Number($("strength14").value),
+    sleepBand: $("sleepBand").value,
+    restDays: Number($("restDays").value),
   };
 }
 
@@ -229,6 +234,10 @@ function loadYou() {
     if (y.durB) $("durB").value = y.durB;
     if (y.kmWeek) $("kmWeek").value = y.kmWeek;
     if (y.painNow) $("painNow").value = y.painNow;
+    if (y.hard14 != null) $("hard14").value = y.hard14;
+    if (y.strength14 != null) $("strength14").value = y.strength14;
+    if (y.sleepBand) $("sleepBand").value = y.sleepBand;
+    if (y.restDays != null) $("restDays").value = y.restDays;
   } catch {
     /* ignore */
   }
@@ -279,6 +288,9 @@ function syncLabels() {
   };
   $("cadAVal").textContent = abs($("cadA").value);
   $("cadBVal").textContent = abs($("cadB").value);
+  if ($("hardVal")) $("hardVal").textContent = String(you.hard14);
+  if ($("strengthVal")) $("strengthVal").textContent = String(you.strength14);
+  if ($("restVal")) $("restVal").textContent = String(you.restDays);
 }
 
 function renderDeltaBoard({ focusSite, aPers, bPers, doseA, doseB }) {
@@ -307,20 +319,88 @@ function renderDeltaBoard({ focusSite, aPers, bPers, doseA, doseB }) {
     </div>`;
 }
 
+function buildFusedArgs(you, scenario, relLoad, focusSite) {
+  const pain = mapPainNow(you.painNow);
+  return {
+    relLoad,
+    focusSite,
+    cadenceDeltaPct: scenario.cadenceDeltaPct,
+    gradeDeg: scenario.gradeDeg,
+    kmWeek: you.kmWeek,
+    hardSessions14d: you.hard14,
+    painDays: pain.painDays,
+    trainingImpact: pain.impact,
+    strengthSessions14d: you.strength14,
+    sleepBand: you.sleepBand,
+    restDaysPerWeek: you.restDays,
+  };
+}
+
+function renderFusedBoard({ fusedA, fusedB, focusSite }) {
+  const board = $("fusedBoard");
+  if (!board) return;
+  const d = fusedB.score0_100 - fusedA.score0_100;
+  const dClass = Math.abs(d) < 3 ? "flat" : d < 0 ? "down" : "up";
+  const cA = fusedA.components;
+  const cB = fusedB.components;
+  const reasons = [...new Set([...fusedA.reasons, ...fusedB.reasons])].slice(0, 4);
+  const actions = fusedB.actions.slice(0, 3);
+  board.innerHTML = `
+    <div class="fused-head">
+      <h3>Indeks przeciążenia</h3>
+      <span class="badge fuse">technika × load × ból × pojemność</span>
+    </div>
+    <div class="fused-scores">
+      <div class="fused-col level-${fusedA.level}">
+        <span class="delta-label">Jak zwykle</span>
+        <strong>${fusedA.score0_100}</strong>
+        <small>${fusedA.levelLabel}</small>
+      </div>
+      <div class="delta-mid ${dClass}">
+        <span>${d >= 0 ? "+" : ""}${d}</span>
+        <small>punkty</small>
+      </div>
+      <div class="fused-col level-${fusedB.level}">
+        <span class="delta-label">Co jeśli</span>
+        <strong>${fusedB.score0_100}</strong>
+        <small>${fusedB.levelLabel}</small>
+      </div>
+    </div>
+    <div class="fused-components" aria-label="Składowe">
+      <div><span>Tkanka (${SITE_META[focusSite]?.label || focusSite})</span><em>${cA.tissue_0_35} → ${cB.tissue_0_35}</em></div>
+      <div><span>Load (km / hard)</span><em>${cA.load_0_40}</em></div>
+      <div><span>Objawy</span><em>${cA.symptoms_0_35}</em></div>
+      <div><span>Pojemność</span><em>${cA.capacity_adj >= 0 ? "+" : ""}${cA.capacity_adj}</em></div>
+    </div>
+    <div class="fused-lists">
+      <div>
+        <p class="fused-kicker">Dlaczego</p>
+        <ul>${reasons.map((r) => `<li>${r}</li>`).join("")}</ul>
+      </div>
+      <div>
+        <p class="fused-kicker">Na tydzień (po „co jeśli”)</p>
+        <ul>${actions.map((a) => `<li>${a}</li>`).join("")}</ul>
+      </div>
+    </div>
+    <p class="fused-note">${fusedB.disclaimer}</p>`;
+}
+
 function renderReality({ you, injury }) {
   const box = $("realityBox");
   const bits = [];
-  if (you.kmWeek === "up_40") bits.push("Ten tydzień mocno powyżej normy km.");
-  else if (you.kmWeek === "up_20_40") bits.push("Km +20–40%: dawka sesji waży mocniej niż sam słupek.");
+  if (you.kmWeek === "up_40") bits.push("Ten tydzień mocno powyżej normy km — indeks load jest wyżej.");
+  else if (you.kmWeek === "up_20_40") bits.push("Km +20–40%: load waży mocniej niż sam słupek techniki.");
   else if (you.kmWeek === "up_10_20") bits.push("Lekki wzrost km — unikaj dokładania tempa i czasu naraz.");
-  if (you.painNow === "during") bits.push("Przy bólu w trakcie priorytetem jest odciążenie, nie eksperyment.");
+  if (you.painNow === "during") bits.push("Ból w trakcie mocno podbija składową objawów w indeksie.");
   else if (you.painNow === "after") bits.push("Ból po biegu: nie dokładaj dawki tydzień do tygodnia.");
   else if (you.painNow === "warmup") bits.push("Ból na rozgrzewce: i tak pilnuj skoku dawki.");
+  if (you.hard14 >= 3) bits.push("Dużo jakości w 14 dni — nawet easy technika nie „kasuje” load.");
+  if (you.strength14 === 0) bits.push("Bez siły bufor pojemności jest słabszy.");
   if (injury?.category === "bone" && you.painNow !== "none") {
-    bits.push("Przy podejrzeniu BSI te liczby są tylko orientacją.");
+    bits.push("Przy podejrzeniu BSI indeks i słupki są tylko orientacją.");
   }
   if (!bits.length) {
-    box.innerHTML = `<p class="reality-note">Tydzień i objawy w normie — czytaj głównie różnicę „jak zwykle / co jeśli”.</p>`;
+    box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny — różnica indeksu wynika głównie z techniki „co jeśli”.</p>`;
     return;
   }
   box.innerHTML = `<ul>${bits.map((b) => `<li>${b}</li>`).join("")}</ul>`;
@@ -615,6 +695,9 @@ async function main() {
       doseA,
       doseB,
     });
+    const fusedA = fuseRisk(buildFusedArgs(you, a, aLoads[focusSite], focusSite));
+    const fusedB = fuseRisk(buildFusedArgs(you, b, bLoads[focusSite], focusSite));
+    renderFusedBoard({ fusedA, fusedB, focusSite });
     renderReality({ you, injury });
     renderBars(aLoads, bLoads, focusSite);
     $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
@@ -648,6 +731,10 @@ async function main() {
     "durB",
     "kmWeek",
     "painNow",
+    "hard14",
+    "strength14",
+    "sleepBand",
+    "restDays",
   ]) {
     $(id).addEventListener("input", redraw);
     $(id).addEventListener("change", redraw);

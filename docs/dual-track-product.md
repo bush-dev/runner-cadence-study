@@ -11,8 +11,8 @@ As of 2026-11-01. This repo is **Track B** (load / technique). The survey is Tra
 
 | Piece | Status |
 |-------|--------|
-| TissueLoad what-if | live — heuristic + **fitted OpenSim surrogate** (`--backend fitted`, `docs/tissue-surrogate.md`) |
-| `fuse_risk` heuristic | live (`scripts/fused_risk.py`) |
+| TissueLoad what-if | live — OpenSim + DO proxies + lit BSI (`docs/tissue-load-ui.md`) |
+| `fuse_risk` heuristic | live CLI (`scripts/fused_risk.py`) **and** in TissueLoad UI (`fused.js`) — bridge of technique×load×symptoms×capacity |
 | Lövdal day XGB | **ROC-AUC ≈ 0.724** (matches paper) |
 | Day Transformer | ≈ 0.623 — does not beat trees |
 | Video / recruitment | out |
