@@ -15,14 +15,16 @@ Van Hooren OSF also ships **dynamic optimization** muscle tendon forces
 |---------|-----------------|---------------------|
 | `patellar` | quads (`recfem` + vasti) | demand proxy for patellar tendon — **not** PFJ stress |
 | `rectus` | isolated `recfem` | proximal RF / anterior-hip demand proxy — **not** AIIS MRI |
+| `iliopsoas` | `iliacus` + `psoas` | deep hip-flexor proxy — differential vs rectus |
 | `itb` | `tfl` + `glmed1–3` | hip-abductor / TFL complex — **not** IT-band strain |
-| `hamstring` | BF LH/SH + SM/ST | hamstring tendon force |
+| `hamstring` | BF LH/SH + SM/ST | proximal hamstring / ischial demand proxy |
 | `plantar` | FHL + FDL + tib. posterior | trained for inspection — **UI keeps literature** (LOSO R² ≈ 0.05) |
 
 Bone sites (`metatarsal`, `femoral_neck`) stay on Model B literature.
-Soft UI bars use B2 for **patellar / rectus / itb / hamstring**.
+Soft UI bars use B2 for **patellar / rectus / iliopsoas / itb / hamstring**.
 
-See also [`docs/rectus-femoris-proxy.md`](rectus-femoris-proxy.md).
+See also [`docs/rectus-femoris-proxy.md`](rectus-femoris-proxy.md),
+[`docs/proximal-attachments.md`](proximal-attachments.md).
 
 ## LOSO (approx., this fit)
 
@@ -30,6 +32,7 @@ See also [`docs/rectus-femoris-proxy.md`](rectus-femoris-proxy.md).
 |--------|----|-----|
 | patellar (quads) | ~0.77 | ~0.04 |
 | rectus (RF alone) | ~0.85 | ~0.03 |
+| iliopsoas | ~0.73 | ~0.04 |
 | hamstring | ~0.87 | ~0.03 |
 | itb (TFL+gmed) | ~0.40 | ~0.02 |
 | plantar (deep PF) | ~0.05 | ~0.02 |

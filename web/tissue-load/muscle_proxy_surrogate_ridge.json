@@ -24,6 +24,18 @@
       0.00025082629365521923,
       0.0
     ],
+    "iliopsoas_rel": [
+      -0.05725213118664615,
+      -0.08102438503070558,
+      -0.000630348608179707,
+      3.395594167469509e-05,
+      0.027963709822365127,
+      0.00020965885542499258,
+      0.00019764733432132343,
+      -0.002099060865227904,
+      0.00011307328577929567,
+      0.0
+    ],
     "itb_rel": [
       -0.010895778818144302,
       -0.024719166082082945,
@@ -69,6 +81,7 @@
   "target_names": [
     "patellar_rel",
     "rectus_rel",
+    "iliopsoas_rel",
     "itb_rel",
     "hamstring_rel",
     "plantar_rel"
@@ -88,6 +101,11 @@
         "r2_in_sample": 0.8598339629758823,
         "mae_in_sample": 0.03300747240315859,
         "mae_log_in_sample": 0.03247926012249108
+      },
+      "iliopsoas_rel": {
+        "r2_in_sample": 0.7481182057454281,
+        "mae_in_sample": 0.03629346392425751,
+        "mae_log_in_sample": 0.03180814273062341
       },
       "itb_rel": {
         "r2_in_sample": 0.4399878855124091,
@@ -116,6 +134,11 @@
         "mae": 0.03414581443956041,
         "n_subjects": 19
       },
+      "iliopsoas_rel": {
+        "r2": 0.731845351079885,
+        "mae": 0.03728832340865833,
+        "n_subjects": 19
+      },
       "itb_rel": {
         "r2": 0.40112737334015625,
         "mae": 0.019710359391764173,
@@ -141,11 +164,12 @@
     "proxies": {
       "patellar": "quads (recfem + vasti) mean tendon force",
       "rectus": "isolated rectus femoris mean tendon force (proximal-RF / hip-flexor proxy)",
+      "iliopsoas": "iliacus + psoas mean tendon force (deep hip-flexor proxy)",
       "itb": "TFL + gluteus medius mean tendon force",
-      "hamstring": "BF + SM/ST mean tendon force",
+      "hamstring": "BF + SM/ST mean tendon force (proximal hamstring / ischial proxy)",
       "plantar": "FHL + FDL + tibialis posterior mean tendon force"
     },
-    "not": "direct PFJ/tibia/Achilles tissue stress; not IT-band strain; not validated proximal RF enthesis / AIIS stress",
+    "not": "direct PFJ/tibia/Achilles tissue stress; not IT-band strain; not validated enthesis stress (RF / ischial / iliopsoas)",
     "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
   },
   "feature_map": "poly2(bias, x, x^2, interactions)",

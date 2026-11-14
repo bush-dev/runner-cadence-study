@@ -99,13 +99,14 @@ def fit_muscle_proxy_surrogate(
         "proxies": {
             "patellar": "quads (recfem + vasti) mean tendon force",
             "rectus": "isolated rectus femoris mean tendon force (proximal-RF / hip-flexor proxy)",
+            "iliopsoas": "iliacus + psoas mean tendon force (deep hip-flexor proxy)",
             "itb": "TFL + gluteus medius mean tendon force",
-            "hamstring": "BF + SM/ST mean tendon force",
+            "hamstring": "BF + SM/ST mean tendon force (proximal hamstring / ischial proxy)",
             "plantar": "FHL + FDL + tibialis posterior mean tendon force",
         },
         "not": (
             "direct PFJ/tibia/Achilles tissue stress; not IT-band strain; "
-            "not validated proximal RF enthesis / AIIS stress"
+            "not validated enthesis stress (RF / ischial / iliopsoas)"
         ),
         "license_note": "OSF node marked No License — research/demo use; verify before commercial",
     }

@@ -2,14 +2,21 @@
  * Injury / pain atlas for amateur runners.
  *
  * Tier A (opensim): Van Hooren tissue stress — PFJ, tibia, Achilles.
- * Tier B2 (do_proxy): DO muscle-force proxies — patellar/rectus/ITB/hamstring.
+ * Tier B2 (do_proxy): DO muscle-force proxies — patellar/rectus/iliopsoas/ITB/hamstring.
  * Tier B (literature): plantar + bone-stress (BSI) (+ soft fallback).
  */
 
 export const MODEL_SITES = ["pfj", "tibia", "achilles"];
 
-export const SOFT_SITES = ["patellar", "rectus", "itb", "plantar", "hamstring"];
-export const DO_SITES = ["patellar", "rectus", "itb", "hamstring"];
+export const SOFT_SITES = [
+  "patellar",
+  "rectus",
+  "iliopsoas",
+  "itb",
+  "plantar",
+  "hamstring",
+];
+export const DO_SITES = ["patellar", "rectus", "iliopsoas", "itb", "hamstring"];
 export const BONE_SITES = ["metatarsal", "femoral_neck"];
 export const LIT_SITES = [...SOFT_SITES, ...BONE_SITES];
 export const PROXY_SITES = [...DO_SITES];
@@ -45,6 +52,12 @@ export const SITE_META = {
     color: "var(--rectus)",
     tier: "do_proxy",
   },
+  iliopsoas: {
+    label: "Biodrowo-lędźwiowy",
+    hint: "głęboki zginacz · DO iliopsoas",
+    color: "var(--iliopsoas)",
+    tier: "do_proxy",
+  },
   itb: {
     label: "Pasmo biodrowo-piszczelowe",
     hint: "bok kolana · DO TFL/gmed",
@@ -58,8 +71,8 @@ export const SITE_META = {
     tier: "literature",
   },
   hamstring: {
-    label: "Tył uda",
-    hint: "kulszowo-goleniowe · DO ham",
+    label: "Przyczep kulszowy",
+    hint: "pod pośladkiem · DO ham",
     color: "var(--hamstring)",
     tier: "do_proxy",
   },
@@ -114,6 +127,14 @@ const FALLBACK_PARAMS = {
     grade_abs_coef: 0.12,
     cadence_coef: 0.95,
     floor: 0.4,
+  },
+  iliopsoas: {
+    speed_coef: 0.5,
+    grade_signed_coef: 0.22,
+    grade_abs_coef: 0.05,
+    cadence_coef: 0.9,
+    floor: 0.4,
+    grade_positive_only: 1.0,
   },
   metatarsal: {
     speed_coef: 0.42,
@@ -360,6 +381,25 @@ export const INJURIES = [
     ],
   },
   {
+    id: "iliopsoas_t",
+    name: "Biodrowo-lędźwiowy (głęboki zginacz)",
+    aka: "iliopsoas tendinopathy / przeciążenie — różnicuj z prostym uda",
+    category: "soft",
+    where:
+      "Głębiej w przodzie biodra / pachwinie; często przy unoszeniu kolana, podbiegach, długim siedzeniu.",
+    flares:
+      "Podbiegi, dużo zgięcia biodra, ostre odcinki, powrót po przerwie; bywa mylone z prostym uda.",
+    site: "iliopsoas",
+    evidence: "do_proxy",
+    sources:
+      "Model B2: DO iliacus+psoas (Van Hooren). Klinicznie: hip-flexor overload u biegaczy; różnicuj z RF, labrum, BSI szyjki",
+    tips: [
+      "Ogranicz strome podbiegi i ćwiczenia z wysokim unoszeniem kolana na start.",
+      "Porównaj ze słupkiem „prosty uda” — to inny mięsień, inna dźwignia.",
+      "Słupek to siła z DO, nie diagnoza pachwiny — przy ostrym bólu / klikaniu w biodrze idź do fizjo.",
+    ],
+  },
+  {
     id: "itbs",
     name: "Ból boku kolana (IT band)",
     aka: "ITBS — pasmo biodrowo-piszczelowe",
@@ -395,18 +435,22 @@ export const INJURIES = [
   },
   {
     id: "hamstring_t",
-    name: "Ból tyłu uda",
-    aka: "tendinopatia / przeciążenie kulszowo-goleniowych",
+    name: "Przyczep kulszowy (pod pośladkiem)",
+    aka: "proximal hamstring tendinopathy / high hamstring — nie „cały tył uda”",
     category: "soft",
-    where: "Tył uda, czasem bliżej pośladka przy przyspieszeniach.",
-    flares: "Szybkie odcinki, finisze, nagły powrót do szybkości.",
+    where:
+      "Głęboki ból pod pośladkiem przy guzie kulszowym; bywa przy siedzeniu na twardym i przy przyspieszeniu.",
+    flares:
+      "Szybkie odcinki, podbiegi, długie siedzenie, deep squat/lunges, skok kilometrów/intensywności.",
     site: "hamstring",
     evidence: "do_proxy",
-    sources: "Model B2: DO hamstring tendon force (BF + SM/ST) vs easy",
+    sources:
+      "Model B2: DO hamstring force (BF+SM/ST). Klinicznie: PHT u dystansowców (Lempainen expert opinion; hip tendinopathy reviews; case reports long-distance)",
     tips: [
-      "Ogranicz sprinty i ostre finisze, dopóki ból się uspokoi.",
-      "Buduj szybkość krótkimi odcinkami, nie od razu pełnymi powtórkami.",
-      "To proxy siły ścięgien z DO — orientacja treningowa, nie diagnoza.",
+      "Wytnij lub mocno zredukuj sprinty i strome podbiegi na 1–2 tyg.",
+      "Unikaj długiego siedzenia na twardym (poduszka / przerwy wstawania).",
+      "Nie rozciągaj agresywnie tyłu uda — kompresja przyczepu często szkodzi.",
+      "Słupek to proxy siły z DO, nie wynik MRI przyczepu kulszowego.",
     ],
   },
 ];

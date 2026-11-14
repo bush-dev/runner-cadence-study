@@ -5,8 +5,9 @@ demand proxies:
 
 - patellar ← quads (recfem + vasti) — distal / knee-extensor demand
 - rectus ← isolated rectus femoris — proximal attachment / hip-flexor demand proxy
+- iliopsoas ← iliacus + psoas — deep hip-flexor demand (differential vs rectus)
 - itb ← TFL + gluteus medius compartments
-- hamstring ← biceps femoris + semimembranosus/semitendinosus
+- hamstring ← BF + SM/ST — proximal hamstring / ischial demand proxy
 - plantar ← deep plantarflexors (FHL + FDL + tibialis posterior)
 
 These are **muscle-force proxies**, not direct tissue-stress OpenSim targets
@@ -42,6 +43,12 @@ MUSCLE_GROUPS: dict[str, tuple[str, ...]] = {
     "rectus": (
         "recfem_r",
         "recfem_l",
+    ),
+    "iliopsoas": (
+        "iliacus_r",
+        "iliacus_l",
+        "psoas_r",
+        "psoas_l",
     ),
     "itb": (
         "tfl_r",

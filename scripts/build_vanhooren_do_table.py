@@ -62,8 +62,9 @@ def main() -> None:
         "proxies": {
             "patellar": "quads (recfem + vasti)",
             "rectus": "isolated rectus femoris (proximal attachment proxy)",
+            "iliopsoas": "iliacus + psoas (deep hip-flexor proxy)",
             "itb": "TFL + gluteus medius",
-            "hamstring": "BF LH/SH + SM/ST",
+            "hamstring": "BF LH/SH + SM/ST (proximal hamstring / ischial proxy)",
             "plantar": "FHL + FDL + tibialis posterior",
         },
     }

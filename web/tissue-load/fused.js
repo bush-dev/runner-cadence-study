@@ -38,7 +38,9 @@ function tissuePoints(relLoad, { cadenceDeltaPct = 0, gradeDeg = 0, focusSite = 
   }
   if (
     gradeDeg >= 3 &&
-    ["achilles", "tibia", "hamstring", "patellar", "rectus"].includes(focusSite)
+    ["achilles", "tibia", "hamstring", "patellar", "rectus", "iliopsoas"].includes(
+      focusSite
+    )
   ) {
     reasons.push("Podbiegi dokładają tej okolicy.");
   }
