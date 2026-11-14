@@ -44,7 +44,10 @@ function tissuePoints(relLoad, { cadenceDeltaPct = 0, gradeDeg = 0, focusSite = 
   ) {
     reasons.push("Podbiegi dokładają tej okolicy.");
   }
-  if (gradeDeg <= -3 && ["pfj", "itb", "plantar", "metatarsal"].includes(focusSite)) {
+  if (
+    gradeDeg <= -3 &&
+    ["pfj", "itb", "glute_med", "plantar", "metatarsal"].includes(focusSite)
+  ) {
     reasons.push("Zbiegi dokładają tej okolicy.");
   }
   return { points, reasons };

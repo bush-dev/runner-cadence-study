@@ -36,6 +36,18 @@
       0.00011307328577929567,
       0.0
     ],
+    "glute_med_rel": [
+      -0.012121665898503619,
+      -0.01711821355079213,
+      0.0005801814213669354,
+      2.5267594796991422e-05,
+      0.006005268777320853,
+      3.080262052457325e-05,
+      1.6346108271527075e-05,
+      0.0019320041331438908,
+      8.414109067707267e-05,
+      0.0
+    ],
     "itb_rel": [
       -0.010895778818144302,
       -0.024719166082082945,
@@ -82,6 +94,7 @@
     "patellar_rel",
     "rectus_rel",
     "iliopsoas_rel",
+    "glute_med_rel",
     "itb_rel",
     "hamstring_rel",
     "plantar_rel"
@@ -106,6 +119,11 @@
         "r2_in_sample": 0.7481182057454281,
         "mae_in_sample": 0.03629346392425751,
         "mae_log_in_sample": 0.03180814273062341
+      },
+      "glute_med_rel": {
+        "r2_in_sample": 0.4652517108537716,
+        "mae_in_sample": 0.019807219204092258,
+        "mae_log_in_sample": 0.019566659614373788
       },
       "itb_rel": {
         "r2_in_sample": 0.4399878855124091,
@@ -139,6 +157,11 @@
         "mae": 0.03728832340865833,
         "n_subjects": 19
       },
+      "glute_med_rel": {
+        "r2": 0.4271086134312876,
+        "mae": 0.02039457805276744,
+        "n_subjects": 19
+      },
       "itb_rel": {
         "r2": 0.40112737334015625,
         "mae": 0.019710359391764173,
@@ -165,11 +188,12 @@
       "patellar": "quads (recfem + vasti) mean tendon force",
       "rectus": "isolated rectus femoris mean tendon force (proximal-RF / hip-flexor proxy)",
       "iliopsoas": "iliacus + psoas mean tendon force (deep hip-flexor proxy)",
-      "itb": "TFL + gluteus medius mean tendon force",
+      "glute_med": "gluteus medius compartments mean tendon force (GTPS / trochanter proxy)",
+      "itb": "TFL + gluteus medius mean tendon force (ITB-complex proxy)",
       "hamstring": "BF + SM/ST mean tendon force (proximal hamstring / ischial proxy)",
       "plantar": "FHL + FDL + tibialis posterior mean tendon force"
     },
-    "not": "direct PFJ/tibia/Achilles tissue stress; not IT-band strain; not validated enthesis stress (RF / ischial / iliopsoas)",
+    "not": "direct PFJ/tibia/Achilles tissue stress; not validated enthesis stress (RF / ischial / iliopsoas / GTPS); ITB bar is not pure IT-band strain",
     "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
   },
   "feature_map": "poly2(bias, x, x^2, interactions)",

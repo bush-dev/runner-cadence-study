@@ -2,7 +2,7 @@
  * Injury / pain atlas for amateur runners.
  *
  * Tier A (opensim): Van Hooren tissue stress — PFJ, tibia, Achilles.
- * Tier B2 (do_proxy): DO muscle-force proxies — patellar/rectus/iliopsoas/ITB/hamstring.
+ * Tier B2 (do_proxy): DO proxies — patellar/rectus/iliopsoas/glute_med/ITB/hamstring.
  * Tier B (literature): plantar + bone-stress (BSI) (+ soft fallback).
  */
 
@@ -12,11 +12,19 @@ export const SOFT_SITES = [
   "patellar",
   "rectus",
   "iliopsoas",
+  "glute_med",
   "itb",
   "plantar",
   "hamstring",
 ];
-export const DO_SITES = ["patellar", "rectus", "iliopsoas", "itb", "hamstring"];
+export const DO_SITES = [
+  "patellar",
+  "rectus",
+  "iliopsoas",
+  "glute_med",
+  "itb",
+  "hamstring",
+];
 export const BONE_SITES = ["metatarsal", "femoral_neck"];
 export const LIT_SITES = [...SOFT_SITES, ...BONE_SITES];
 export const PROXY_SITES = [...DO_SITES];
@@ -56,6 +64,12 @@ export const SITE_META = {
     label: "Biodrowo-lędźwiowy",
     hint: "głęboki zginacz · DO iliopsoas",
     color: "var(--iliopsoas)",
+    tier: "do_proxy",
+  },
+  glute_med: {
+    label: "Pośladkowy / krętarz",
+    hint: "bok biodra · DO glmed",
+    color: "var(--glute)",
     tier: "do_proxy",
   },
   itb: {
@@ -135,6 +149,13 @@ const FALLBACK_PARAMS = {
     cadence_coef: 0.9,
     floor: 0.4,
     grade_positive_only: 1.0,
+  },
+  glute_med: {
+    speed_coef: 0.25,
+    grade_signed_coef: -0.18,
+    grade_abs_coef: 0.08,
+    cadence_coef: 1.2,
+    floor: 0.4,
   },
   metatarsal: {
     speed_coef: 0.42,
@@ -400,6 +421,26 @@ export const INJURIES = [
     ],
   },
   {
+    id: "gtps",
+    name: "Ból boku biodra (krętarz / GTPS)",
+    aka: "gluteal tendinopathy / greater trochanteric pain — nie ITBS przy kolanie",
+    category: "soft",
+    where:
+      "Zewnętrzna strona biodra nad krętarzem; bywa przy leżeniu na boku, długim staniu na jednej nodze, zbiegach.",
+    flares:
+      "Skok km/intensywności, zbiegi, wąski krok / „zapadanie” biodra, twarde kamienie/krawężniki pod bokiem.",
+    site: "glute_med",
+    evidence: "do_proxy",
+    sources:
+      "Model B2: izolowany DO gluteus medius. Klinicznie: Grimaldi & Fearon JOSPT gluteal tendinopathy; GT vs OA biomechanics; runner lateral-hip notes",
+    tips: [
+      "Ogranicz strome zbiegi i wąski „skrzyżowany” krok na start.",
+      "Porównaj ze słupkiem ITB — ból przy kolanie ≠ ból przy krętarzu.",
+      "Unikaj długiego leżenia na bolesnym boku; buduj siłę odwodzicieli stopniowo.",
+      "Słupek to siła glmed z DO — nie kompresja ścięgna o kość z MRI.",
+    ],
+  },
+  {
     id: "itbs",
     name: "Ból boku kolana (IT band)",
     aka: "ITBS — pasmo biodrowo-piszczelowe",
@@ -409,11 +450,11 @@ export const INJURIES = [
     site: "itb",
     evidence: "do_proxy",
     sources:
-      "Model B2: DO TFL + gluteus medius force (proxy kompleksu ITB) — nie strain samego pasma",
+      "Model B2: DO TFL + gluteus medius (kompleks ITB). Różnicuj z GTPS (słupek pośladkowy / krętarz)",
     tips: [
       "Preset zbieg + wyższa kadencja w B — patrz słupek ITB (proxy DO).",
       "Skróć zbiegi albo biegnij je częstszym krokiem.",
-      "Siła bioder / fizjo bywa ważniejsza niż sama zmiana tempa.",
+      "Jeśli boli bok biodra nad krętarzem, nie kolano — wybierz chip GTPS.",
     ],
   },
   {

@@ -42,15 +42,14 @@ def test_proxy_plus10spm_lowers_patellar():
     not default_muscle_proxy_path().exists(),
     reason="muscle-proxy surrogate JSON not present",
 )
-def test_proxy_includes_rectus_and_iliopsoas():
+def test_proxy_includes_rectus_iliopsoas_glute():
     model = load_muscle_proxy()
     pred = predict_proxy_sites(
         model, speed_mps=3.33, grade_deg=0.0, cadence_delta_pct=0.0
     )
-    assert "rectus" in pred
-    assert "iliopsoas" in pred
-    assert pred["rectus"] == pytest.approx(1.0, abs=1e-6)
-    assert pred["iliopsoas"] == pytest.approx(1.0, abs=1e-6)
+    for site in ("rectus", "iliopsoas", "glute_med"):
+        assert site in pred
+        assert pred[site] == pytest.approx(1.0, abs=1e-6)
 
 
 def test_proxy_roundtrip_json(tmp_path: Path):
@@ -59,6 +58,7 @@ def test_proxy_roundtrip_json(tmp_path: Path):
             "patellar_rel": [0.0] * 10,
             "rectus_rel": [0.0] * 10,
             "iliopsoas_rel": [0.0] * 10,
+            "glute_med_rel": [0.0] * 10,
             "itb_rel": [0.0] * 10,
             "hamstring_rel": [0.0] * 10,
             "plantar_rel": [0.0] * 10,
@@ -67,6 +67,7 @@ def test_proxy_roundtrip_json(tmp_path: Path):
             "patellar_rel",
             "rectus_rel",
             "iliopsoas_rel",
+            "glute_med_rel",
             "itb_rel",
             "hamstring_rel",
             "plantar_rel",

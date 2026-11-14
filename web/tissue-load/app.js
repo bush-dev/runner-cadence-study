@@ -126,7 +126,7 @@ function evidenceBadge(site, injury) {
   if (
     injury?.evidence === "do_proxy" ||
     SITE_META[site]?.tier === "do_proxy" ||
-    ["patellar", "rectus", "iliopsoas", "itb", "hamstring"].includes(site)
+    ["patellar", "rectus", "iliopsoas", "glute_med", "itb", "hamstring"].includes(site)
   ) {
     return `<span class="badge do_proxy">DO proxy</span>`;
   }
@@ -152,7 +152,10 @@ function recommend(current, estimateFn, focusSite) {
       delta: pct(loads[focusSite], current.loads[focusSite]),
     });
   }
-  if (["pfj", "itb", "plantar", "metatarsal"].includes(focusSite) && current.gradeDeg < -1) {
+  if (
+    ["pfj", "itb", "glute_med", "plantar", "metatarsal"].includes(focusSite) &&
+    current.gradeDeg < -1
+  ) {
     const loads = estimateFn({
       speedMps: current.speedMps,
       gradeDeg: 0,
@@ -600,6 +603,7 @@ function applyPreset(p) {
   else if (p === "rectus") set(5.3, 4.2, 0, 0, 0, 0, "rectus_prox");
   else if (p === "hamstring") set(5.2, 4.3, 0, 4, 0, 0, "hamstring_t");
   else if (p === "iliopsoas") set(5.2, 5.2, 0, 6, 0, 0, "iliopsoas_t");
+  else if (p === "gtps") set(5.2, 5.2, 0, -5, 0, 8, "gtps");
   else set(5, 5, 0, 0, 0, 0, "pfps");
 }
 
@@ -664,6 +668,7 @@ async function main() {
       patellar: proxy.patellar ?? lit.patellar,
       rectus: proxy.rectus ?? lit.rectus,
       iliopsoas: proxy.iliopsoas ?? lit.iliopsoas,
+      glute_med: proxy.glute_med ?? lit.glute_med,
       itb: proxy.itb ?? lit.itb,
       hamstring: proxy.hamstring ?? lit.hamstring,
       plantar: lit.plantar,

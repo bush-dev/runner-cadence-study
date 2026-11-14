@@ -6,7 +6,8 @@ demand proxies:
 - patellar ← quads (recfem + vasti) — distal / knee-extensor demand
 - rectus ← isolated rectus femoris — proximal attachment / hip-flexor demand proxy
 - iliopsoas ← iliacus + psoas — deep hip-flexor demand (differential vs rectus)
-- itb ← TFL + gluteus medius compartments
+- glute_med ← gluteus medius compartments — GTPS / greater-trochanter demand proxy
+- itb ← TFL + gluteus medius — ITB-complex demand (shares glmed with GTPS proxy)
 - hamstring ← BF + SM/ST — proximal hamstring / ischial demand proxy
 - plantar ← deep plantarflexors (FHL + FDL + tibialis posterior)
 
@@ -49,6 +50,15 @@ MUSCLE_GROUPS: dict[str, tuple[str, ...]] = {
         "iliacus_l",
         "psoas_r",
         "psoas_l",
+    ),
+    # Isolated glute med — educational proxy for GTPS / lateral hip insertion demand.
+    "glute_med": (
+        "glmed1_r",
+        "glmed2_r",
+        "glmed3_r",
+        "glmed1_l",
+        "glmed2_l",
+        "glmed3_l",
     ),
     "itb": (
         "tfl_r",

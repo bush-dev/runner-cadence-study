@@ -8,7 +8,7 @@ Static browser what-if for relative tissue load + amateur-friendly injury atlas 
 | Layer | Sites / signal | Source |
 |-------|----------------|--------|
 | **Model A** | PFJ, tibia, Achilles | Fitted Van Hooren OpenSim surrogate |
-| **Model B2** | patellar, rectus, iliopsoas, ITB, hamstring (ischial) | DO ridge — see `docs/muscle-proxy-model.md`, `docs/rectus-femoris-proxy.md`, `docs/proximal-attachments.md` |
+| **Model B2** | patellar, rectus, iliopsoas, glute_med (GTPS), ITB, hamstring (ischial) | DO ridge — see `docs/muscle-proxy-model.md`, `docs/proximal-attachments.md` |
 | **Model B** | plantar + BSI sites | Literature-pattern JSON |
 | **Fused** | score 0–100 for usual vs what-if | Port of `fuse_risk` (`web/tissue-load/fused.js`) |
 

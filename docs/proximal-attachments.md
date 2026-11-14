@@ -35,6 +35,22 @@ femoral-neck BSI.
 - Chip `iliopsoas_t` + preset „Podbieg vs biodrowo-lędźwiowy”.
 - Compare with `rectus` when anterior-hip pain is unclear.
 
+## 3) Gluteal / greater trochanter (GTPS)
+
+### Clinical
+**Gluteal tendinopathy / GTPS** — lateral hip pain over the greater trochanter.
+Compression + tensile load on glute med/min tendons; runners often flare with
+hills, camber, volume spikes, and frontal-plane pelvic control issues.
+Differentiate from **ITBS** (pain at the lateral knee, not the trochanter).
+
+Selected: Grimaldi & Fearon JOSPT 2015 pathomechanics; GT vs hip OA gait
+differences; runner-facing lateral-hip notes.
+
+### TissueLoad
+- New DO site `glute_med` = isolated `glmed1–3` (LOSO R² ≈ 0.43 — modest).
+- ITB bar stays TFL+glmed complex (shared signal; different clinical chip).
+- Chip `gtps` + preset „Zbieg vs krętarz”.
+
 ## Not claimed
-Neither bar replaces imaging or physio triage for sharp pain, night pain, or
-neurological symptoms.
+None of these bars replaces imaging or physio triage for sharp pain, night pain,
+or neurological symptoms.
