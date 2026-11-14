@@ -2,16 +2,17 @@
  * Injury / pain atlas for amateur runners.
  *
  * Tier A (opensim): Van Hooren tissue stress — PFJ, tibia, Achilles.
- * Tier B2 (do_proxy): DO muscle-force proxies — patellar/ITB/plantar/hamstring.
- * Tier B (literature): bone-stress (BSI) educational indices (+ soft fallback).
+ * Tier B2 (do_proxy): DO muscle-force proxies — patellar/rectus/ITB/hamstring.
+ * Tier B (literature): plantar + bone-stress (BSI) (+ soft fallback).
  */
 
 export const MODEL_SITES = ["pfj", "tibia", "achilles"];
 
-export const SOFT_SITES = ["patellar", "itb", "plantar", "hamstring"];
+export const SOFT_SITES = ["patellar", "rectus", "itb", "plantar", "hamstring"];
+export const DO_SITES = ["patellar", "rectus", "itb", "hamstring"];
 export const BONE_SITES = ["metatarsal", "femoral_neck"];
 export const LIT_SITES = [...SOFT_SITES, ...BONE_SITES];
-export const PROXY_SITES = [...SOFT_SITES];
+export const PROXY_SITES = [...DO_SITES];
 
 export const SITE_META = {
   pfj: {
@@ -36,6 +37,12 @@ export const SITE_META = {
     label: "Ścięgno rzepki",
     hint: "pod rzepką · DO quads",
     color: "var(--patellar)",
+    tier: "do_proxy",
+  },
+  rectus: {
+    label: "Prosty uda (przyczep)",
+    hint: "przód biodra · DO recfem",
+    color: "var(--rectus)",
     tier: "do_proxy",
   },
   itb: {
@@ -100,6 +107,14 @@ const FALLBACK_PARAMS = {
     floor: 0.4,
     grade_positive_only: 1.0,
   },
+  // Literature fallback if DO JSON missing — speed/strides dominate clinically.
+  rectus: {
+    speed_coef: 0.62,
+    grade_signed_coef: 0.1,
+    grade_abs_coef: 0.12,
+    cadence_coef: 0.95,
+    floor: 0.4,
+  },
   metatarsal: {
     speed_coef: 0.42,
     grade_signed_coef: -0.1,
@@ -155,7 +170,7 @@ export function makeMuscleProxyPredictor(model) {
   const refSpeed = model.ref_speed_mps ?? 3.33;
   const refGrade = model.ref_grade_deg ?? 0;
   const refCad = model.ref_cadence_delta_spm ?? 0;
-  const targets = model.target_names || PROXY_SITES.map((s) => `${s}_rel`);
+  const targets = model.target_names || DO_SITES.map((s) => `${s}_rel`);
 
   const poly2 = (speed, grade, cadSpm) => {
     const x0 = speed;
@@ -186,7 +201,7 @@ export function makeMuscleProxyPredictor(model) {
     const raw = rawLog(speed, grade, cadSpm);
     const ref = rawLog(refSpeed, refGrade, refCad);
     const out = {};
-    for (const site of PROXY_SITES) {
+    for (const site of DO_SITES) {
       const key = `${site}_rel`;
       if (raw[key] == null || ref[key] == null) continue;
       out[site] = Math.max(0.2, Math.exp(raw[key] - ref[key]));
@@ -322,6 +337,26 @@ export const INJURIES = [
       "Zmniejsz szybkie odcinki i strome powtórki podbiegowe.",
       "Patrz na słupek „ścięgno rzepki” (proxy quads DO) oraz kolano PFJ.",
       "Buduj obciążenie stopniowo — ścięgna lubią progresję, nie skoki.",
+    ],
+  },
+  {
+    id: "rectus_prox",
+    name: "Przyczep prostego uda (przód biodra)",
+    aka: "proximal rectus femoris / okolica AIIS — nie to samo co ścięgno rzepki",
+    category: "soft",
+    where:
+      "Przód biodra / pachwiny przy przyczepie prostego uda (bliżej kolca biodrowego), nie pod rzepką.",
+    flares:
+      "Sprinty, przyspieszenia, ostre odcinki, strides, czasem zbiegi/podbiegi; też powrót do szybkości po przerwie.",
+    site: "rectus",
+    evidence: "do_proxy",
+    sources:
+      "Model B2: izolowany DO recfem (Van Hooren). Klinicznie: Dragoni/Bernetti RF tendinopathy; proximal RF reviews (soccer/sprint); Aspetar RF in athletics — mniej danych „tempo×kadencja” niż dla PFJ",
+    tips: [
+      "Na 7–14 dni wytnij lub mocno zredukuj sprinty, strides i ostre przebieżki.",
+      "Wróć do szybkości krótkimi odcinkami, nie od razu pełnymi powtórkami.",
+      "Słupek „prosty uda” to siła RF z DO — proxy przyczepu, nie wynik USG/MRI.",
+      "Przy ostrym szarpnięciu / osłabieniu zgięcia biodra — diagnostyka, nie same suwaki.",
     ],
   },
   {

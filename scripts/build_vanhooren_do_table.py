@@ -61,6 +61,7 @@ def main() -> None:
         "doi": "10.17605/OSF.IO/7QBXC",
         "proxies": {
             "patellar": "quads (recfem + vasti)",
+            "rectus": "isolated rectus femoris (proximal attachment proxy)",
             "itb": "TFL + gluteus medius",
             "hamstring": "BF LH/SH + SM/ST",
             "plantar": "FHL + FDL + tibialis posterior",

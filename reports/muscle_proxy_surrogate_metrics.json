@@ -9,6 +9,11 @@
         "mae_in_sample": 0.03521078813958562,
         "mae_log_in_sample": 0.03372651860593768
       },
+      "rectus_rel": {
+        "r2_in_sample": 0.8598339629758823,
+        "mae_in_sample": 0.03300747240315859,
+        "mae_log_in_sample": 0.03247926012249108
+      },
       "itb_rel": {
         "r2_in_sample": 0.4399878855124091,
         "mae_in_sample": 0.01913037656658154,
@@ -29,6 +34,11 @@
       "patellar_rel": {
         "r2": 0.7738064885906876,
         "mae": 0.03594410555083578,
+        "n_subjects": 19
+      },
+      "rectus_rel": {
+        "r2": 0.8492959723780629,
+        "mae": 0.03414581443956041,
         "n_subjects": 19
       },
       "itb_rel": {
@@ -55,11 +65,12 @@
     "kind": "muscle_force_proxy_ridge_v1",
     "proxies": {
       "patellar": "quads (recfem + vasti) mean tendon force",
+      "rectus": "isolated rectus femoris mean tendon force (proximal-RF / hip-flexor proxy)",
       "itb": "TFL + gluteus medius mean tendon force",
       "hamstring": "BF + SM/ST mean tendon force",
       "plantar": "FHL + FDL + tibialis posterior mean tendon force"
     },
-    "not": "direct PFJ/tibia/Achilles tissue stress; not IT-band strain continuum",
+    "not": "direct PFJ/tibia/Achilles tissue stress; not IT-band strain; not validated proximal RF enthesis / AIIS stress",
     "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
   }
 }

@@ -3,7 +3,8 @@
 Maps OpenSim dynamic-optimization muscle tendon forces to educational soft-tissue
 demand proxies:
 
-- patellar ← quads (recfem + vasti)
+- patellar ← quads (recfem + vasti) — distal / knee-extensor demand
+- rectus ← isolated rectus femoris — proximal attachment / hip-flexor demand proxy
 - itb ← TFL + gluteus medius compartments
 - hamstring ← biceps femoris + semimembranosus/semitendinosus
 - plantar ← deep plantarflexors (FHL + FDL + tibialis posterior)
@@ -35,6 +36,12 @@ MUSCLE_GROUPS: dict[str, tuple[str, ...]] = {
         "vasint_l",
         "vaslat_l",
         "vasmed_l",
+    ),
+    # Isolated RF — educational proxy for proximal rectus / AIIS-region demand.
+    # Not the same as patellar (quads aggregate) and not a validated enthesis model.
+    "rectus": (
+        "recfem_r",
+        "recfem_l",
     ),
     "itb": (
         "tfl_r",

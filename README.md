@@ -61,7 +61,7 @@ See [`docs/tissue-surrogate.md`](docs/tissue-surrogate.md).
 Browser what-if with **technique layers + fused overload bridge**:
 
 - **Model A** — fitted Van Hooren OpenSim tissue stress (PFJ / tibia / Achilles)
-- **Model B2** — DO muscle-force proxies (patellar / ITB / hamstring)
+- **Model B2** — DO muscle-force proxies (patellar / rectus / ITB / hamstring)
 - **Model B** — literature plantar + BSI + injury atlas
 - **Fused index** — technique × km/hard × pain × capacity (usual vs what-if)
 

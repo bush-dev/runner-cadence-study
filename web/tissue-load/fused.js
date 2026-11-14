@@ -36,7 +36,10 @@ function tissuePoints(relLoad, { cadenceDeltaPct = 0, gradeDeg = 0, focusSite = 
   if (cadenceDeltaPct <= -0.05) {
     reasons.push("Niższa kadencja zwykle ↑ obciążenie stawów/ścięgien.");
   }
-  if (gradeDeg >= 3 && ["achilles", "tibia", "hamstring", "patellar"].includes(focusSite)) {
+  if (
+    gradeDeg >= 3 &&
+    ["achilles", "tibia", "hamstring", "patellar", "rectus"].includes(focusSite)
+  ) {
     reasons.push("Podbiegi dokładają tej okolicy.");
   }
   if (gradeDeg <= -3 && ["pfj", "itb", "plantar", "metatarsal"].includes(focusSite)) {
