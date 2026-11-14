@@ -348,7 +348,7 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
   board.innerHTML = `
     <div class="fused-head">
       <h3>Indeks przeciążenia</h3>
-      <span class="badge fuse">technika × load × ból × pojemność</span>
+      <span class="badge fuse">krok × km/ostre × ból × bufor</span>
     </div>
     <div class="fused-scores">
       <div class="fused-col level-${fusedA.level}">
@@ -368,9 +368,9 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
     </div>
     <div class="fused-components" aria-label="Składowe">
       <div><span>Tkanka (${SITE_META[focusSite]?.label || focusSite})</span><em>${cA.tissue_0_35} → ${cB.tissue_0_35}</em></div>
-      <div><span>Load (km / hard)</span><em>${cA.load_0_40}</em></div>
-      <div><span>Objawy</span><em>${cA.symptoms_0_35}</em></div>
-      <div><span>Pojemność</span><em>${cA.capacity_adj >= 0 ? "+" : ""}${cA.capacity_adj}</em></div>
+      <div><span>Objętość i ostre treningi</span><em>${cA.load_0_40}</em></div>
+      <div><span>Ból / dolegliwości</span><em>${cA.symptoms_0_35}</em></div>
+      <div><span>Bufor (siła, sen, odpoczynek)</span><em>${cA.capacity_adj >= 0 ? "+" : ""}${cA.capacity_adj}</em></div>
     </div>
     <div class="fused-lists">
       <div>
@@ -394,8 +394,12 @@ function renderReality({ you, injury }) {
   if (you.painNow === "during") bits.push("Ból w trakcie mocno podbija składową objawów w indeksie.");
   else if (you.painNow === "after") bits.push("Ból po biegu: nie dokładaj dawki tydzień do tygodnia.");
   else if (you.painNow === "warmup") bits.push("Ból na rozgrzewce: i tak pilnuj skoku dawki.");
-  if (you.hard14 >= 3) bits.push("Dużo jakości w 14 dni — nawet easy technika nie „kasuje” load.");
-  if (you.strength14 === 0) bits.push("Bez siły bufor pojemności jest słabszy.");
+  if (you.hard14 >= 3) {
+    bits.push("Dużo ostrych treningów w 2 tyg. — sama zmiana kroku tego nie „kasuje”.");
+  }
+  if (you.strength14 === 0) {
+    bits.push("Bez ćwiczeń siłowych organizm ma mniejszy bufor na obciążenie.");
+  }
   if (injury?.category === "bone" && you.painNow !== "none") {
     bits.push("Przy podejrzeniu BSI indeks i słupki są tylko orientacją.");
   }

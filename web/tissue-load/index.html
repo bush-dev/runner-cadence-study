@@ -75,15 +75,17 @@
             </select>
           </label>
           <label class="field">
-            <span>Hard / jakość · 14 dni <em id="hardVal">1</em></span>
+            <span>Ostre treningi w 2 tyg. <em id="hardVal">1</em></span>
             <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
+            <small class="field-hint">Interwały, biegi tempo, starty — nie spokojne easy</small>
           </label>
           <label class="field">
-            <span>Siła nóg · 14 dni <em id="strengthVal">1</em></span>
+            <span>Ćwiczenia siłowe w 2 tyg. <em id="strengthVal">1</em></span>
             <input id="strength14" type="range" min="0" max="4" step="1" value="1" />
+            <small class="field-hint">Przysiady, biodra, core — siłownia albo w domu</small>
           </label>
           <label class="field">
-            <span>Sen</span>
+            <span>Sen w nocy</span>
             <select id="sleepBand">
               <option value="lt6">&lt;6 h</option>
               <option value="6_7">6–7 h</option>
@@ -93,13 +95,13 @@
             </select>
           </label>
           <label class="field">
-            <span>Dni bez biegu / tydz. <em id="restVal">2</em></span>
+            <span>Ile dni bez biegania / tydzień <em id="restVal">2</em></span>
             <input id="restDays" type="range" min="0" max="4" step="1" value="2" />
           </label>
         </div>
         <p class="step-help fuse-hint">
-          Te pola + porównanie poniżej składają się na <strong>indeks przeciążenia</strong>
-          (technika × km × ból × pojemność) — most między torami.
+          To buduje <strong>indeks przeciążenia</strong>: jak biegniesz + ile km/ostrych
+          + czy coś boli + czy masz bufor (siła, sen, odpoczynek).
         </p>
       </section>
 
@@ -232,9 +234,8 @@
         <details>
           <summary>Co łączy tor techniki i tor load?</summary>
           <p>
-            TissueLoad liczy okolice (OpenSim / DO / lit.). Indeks bierze ten wynik
-            + km/hard + ból + siłę/sen/odpoczynek — ten sam silnik co CLI
-            <code>fuse_risk</code>, w przeglądarce.
+            TissueLoad liczy okolice. Indeks bierze ten wynik + kilometraż i ostre
+            treningi + ból + ćwiczenia/sen/odpoczynek — w jednym ekranie.
           </p>
         </details>
       </section>

@@ -71,7 +71,9 @@ function loadPoints({
 
   const hs = Math.max(0, Math.min(6, Number(hardSessions14d) || 0));
   pts += hs * 3.5;
-  if (hs >= 3) reasons.push(`Dużo jakości w 14 dni (${hs} sesji hard).`);
+  if (hs >= 3) {
+    reasons.push(`Dużo ostrych treningów w ostatnich 2 tyg. (${hs}×).`);
+  }
 
   const longMap = {
     none: 0,
@@ -101,7 +103,7 @@ function loadPoints({
     reasons.push("Powrót po ≥7 dniach przerwy + obciążenie.");
   }
   if (events.includes("first_quality")) {
-    reasons.push("Pierwsza jakość po dłuższej przerwie.");
+    reasons.push("Pierwszy ostry trening po dłuższej przerwie.");
   }
   if (events.includes("new_shoes")) {
     reasons.push("Nowe buty w większości biegów.");
@@ -147,10 +149,10 @@ function capacityAdjustment({
   const st = Math.max(0, Math.min(4, Number(strengthSessions14d) || 0));
   if (st === 0) {
     adj += 5;
-    reasons.push("Brak siły nóg/bioder w 14 dni (słabszy bufor).");
+    reasons.push("Brak ćwiczeń siłowych w 2 tyg. (słabszy bufor).");
   } else if (st >= 2) {
     adj -= 6;
-    reasons.push("Siła dolnych partii ≥2×/14 dni — plus dla pojemności.");
+    reasons.push("Ćwiczenia siłowe ≥2× w 2 tyg. — lepszy bufor.");
   }
 
   if (sleepBand === "lt6") {
@@ -186,18 +188,18 @@ function actionsFor(level, focusSite) {
       "Rozważ +5–10 kroków/min na easy jako profilaktykę.",
     ],
     elevated: [
-      "W tym tygodniu bez skoku km i bez dokładania jakości.",
-      `Jeśli cue techniki: +8–10 kroków/min, zwłaszcza przy fokusie ${focus}.`,
-      "Dopilnuj 1–2 sesji siły biodra/core.",
+      "W tym tygodniu bez skoku km i bez kolejnych ostrych treningów.",
+      `Jeśli zmieniasz technikę: +8–10 kroków/min, zwłaszcza przy ${focus}.`,
+      "Zrób 1–2 sesje ćwiczeń bioder / core.",
     ],
     high: [
-      "Obniż objętość ~20–30% i wyzeruj jakość na 7–14 dni.",
-      "Zostaw tylko easy + siłę; obserwuj ból 24–48 h po.",
+      "Obniż kilometraż o ~20–30% i wyłącz ostre treningi na 7–14 dni.",
+      "Zostaw tylko spokojne biegi + lekką siłę; obserwuj ból 24–48 h po.",
       "Przy bólu narastającym / w spoczynku — konsultacja fizjo.",
     ],
     urgent: [
-      "Priorytet: odciążenie i konsultacja fizjo/lekarza, nie kolejny hard.",
-      "Nie awansuj return-to-run przy bólu >48 h lub kuleniu.",
+      "Priorytet: odciążenie i konsultacja fizjo/lekarza, nie kolejny ostry trening.",
+      "Nie wracaj do biegania przy bólu >48 h lub kuleniu.",
       "Wróć do treningu dopiero po jasnym planie obciążenia.",
     ],
   };

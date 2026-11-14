@@ -609,6 +609,15 @@ body {
   margin-top: 0.75rem;
 }
 
+.field-hint {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
 .fused-board {
   margin: 0.85rem 0 1rem;
   padding: 0.95rem 1rem;
