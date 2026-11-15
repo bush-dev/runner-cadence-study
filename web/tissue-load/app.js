@@ -671,6 +671,116 @@ function applyTypicalForCurrentInjury() {
   applyPreset(preset, { keepFocus: true });
 }
 
+function setNum(id, raw) {
+  if (raw == null || raw === "") return;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return;
+  const el = $(id);
+  if (!el) return;
+  el.value = String(n);
+}
+
+function buildShareParams() {
+  const you = readYou();
+  const p = new URLSearchParams();
+  p.set("f", $("focus").value);
+  p.set("pa", $("paceA").value);
+  p.set("pb", $("paceB").value);
+  p.set("ga", $("gradeA").value);
+  p.set("gb", $("gradeB").value);
+  p.set("ca", $("cadA").value);
+  p.set("cb", $("cadB").value);
+  p.set("da", $("durA").value);
+  p.set("db", $("durB").value);
+  p.set("easy", String(you.easyPace));
+  p.set("cad", String(you.prefCad));
+  p.set("mass", String(you.massKg));
+  p.set("surf", you.surface);
+  p.set("km", you.kmWeek);
+  p.set("pain", you.painNow);
+  p.set("hard", String(you.hard14));
+  p.set("str", String(you.strength14));
+  p.set("sleep", you.sleepBand);
+  p.set("rest", String(you.restDays));
+  return p;
+}
+
+function writeShareHash() {
+  const next = `#tl=${buildShareParams().toString()}`;
+  if (location.hash !== next) {
+    history.replaceState(null, "", `${location.pathname}${location.search}${next}`);
+  }
+}
+
+function parseShareParams() {
+  let raw = "";
+  if (location.hash.startsWith("#tl=")) raw = location.hash.slice(4);
+  else {
+    const q = new URLSearchParams(location.search).get("tl");
+    if (q) raw = q;
+  }
+  if (!raw) return null;
+  try {
+    return new URLSearchParams(raw);
+  } catch {
+    return null;
+  }
+}
+
+function applyShareParams(p) {
+  if (!p) return false;
+  const focus = p.get("f");
+  if (focus && injuryById(focus)) $("focus").value = focus;
+  setNum("paceA", p.get("pa"));
+  setNum("paceB", p.get("pb"));
+  setNum("gradeA", p.get("ga"));
+  setNum("gradeB", p.get("gb"));
+  setNum("cadA", p.get("ca"));
+  setNum("cadB", p.get("cb"));
+  setNum("durA", p.get("da"));
+  setNum("durB", p.get("db"));
+  setNum("easyPace", p.get("easy"));
+  setNum("prefCad", p.get("cad"));
+  setNum("massKg", p.get("mass"));
+  const surf = p.get("surf");
+  if (surf && ["soft", "road", "track"].includes(surf)) $("surface").value = surf;
+  const km = p.get("km");
+  if (km && ["down", "similar", "up_10_20", "up_20_40", "up_40"].includes(km)) {
+    $("kmWeek").value = km;
+  }
+  const pain = p.get("pain");
+  if (pain && ["none", "warmup", "during", "after"].includes(pain)) $("painNow").value = pain;
+  setNum("hard14", p.get("hard"));
+  setNum("strength14", p.get("str"));
+  const sleep = p.get("sleep");
+  if (sleep && ["lt6", "6_7", "7_8", "gt8", "variable"].includes(sleep)) {
+    $("sleepBand").value = sleep;
+  }
+  setNum("restDays", p.get("rest"));
+  return true;
+}
+
+async function copyShareLink() {
+  writeShareHash();
+  const url = location.href;
+  const status = $("shareStatus");
+  try {
+    await navigator.clipboard.writeText(url);
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Link skopiowany — działa po odblokowaniu hasłem.";
+      window.setTimeout(() => {
+        status.hidden = true;
+      }, 3200);
+    }
+  } catch {
+    if (status) {
+      status.hidden = false;
+      status.textContent = `Skopiuj ręcznie: ${url}`;
+    }
+  }
+}
+
 async function main() {
   const status = $("status");
   let fittedEstimate = null;
@@ -702,6 +812,7 @@ async function main() {
 
   loadYou();
   populateFocusSelect();
+  applyShareParams(parseShareParams());
 
   const estimateRaw = (scenario) => {
     const backend = $("backend").value;
@@ -797,6 +908,7 @@ async function main() {
       focusSite
     );
     renderTips(tips, focusSite, injury);
+    writeShareHash();
   };
 
   for (const id of [
@@ -858,6 +970,14 @@ async function main() {
       showAllSites = false;
       redraw();
     });
+  });
+
+  $("copyShare")?.addEventListener("click", () => {
+    copyShareLink();
+  });
+
+  window.addEventListener("hashchange", () => {
+    if (applyShareParams(parseShareParams())) redraw();
   });
 
   redraw();

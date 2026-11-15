@@ -336,6 +336,16 @@ body {
   background: rgba(214, 255, 75, 0.2) !important;
 }
 
+.share-preset {
+  background: transparent !important;
+}
+
+.share-status {
+  margin: 0.45rem 0 0;
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
 .you-grid {
   margin-top: 0.35rem;
 }
