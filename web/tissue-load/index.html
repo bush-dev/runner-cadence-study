@@ -23,8 +23,8 @@
         <p class="brand">TissueLoad</p>
         <h1>Co boli → co obciąża → co zmienić</h1>
         <p class="lede">
-          Wskaż okolicę bólu, porównaj <strong>jak zwykle</strong> z
-          <strong>co jeśli</strong>. 1,0 = Twój easy — nie laboratorium.
+          Wskaż, gdzie boli. Ustaw <strong>swój typowy bieg</strong>, potem
+          <strong>jedną zmianę</strong> — zobaczysz, czy okolica ma lżej. 1,0 = Twój easy.
         </p>
       </header>
 
@@ -120,13 +120,18 @@
 
       <section class="flow workspace" id="results" aria-live="polite">
         <div class="workspace-grid">
-          <section class="controls" aria-label="Porównanie wariantów">
+          <section class="controls" aria-label="Porównanie biegów">
             <div class="step-label">3 · Porównanie</div>
-            <h2>Jak zwykle vs co jeśli</h2>
-            <p class="step-help">Zmień jedną rzecz naraz — tempo, zbieg albo kadencję.</p>
+            <h2>Twój bieg → jedna zmiana</h2>
+            <p class="step-help">
+              Lewa kolumna = jak zwykle biegasz. Prawa = ten sam bieg po
+              <strong>jednej</strong> zmianie (tempo, zbieg albo kroki). Wynik po prawej stronie
+              ekranu mówi, czy okolica bólu ma lżej.
+            </p>
             <div class="ab-grid">
               <div class="ab-col usual">
-                <span class="variant-tag">Jak zwykle</span>
+                <span class="variant-tag">Twój bieg</span>
+                <p class="variant-hint">Ustaw tempo, zbieg i kroki jak w typowym treningu.</p>
                 <label class="field">
                   <span>Tempo <em id="paceAVal">5:00</em> /km</span>
                   <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
@@ -145,7 +150,8 @@
                 </label>
               </div>
               <div class="ab-col change">
-                <span class="variant-tag">Co jeśli</span>
+                <span class="variant-tag">Po zmianie</span>
+                <p class="variant-hint">Zmień tylko jedną rzecz naraz — resztę zostaw jak po lewej.</p>
                 <label class="field">
                   <span>Tempo <em id="paceBVal">5:00</em> /km</span>
                   <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
@@ -166,10 +172,10 @@
             </div>
             <div class="presets" role="group" aria-label="Szybkie przykłady">
               <button type="button" id="applyTypical" class="primary-preset">
-                Typowa zmiana dla tego bólu
+                Podpowiedz zmianę dla tego bólu
               </button>
-              <button type="button" data-preset="cadence">+ kroki</button>
-              <button type="button" data-preset="reset">Wyrównaj A=B</button>
+              <button type="button" data-preset="cadence">+ kroki po prawej</button>
+              <button type="button" data-preset="reset">Skopiuj lewy bieg na prawy</button>
               <button type="button" id="copyShare" class="share-preset" title="Kopiuje link z bólem i suwakami">
                 Kopiuj link scenariusza
               </button>
@@ -213,8 +219,9 @@
         <details>
           <summary>Jak czytać wynik?</summary>
           <p>
-            Słupek = obciążenie okolicy vs Twój easy. Indeks przeciążenia = technika + km/ostre
-            + ból + bufor. To nie % ryzyka kontuzji.
+            Lewy bieg = Twój typowy trening. Prawy = po jednej zmianie. Słupek = obciążenie
+            okolicy względem Twojego easy (1,0). Indeks przeciążenia = technika + km/ostre + ból
+            + bufor. To nie % ryzyka kontuzji.
           </p>
         </details>
         <details>

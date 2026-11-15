@@ -331,6 +331,13 @@ body {
   margin-bottom: 0.1rem;
 }
 
+.variant-hint {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
 .primary-preset {
   border-color: rgba(214, 255, 75, 0.45) !important;
   background: rgba(214, 255, 75, 0.2) !important;
