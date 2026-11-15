@@ -21,9 +21,14 @@ data/processed/**
 models/*.task
 models/**
 !models/.gitkeep
+!models/tissue_surrogate_ridge.json
+!models/extended_injury_heuristic.json
+!models/muscle_proxy_surrogate_ridge.json
 reports/**
 !reports/.gitkeep
 !reports/*.json
+!reports/tissue_surrogate_metrics.json
+!reports/muscle_proxy_surrogate_metrics.json
 formularze.md
 nagrywanie.md
 protokol.md

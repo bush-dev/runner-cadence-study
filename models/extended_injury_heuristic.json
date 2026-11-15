@@ -1,0 +1,105 @@
+{
+  "model_id": "extended_injury_heuristic_v2",
+  "kind": "literature_multiplicative",
+  "ref_speed_mps": 3.33,
+  "ref_grade_deg": 0.0,
+  "ref_cadence_delta_pct": 0.0,
+  "preferred_spm_for_pct": 170.0,
+  "sites": [
+    "patellar",
+    "itb",
+    "plantar",
+    "hamstring",
+    "metatarsal",
+    "femoral_neck"
+  ],
+  "soft_sites": [
+    "patellar",
+    "itb",
+    "plantar",
+    "hamstring"
+  ],
+  "bone_sites": [
+    "metatarsal",
+    "femoral_neck"
+  ],
+  "params": {
+    "patellar": {
+      "speed_coef": 0.45,
+      "grade_signed_coef": 0.0,
+      "grade_abs_coef": 0.2,
+      "cadence_coef": 1.15,
+      "floor": 0.4
+    },
+    "itb": {
+      "speed_coef": 0.15,
+      "grade_signed_coef": -0.32,
+      "grade_abs_coef": 0.0,
+      "cadence_coef": 1.35,
+      "floor": 0.4
+    },
+    "plantar": {
+      "speed_coef": 0.35,
+      "grade_signed_coef": -0.12,
+      "grade_abs_coef": 0.0,
+      "cadence_coef": 1.25,
+      "floor": 0.4
+    },
+    "hamstring": {
+      "speed_coef": 0.55,
+      "grade_signed_coef": 0.12,
+      "grade_abs_coef": 0.0,
+      "cadence_coef": 0.9,
+      "floor": 0.4,
+      "grade_positive_only": 1.0
+    },
+    "metatarsal": {
+      "speed_coef": 0.42,
+      "grade_signed_coef": -0.1,
+      "grade_abs_coef": 0.08,
+      "cadence_coef": 1.45,
+      "floor": 0.4
+    },
+    "femoral_neck": {
+      "speed_coef": 0.28,
+      "grade_signed_coef": 0.0,
+      "grade_abs_coef": 0.16,
+      "cadence_coef": 0.85,
+      "floor": 0.4
+    }
+  },
+  "attribution": {
+    "kind": "literature_multiplicative_v2",
+    "not": "OpenSim / Van Hooren fitted surrogate",
+    "sites": [
+      "patellar",
+      "itb",
+      "plantar",
+      "hamstring",
+      "metatarsal",
+      "femoral_neck"
+    ],
+    "soft_sites": [
+      "patellar",
+      "itb",
+      "plantar",
+      "hamstring"
+    ],
+    "bone_sites": [
+      "metatarsal",
+      "femoral_neck"
+    ],
+    "sources": [
+      "Lopes et al. \u2014 common running injury locations (ROI list)",
+      "Willwacher et al. 2022 \u2014 biomechanical risk factors by ROI (Sports Med)",
+      "Heiderscheit meta \u2014 step-rate effects on knee/hip mechanics",
+      "Bertelsen et al. \u2014 training load \u00d7 tissue capacity framework",
+      "Milner / Zifchock meta \u2014 tibial stress fracture biomechanics (mixed GRF evidence)",
+      "Kliethermes et al. 2021 BJSM \u2014 lower step rate \u2194 higher BSI risk (prospective XC)",
+      "Warden/Davis JOSPT 2014 \u2014 bone stress injury management in distance runners",
+      "Tenforde et al. 2024 \u2014 high-risk (femoral neck/pelvis) vs low-risk (tibia/MT) BSI",
+      "Metatarsal SF review 2024 \u2014 2nd/3rd MT in distance running; training adaptation"
+    ],
+    "next_upgrade": "Model B2 DO muscle proxies shipped for patellar/ITB/hamstring (see muscle_proxy_surrogate_ridge.json); plantar + bone stay literature; tibial BSI remains Model A tibia."
+  }
+}

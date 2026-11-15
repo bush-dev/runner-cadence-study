@@ -1,0 +1,201 @@
+{
+  "coefs": {
+    "patellar_rel": [
+      -0.05256101825499471,
+      -0.0296680249445974,
+      -0.0024435607484513304,
+      -0.00017011169588642262,
+      0.012466610892221461,
+      0.0007011970841473804,
+      0.00019385357938742708,
+      -0.008137057292300525,
+      -0.000566471947311487,
+      0.0
+    ],
+    "rectus_rel": [
+      -0.02986204707338647,
+      -0.020545445853837562,
+      -0.003411679267947034,
+      7.532321130649305e-05,
+      0.008048122234792215,
+      -0.0001473829166211569,
+      2.839393428532564e-05,
+      -0.011360891962211619,
+      0.00025082629365521923,
+      0.0
+    ],
+    "iliopsoas_rel": [
+      -0.05725213118664615,
+      -0.08102438503070558,
+      -0.000630348608179707,
+      3.395594167469509e-05,
+      0.027963709822365127,
+      0.00020965885542499258,
+      0.00019764733432132343,
+      -0.002099060865227904,
+      0.00011307328577929567,
+      0.0
+    ],
+    "glute_med_rel": [
+      -0.012121665898503619,
+      -0.01711821355079213,
+      0.0005801814213669354,
+      2.5267594796991422e-05,
+      0.006005268777320853,
+      3.080262052457325e-05,
+      1.6346108271527075e-05,
+      0.0019320041331438908,
+      8.414109067707267e-05,
+      0.0
+    ],
+    "itb_rel": [
+      -0.010895778818144302,
+      -0.024719166082082945,
+      0.000296286513875299,
+      4.909754029353954e-05,
+      0.008227476313259206,
+      0.00015897729560373754,
+      1.4163533979484749e-05,
+      0.0009866340912004629,
+      0.00016349480917954195,
+      0.0
+    ],
+    "hamstring_rel": [
+      -0.042232519364724753,
+      -0.09062328019201756,
+      0.002142378897986643,
+      4.1216624125786026e-05,
+      0.030062933869148517,
+      -0.00028585371704008397,
+      0.00022897707654864982,
+      0.007134121730289428,
+      0.0001372513583440139,
+      0.0
+    ],
+    "plantar_rel": [
+      -0.0008948507271353148,
+      -0.005601072021301855,
+      0.00042833390813844637,
+      2.954923070934706e-05,
+      0.0010851208603307244,
+      -0.0005184269907392706,
+      -2.244462817621126e-05,
+      0.0014263519140919937,
+      9.839893826385602e-05,
+      0.0
+    ]
+  },
+  "feature_names": [
+    "speed_mps",
+    "grade_deg",
+    "cadence_delta_spm"
+  ],
+  "target_names": [
+    "patellar_rel",
+    "rectus_rel",
+    "iliopsoas_rel",
+    "glute_med_rel",
+    "itb_rel",
+    "hamstring_rel",
+    "plantar_rel"
+  ],
+  "preferred_spm_for_pct": 170.0,
+  "ref_speed_mps": 3.33,
+  "ref_grade_deg": 0.0,
+  "ref_cadence_delta_spm": 0.0,
+  "train_metrics": {
+    "targets": {
+      "patellar_rel": {
+        "r2_in_sample": 0.784357027951613,
+        "mae_in_sample": 0.03521078813958562,
+        "mae_log_in_sample": 0.03372651860593768
+      },
+      "rectus_rel": {
+        "r2_in_sample": 0.8598339629758823,
+        "mae_in_sample": 0.03300747240315859,
+        "mae_log_in_sample": 0.03247926012249108
+      },
+      "iliopsoas_rel": {
+        "r2_in_sample": 0.7481182057454281,
+        "mae_in_sample": 0.03629346392425751,
+        "mae_log_in_sample": 0.03180814273062341
+      },
+      "glute_med_rel": {
+        "r2_in_sample": 0.4652517108537716,
+        "mae_in_sample": 0.019807219204092258,
+        "mae_log_in_sample": 0.019566659614373788
+      },
+      "itb_rel": {
+        "r2_in_sample": 0.4399878855124091,
+        "mae_in_sample": 0.01913037656658154,
+        "mae_log_in_sample": 0.01865269049563728
+      },
+      "hamstring_rel": {
+        "r2_in_sample": 0.8810371412315443,
+        "mae_in_sample": 0.02924628051465482,
+        "mae_log_in_sample": 0.027048362809754152
+      },
+      "plantar_rel": {
+        "r2_in_sample": 0.10508720652581116,
+        "mae_in_sample": 0.01971242816549588,
+        "mae_log_in_sample": 0.020758604267385884
+      }
+    },
+    "loso": {
+      "patellar_rel": {
+        "r2": 0.7738064885906876,
+        "mae": 0.03594410555083578,
+        "n_subjects": 19
+      },
+      "rectus_rel": {
+        "r2": 0.8492959723780629,
+        "mae": 0.03414581443956041,
+        "n_subjects": 19
+      },
+      "iliopsoas_rel": {
+        "r2": 0.731845351079885,
+        "mae": 0.03728832340865833,
+        "n_subjects": 19
+      },
+      "glute_med_rel": {
+        "r2": 0.4271086134312876,
+        "mae": 0.02039457805276744,
+        "n_subjects": 19
+      },
+      "itb_rel": {
+        "r2": 0.40112737334015625,
+        "mae": 0.019710359391764173,
+        "n_subjects": 19
+      },
+      "hamstring_rel": {
+        "r2": 0.8726000194937289,
+        "mae": 0.030065491504818416,
+        "n_subjects": 19
+      },
+      "plantar_rel": {
+        "r2": 0.053057948336520444,
+        "mae": 0.020267087662246382,
+        "n_subjects": 19
+      }
+    }
+  },
+  "attribution": {
+    "dataset": "Van Hooren OSF 7qbxc TimeNorm DOforMean (OpenSim DO muscle forces)",
+    "doi": "10.17605/OSF.IO/7QBXC",
+    "paper": "Van Hooren et al., Scand J Med Sci Sports 2024",
+    "kind": "muscle_force_proxy_ridge_v1",
+    "proxies": {
+      "patellar": "quads (recfem + vasti) mean tendon force",
+      "rectus": "isolated rectus femoris mean tendon force (proximal-RF / hip-flexor proxy)",
+      "iliopsoas": "iliacus + psoas mean tendon force (deep hip-flexor proxy)",
+      "glute_med": "gluteus medius compartments mean tendon force (GTPS / trochanter proxy)",
+      "itb": "TFL + gluteus medius mean tendon force (ITB-complex proxy)",
+      "hamstring": "BF + SM/ST mean tendon force (proximal hamstring / ischial proxy)",
+      "plantar": "FHL + FDL + tibialis posterior mean tendon force"
+    },
+    "not": "direct PFJ/tibia/Achilles tissue stress; not validated enthesis stress (RF / ischial / iliopsoas / GTPS); ITB bar is not pure IT-band strain",
+    "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
+  },
+  "feature_map": "poly2(bias, x, x^2, interactions)",
+  "target_transform": "log(rel_cum); predict exp(log_y - log_y_ref)"
+}

@@ -1,0 +1,99 @@
+{
+  "coefs": {
+    "pfj_rel_cum": [
+      -0.3559606678453248,
+      -0.12577985787106952,
+      -0.03256085194743022,
+      -0.003284659419610821,
+      0.0630625072545304,
+      -0.0035116458072109256,
+      0.0005573586810834301,
+      -0.10842763698499373,
+      -0.010937915867339786,
+      0.0
+    ],
+    "tibia_rel_cum": [
+      -0.22003611812191565,
+      -0.11938190909791578,
+      0.005657095679569971,
+      -0.001292134531475584,
+      0.04682014837274374,
+      0.016121837595434407,
+      0.0006983242505632225,
+      0.018838128613037988,
+      -0.004302807989874476,
+      0.0
+    ],
+    "achilles_rel_cum": [
+      -0.4374036192325327,
+      -0.2114149336113504,
+      0.06903208057117634,
+      -0.0035116499222327658,
+      0.081718582120947,
+      -0.030421154731381732,
+      0.002379358173296081,
+      0.22987682830181766,
+      -0.011693794241067762,
+      0.0
+    ]
+  },
+  "feature_names": [
+    "speed_mps",
+    "grade_deg",
+    "cadence_delta_spm"
+  ],
+  "target_names": [
+    "pfj_rel_cum",
+    "tibia_rel_cum",
+    "achilles_rel_cum"
+  ],
+  "preferred_spm_for_pct": 170.0,
+  "ref_speed_mps": 3.33,
+  "ref_grade_deg": 0.0,
+  "ref_cadence_delta_spm": 0.0,
+  "train_metrics": {
+    "targets": {
+      "pfj_rel_cum": {
+        "r2_in_sample": 0.7449735419648336,
+        "mae_in_sample": 0.6697417319017753,
+        "mae_log_in_sample": 0.3277856840819671
+      },
+      "tibia_rel_cum": {
+        "r2_in_sample": 0.39798413107656394,
+        "mae_in_sample": 0.3295524721713177,
+        "mae_log_in_sample": 0.266621090450557
+      },
+      "achilles_rel_cum": {
+        "r2_in_sample": 0.6728133064526403,
+        "mae_in_sample": 3.4403114724439856,
+        "mae_log_in_sample": 0.7360457680346303
+      }
+    },
+    "loso": {
+      "pfj_rel_cum": {
+        "r2": 0.7259044175225104,
+        "mae": 0.6916885880999101,
+        "n_subjects": 16
+      },
+      "tibia_rel_cum": {
+        "r2": 0.3476362812233248,
+        "mae": 0.3421298215180084,
+        "n_subjects": 16
+      },
+      "achilles_rel_cum": {
+        "r2": 0.6586430463257245,
+        "mae": 3.5266186572078833,
+        "n_subjects": 16
+      }
+    }
+  },
+  "attribution": {
+    "dataset": "Van Hooren OSF 7qbxc tissue loading (OpenSim-derived)",
+    "doi": "10.17605/OSF.IO/7QBXC",
+    "paper": "Van Hooren et al., Scand J Med Sci Sports 2024",
+    "target": "within-subject relative cumulative weighted impulse vs 3.33 m/s flat preferred",
+    "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
+  },
+  "feature_map": "poly2(bias, x, x^2, interactions)",
+  "target_transform": "log(rel_cum); predict exp(log_y - log_y_ref)"
+}
