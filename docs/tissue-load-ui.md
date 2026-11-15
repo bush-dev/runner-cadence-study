@@ -21,12 +21,15 @@ python scripts/serve_tissue_ui.py
 
 ## UX flow
 
-1. **Ty** — easy, cadence, mass, surface, km vs norma, ból, hard/siła/sen/rest.
-2. **Ból** — chips filter the site to read.
-3. **Jak zwykle vs co jeśli** — tempo / grade / kadencja / czas.
-4. **Wynik** — relative load + session dose + **indeks przeciążenia** (A→B) + tips.
+1. **Ból** — region tabs + chips filter the site to read.
+2. **Easy** — personal 1.0 reference (+ optional week/buffer).
+3. **Twój bieg → Po zmianie** — tempo / grade / kadencja / czas.
+4. **Wynik** — relative load + session dose + **indeks przeciążenia** + tips.
 
 Vendored JSON: `tissue_surrogate_ridge.json`, `muscle_proxy_surrogate_ridge.json`,
 `extended_injury_heuristic.json`.
 
+Clinical evidence pass (CSP → PubMed/PEDro): `docs/evidence-csp-pedro-pubmed.md`.
+
 Honesty: fused score is an explainable heuristic, **not** a validated onset model.
+Cadence tips lean on biomechanics SR/RCTs — they are **not** a claim of injury prevention.

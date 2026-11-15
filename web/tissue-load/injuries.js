@@ -268,11 +268,12 @@ export const INJURIES = [
     flares: "Zbiegi, za długi krok, szybki wzrost kilometrów.",
     site: "pfj",
     evidence: "opensim",
-    sources: "Van Hooren 2024 (obciążenie PFJ); Heiderscheit — kadencja ↓ obciążenie kolana",
+    sources:
+      "Van Hooren 2024 (PFJ); Heiderscheit 2011 / Lenhart 2014 (+~10% kroków → ↓ siła PFJ); Anderson 2022 SR (biomechanika silna, injury evidence ograniczona)",
     tips: [
-      "Dodaj +8…+10 kroków/min (krótsze kroki).",
-      "Ogranicz strome zbiegi albo biegnij je ostrożniej.",
-      "Nie skacz z kilometrażem tydzień do tygodnia.",
+      "Dodaj ok. +5…+10% kroków/min (nie od razu dużo więcej) — krótszy krok, mniej zgięcia kolana.",
+      "Ogranicz strome zbiegi albo biegnij je częstszym krokiem.",
+      "Sama kadencja nie zastąpi planu km — nie skacz objętością tydzień do tygodnia.",
     ],
   },
   {
@@ -288,7 +289,7 @@ export const INJURIES = [
     tips: [
       "Hamuj skoki kilometrów; wróć do objętości, którą goleń już znosiła.",
       "Miększy teren zamiast samego asfaltu.",
-      "Lekko podnieś kadencję, jeśli masz bardzo długi krok.",
+      "Lekko podnieś kadencję przy bardzo długim kroku — to dźwignia obciążenia, nie cud na shin splints.",
     ],
   },
   {
@@ -361,7 +362,7 @@ export const INJURIES = [
     tips: [
       "Ogranicz strome podbiegi i ostre przebieżki na chwilę.",
       "Wracać do gór przez krótsze odcinki, nie od razu powtórki podbiegowe.",
-      "Wyższa kadencja bywa łagodniejsza — sprawdź w B.",
+      "Wyższa kadencja bywa łagodniejsza dla kończyny — sprawdź po prawej; to nie pełna rehabilitacja Achillesa.",
     ],
   },
   {
@@ -450,10 +451,10 @@ export const INJURIES = [
     site: "itb",
     evidence: "do_proxy",
     sources:
-      "Model B2: DO TFL + gluteus medius (kompleks ITB). Różnicuj z GTPS (słupek pośladkowy / krętarz)",
+      "Model B2: DO TFL + gluteus medius (kompleks ITB). Anderson 2022: ↑ step rate → ↓ peak hip adduction (umiarkowane). Różnicuj z GTPS.",
     tips: [
-      "Preset zbieg + wyższa kadencja w B — patrz słupek ITB (proxy DO).",
-      "Skróć zbiegi albo biegnij je częstszym krokiem.",
+      "Po prawej: mniej zbiegów + trochę więcej kroków — patrz słupek ITB (proxy DO).",
+      "Skróć zbiegi albo biegnij je częstszym krokiem; zmieniaj jedną rzecz naraz.",
       "Jeśli boli bok biodra nad krętarzem, nie kolano — wybierz chip GTPS.",
     ],
   },
@@ -467,9 +468,9 @@ export const INJURIES = [
     site: "plantar",
     evidence: "literature",
     sources:
-      "Willwacher 2022 — vertical loading rates / PF; DO deep-PF proxy miał słabe LOSO R² (~0.05), więc UI zostaje na literaturze",
+      "Willwacher 2022 — loading rates / PF; Anderson 2022 — ↑ step rate obniża m.in. loading rate; DO PF proxy słabe LOSO → UI na literaturze",
     tips: [
-      "Podnieś kadencję (krótsze, miększe lądowanie).",
+      "Podnieś kadencję (krótsze, miększe lądowanie) — to dźwignia obciążenia, nie pełna terapia rozcięgna.",
       "Ogranicz bardzo twarde/szybsze treningi na start powrotu.",
       "Słupek „rozcięgno” to wzorzec z literatury (nie fitted DO).",
     ],
