@@ -314,22 +314,22 @@ function renderDeltaBoard({ focusSite, aPers, bPers, doseA, doseB }) {
   const doseClass = Math.abs(dDose) < 3 ? "flat" : dDose < 0 ? "down" : "up";
   $("deltaBoard").innerHTML = `
     <div class="delta-col">
-      <span class="delta-label">Jak zwykle</span>
+      <span class="delta-label">Twój bieg</span>
       <strong>${aPers[focusSite].toFixed(2)}</strong>
       <small>obciążenie · Twój easy = 1,0</small>
     </div>
     <div class="delta-mid ${loadClass}">
       <span>${fmtPct(dLoad)}</span>
-      <small>różnica</small>
+      <small>po zmianie</small>
     </div>
     <div class="delta-col">
-      <span class="delta-label">Co jeśli</span>
+      <span class="delta-label">Po zmianie</span>
       <strong>${bPers[focusSite].toFixed(2)}</strong>
       <small>ta sama okolica</small>
     </div>
     <div class="delta-dose ${doseClass}">
       <span>Dawka sesji ${fmtPct(dDose)}</span>
-      <small>zwykle ${doseA.toFixed(2)} · co jeśli ${doseB.toFixed(2)}</small>
+      <small>Twój bieg ${doseA.toFixed(2)} · po zmianie ${doseB.toFixed(2)}</small>
     </div>`;
 }
 
@@ -366,7 +366,7 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
     </div>
     <div class="fused-scores">
       <div class="fused-col level-${fusedA.level}">
-        <span class="delta-label">Jak zwykle</span>
+        <span class="delta-label">Twój bieg</span>
         <strong>${fusedA.score0_100}</strong>
         <small>${fusedA.levelLabel}</small>
       </div>
@@ -375,7 +375,7 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
         <small>punkty</small>
       </div>
       <div class="fused-col level-${fusedB.level}">
-        <span class="delta-label">Co jeśli</span>
+        <span class="delta-label">Po zmianie</span>
         <strong>${fusedB.score0_100}</strong>
         <small>${fusedB.levelLabel}</small>
       </div>
@@ -392,7 +392,7 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
         <ul>${reasons.map((r) => `<li>${r}</li>`).join("")}</ul>
       </div>
       <div>
-        <p class="fused-kicker">Na tydzień (po „co jeśli”)</p>
+        <p class="fused-kicker">Na tydzień (po zmianie)</p>
         <ul>${actions.map((a) => `<li>${a}</li>`).join("")}</ul>
       </div>
     </div>
@@ -418,7 +418,7 @@ function renderReality({ you, injury }) {
     bits.push("Przy podejrzeniu BSI indeks i słupki są tylko orientacją.");
   }
   if (!bits.length) {
-    box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny — różnica indeksu wynika głównie z techniki „co jeśli”.</p>`;
+    box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny — różnica indeksu wynika głównie z tego, co zmieniasz w prawym biegu.</p>`;
     return;
   }
   box.innerHTML = `<ul>${bits.map((b) => `<li>${b}</li>`).join("")}</ul>`;
@@ -445,7 +445,7 @@ function appendBarRow(parent, site, aLoads, bLoads, maxVal, focused) {
   info.className = "bar-meta";
   const d = pct(bLoads[site], aLoads[site]);
   const sense = Math.abs(d) < 3 ? "prawie to samo" : d < 0 ? "lżej po zmianie" : "ciężej po zmianie";
-  info.innerHTML = `<span>zwykle ${aLoads[site].toFixed(2)} · co jeśli ${bLoads[site].toFixed(2)}</span><span>${fmtPct(d)} · ${sense}</span>`;
+  info.innerHTML = `<span>Twój bieg ${aLoads[site].toFixed(2)} · po zmianie ${bLoads[site].toFixed(2)}</span><span>${fmtPct(d)} · ${sense}</span>`;
   body.append(track, info);
   row.append(label, body);
   parent.append(row);
@@ -461,7 +461,7 @@ function renderBars(aLoads, bLoads, focusSite) {
   const primary = document.createElement("div");
   primary.className = "bar-group primary";
   primary.innerHTML = `<div class="bar-group-head"><h3>Obciążenie okolicy</h3>${evidenceBadge(focusSite)}</div>
-    <p class="bar-key"><i class="key-a"></i> zwykle (przygaszony) · <i class="key-b"></i> co jeśli (jasny)</p>`;
+    <p class="bar-key"><i class="key-a"></i> Twój bieg (przygaszony) · <i class="key-b"></i> po zmianie (jasny)</p>`;
   const maxFocus = Math.max(aLoads[focusSite], bLoads[focusSite], 1.2);
   appendBarRow(primary, focusSite, aLoads, bLoads, maxFocus, true);
   root.append(primary);
@@ -507,7 +507,7 @@ function renderBridge(injury, focusSite) {
     <strong style="color:${meta.color}">${meta.label}</strong>
     <span class="bridge-src">· ${src}</span></p>
     <p class="bridge-where">${injury.where}</p>
-    <button type="button" class="bridge-action" id="bridgeTypical">Ustaw typowe «co jeśli»</button>`;
+    <button type="button" class="bridge-action" id="bridgeTypical">Podpowiedz zmianę dla tego bólu</button>`;
 }
 
 function evidenceKind(inj) {
@@ -594,7 +594,7 @@ function renderTips(tips, focusSite, injury) {
 
   mount.innerHTML = `
     <div class="tip-block">
-      <h3>Zmiany w „co jeśli”</h3>
+      <h3>Co jeszcze zmienić po prawej</h3>
       <p class="tips-intro">Sugestie z suwaków — od największej ulgi dla ${label}.</p>
       <ul class="tip-levers">${leverItems}</ul>
     </div>
@@ -609,16 +609,16 @@ function buildVerdict(focusSite, dFocus, injury, dDose) {
   let tone = "neutral";
   let lead;
   if (Math.abs(dFocus) < 3) {
-    lead = `„Co jeśli” prawie nie zmienia obciążenia (${name}): ${fmtPct(dFocus)}.`;
+    lead = `Po zmianie obciążenie (${name}) prawie bez różnicy względem Twojego biegu: ${fmtPct(dFocus)}.`;
   } else if (dFocus < 0) {
     tone = "better";
-    lead = `„Co jeśli” odciąża ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem „jak zwykle”.`;
+    lead = `Po zmianie ${name.toLowerCase()} ma ok. ${Math.abs(dFocus).toFixed(0)}% lżej niż w Twoim biegu.`;
   } else {
     tone = "worse";
-    lead = `„Co jeśli” dokłada ${name.toLowerCase()} o ok. ${Math.abs(dFocus).toFixed(0)}% względem „jak zwykle”.`;
+    lead = `Po zmianie ${name.toLowerCase()} ma ok. ${Math.abs(dFocus).toFixed(0)}% ciężej niż w Twoim biegu.`;
   }
   if (Number.isFinite(dDose) && Math.abs(dDose - dFocus) > 8) {
-    lead += ` Dawka sesji: ${fmtPct(dDose)}.`;
+    lead += ` Dawka całej sesji: ${fmtPct(dDose)}.`;
     if (dDose > 5 && tone !== "worse") tone = "worse";
     if (dDose < -5 && dFocus < 0) tone = "better";
   }
@@ -671,6 +671,116 @@ function applyTypicalForCurrentInjury() {
   applyPreset(preset, { keepFocus: true });
 }
 
+function setNum(id, raw) {
+  if (raw == null || raw === "") return;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return;
+  const el = $(id);
+  if (!el) return;
+  el.value = String(n);
+}
+
+function buildShareParams() {
+  const you = readYou();
+  const p = new URLSearchParams();
+  p.set("f", $("focus").value);
+  p.set("pa", $("paceA").value);
+  p.set("pb", $("paceB").value);
+  p.set("ga", $("gradeA").value);
+  p.set("gb", $("gradeB").value);
+  p.set("ca", $("cadA").value);
+  p.set("cb", $("cadB").value);
+  p.set("da", $("durA").value);
+  p.set("db", $("durB").value);
+  p.set("easy", String(you.easyPace));
+  p.set("cad", String(you.prefCad));
+  p.set("mass", String(you.massKg));
+  p.set("surf", you.surface);
+  p.set("km", you.kmWeek);
+  p.set("pain", you.painNow);
+  p.set("hard", String(you.hard14));
+  p.set("str", String(you.strength14));
+  p.set("sleep", you.sleepBand);
+  p.set("rest", String(you.restDays));
+  return p;
+}
+
+function writeShareHash() {
+  const next = `#tl=${buildShareParams().toString()}`;
+  if (location.hash !== next) {
+    history.replaceState(null, "", `${location.pathname}${location.search}${next}`);
+  }
+}
+
+function parseShareParams() {
+  let raw = "";
+  if (location.hash.startsWith("#tl=")) raw = location.hash.slice(4);
+  else {
+    const q = new URLSearchParams(location.search).get("tl");
+    if (q) raw = q;
+  }
+  if (!raw) return null;
+  try {
+    return new URLSearchParams(raw);
+  } catch {
+    return null;
+  }
+}
+
+function applyShareParams(p) {
+  if (!p) return false;
+  const focus = p.get("f");
+  if (focus && injuryById(focus)) $("focus").value = focus;
+  setNum("paceA", p.get("pa"));
+  setNum("paceB", p.get("pb"));
+  setNum("gradeA", p.get("ga"));
+  setNum("gradeB", p.get("gb"));
+  setNum("cadA", p.get("ca"));
+  setNum("cadB", p.get("cb"));
+  setNum("durA", p.get("da"));
+  setNum("durB", p.get("db"));
+  setNum("easyPace", p.get("easy"));
+  setNum("prefCad", p.get("cad"));
+  setNum("massKg", p.get("mass"));
+  const surf = p.get("surf");
+  if (surf && ["soft", "road", "track"].includes(surf)) $("surface").value = surf;
+  const km = p.get("km");
+  if (km && ["down", "similar", "up_10_20", "up_20_40", "up_40"].includes(km)) {
+    $("kmWeek").value = km;
+  }
+  const pain = p.get("pain");
+  if (pain && ["none", "warmup", "during", "after"].includes(pain)) $("painNow").value = pain;
+  setNum("hard14", p.get("hard"));
+  setNum("strength14", p.get("str"));
+  const sleep = p.get("sleep");
+  if (sleep && ["lt6", "6_7", "7_8", "gt8", "variable"].includes(sleep)) {
+    $("sleepBand").value = sleep;
+  }
+  setNum("restDays", p.get("rest"));
+  return true;
+}
+
+async function copyShareLink() {
+  writeShareHash();
+  const url = location.href;
+  const status = $("shareStatus");
+  try {
+    await navigator.clipboard.writeText(url);
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Link skopiowany — działa po odblokowaniu hasłem.";
+      window.setTimeout(() => {
+        status.hidden = true;
+      }, 3200);
+    }
+  } catch {
+    if (status) {
+      status.hidden = false;
+      status.textContent = `Skopiuj ręcznie: ${url}`;
+    }
+  }
+}
+
 async function main() {
   const status = $("status");
   let fittedEstimate = null;
@@ -702,6 +812,7 @@ async function main() {
 
   loadYou();
   populateFocusSelect();
+  applyShareParams(parseShareParams());
 
   const estimateRaw = (scenario) => {
     const backend = $("backend").value;
@@ -797,6 +908,7 @@ async function main() {
       focusSite
     );
     renderTips(tips, focusSite, injury);
+    writeShareHash();
   };
 
   for (const id of [
@@ -858,6 +970,14 @@ async function main() {
       showAllSites = false;
       redraw();
     });
+  });
+
+  $("copyShare")?.addEventListener("click", () => {
+    copyShareLink();
+  });
+
+  window.addEventListener("hashchange", () => {
+    if (applyShareParams(parseShareParams())) redraw();
   });
 
   redraw();
