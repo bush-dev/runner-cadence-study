@@ -506,19 +506,64 @@ body {
   margin-bottom: 0.75rem;
 }
 
-.tip-exercises-soon {
-  border: 1px dashed rgba(214, 255, 75, 0.35);
-  border-radius: 14px;
-  padding: 0.85rem 1rem;
-  background: rgba(214, 255, 75, 0.04);
+.tip-exercises {
+  border: 1px solid rgba(214, 255, 75, 0.28);
+  border-radius: 18px;
+  padding: 1rem 1.05rem 1.1rem;
+  background: rgba(214, 255, 75, 0.05);
 }
 
-.tip-exercises-soon h3::after {
-  content: " · wkrótce";
-  color: var(--muted);
-  font-size: 0.75em;
+.tip-exercises.ex-stop {
+  border-color: rgba(255, 107, 122, 0.4);
+  background: rgba(255, 107, 122, 0.07);
+}
+
+.ex-list .ex-card .ex-dose {
+  display: inline-block;
+  margin: 0.25rem 0 0.15rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  color: var(--accent);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.ex-list .ex-card .ex-evidence {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.ex-yt {
+  display: inline-block;
+  margin-top: 0.45rem;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(214, 255, 75, 0.35);
+}
+
+.ex-yt:hover,
+.ex-yt:focus-visible {
+  border-bottom-color: var(--accent);
+}
+
+.ex-yt.muted {
+  color: var(--muted);
+  border-bottom: none;
+  font-weight: 500;
+}
+
+.ex-stop-rule {
+  margin: 0.85rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 .suggest-list {

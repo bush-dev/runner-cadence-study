@@ -12,6 +12,7 @@ import {
   loadMuscleProxyModel,
 } from "./injuries.js";
 import { fuseRisk, mapPainNow } from "./fused.js";
+import { exercisePackFor } from "./exercises.js";
 
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
 const STORAGE_KEY = "tissueload.you.v2";
@@ -754,13 +755,47 @@ function renderTips(tips, focusSite, injury, vsEasy) {
       <h3>Przy tym bólu warto wiedzieć</h3>
       <ul class="tip-practice">${practice}</ul>
     </div>
-    <div class="tip-block tip-exercises-soon" aria-label="Ćwiczenia — w przygotowaniu">
+    ${renderExercisePack(injury)}`;
+}
+
+function renderExercisePack(injury) {
+  const pack = exercisePackFor(injury?.id);
+  if (!pack) {
+    return `<div class="tip-block tip-exercises">
       <h3>Proponowane ćwiczenia</h3>
-      <p class="tips-intro">
-        Wkrótce: krótki zestaw pod tę okolicę (serie, tempo, kiedy odpuścić) — jak w apkach
-        treningowych. Na razie trzymaj wskazówki wyżej; przy bólu w trakcie — fizjo.
-      </p>
+      <p class="tips-intro">Wybierz ból wyżej — wtedy pokażemy krótki zestaw pod okolicę.</p>
     </div>`;
+  }
+
+  const items = pack.items
+    .map((ex, i) => {
+      const link = ex.youtube
+        ? `<a class="ex-yt" href="${ex.youtube}" target="_blank" rel="noopener noreferrer">Film na YouTube${ex.channel ? ` · ${ex.channel}` : ""}</a>`
+        : `<span class="ex-yt muted">Bez filmu — najpierw specjalista</span>`;
+      return `<li class="ex-card">
+        <span class="recipe-num">${i + 1}</span>
+        <div>
+          <strong>${ex.name}</strong>
+          <span class="ex-dose">${ex.dose}</span>
+          <span>${ex.cue}</span>
+          ${ex.evidence ? `<span class="ex-evidence">${ex.evidence}</span>` : ""}
+          ${link}
+        </div>
+      </li>`;
+    })
+    .join("");
+
+  const modeClass = pack.mode === "stop" ? "ex-stop" : "ex-load";
+  const title =
+    pack.mode === "stop" ? "Ćwiczenia — najpierw diagnostyka" : "Proponowane ćwiczenia";
+
+  return `<div class="tip-block tip-exercises ${modeClass}" aria-label="${title}">
+    <h3>${title}</h3>
+    <p class="tips-intro">${pack.goal}</p>
+    <ul class="recipe-list ex-list">${items}</ul>
+    <p class="ex-stop-rule"><strong>Kiedy odpuścić:</strong> ${pack.stopRule}</p>
+    <p class="trust-line">${pack.basis} Edukacja — nie zastępuje fizjo / lekarza.</p>
+  </div>`;
 }
 
 function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
