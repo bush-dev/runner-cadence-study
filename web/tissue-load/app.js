@@ -367,6 +367,75 @@ function syncLabels() {
   }
 }
 
+function statusFromVsEasy(vsEasy) {
+  if (vsEasy > 12) return { key: "heavy", label: "Wyraźnie ciężej niż easy" };
+  if (vsEasy > 5) return { key: "watch", label: "Trochę powyżej easy" };
+  if (vsEasy < -5) return { key: "ok", label: "Lżej lub blisko easy" };
+  return { key: "ok", label: "Blisko Twojego easy" };
+}
+
+function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
+  const el = $("snapshot");
+  if (!el) return;
+  const name = SITE_META[focusSite]?.label || "okolica";
+  const status = statusFromVsEasy(vsEasy);
+  const injuryName = injury?.short || injury?.name || name;
+  let headline;
+  if (vsEasy > 8) {
+    headline = `Twój bieg mocniej obciążał ${name.toLowerCase()} niż easy`;
+  } else if (vsEasy < -5) {
+    headline = `Twój bieg był lżejszy niż easy dla ${name.toLowerCase()}`;
+  } else {
+    headline = `Twój bieg był blisko easy dla ${name.toLowerCase()}`;
+  }
+  const next =
+    tipsCount > 0
+      ? vsSuggest < -3
+        ? `Poniżej masz ${tipsCount} konkretne poprawki — po nich okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`
+        : `Poniżej ${tipsCount} poprawki do wypróbowania na następnym treningu.`
+      : `Trzymaj podobnie jak easy i pilnuj objętości w tygodniu.`;
+  el.className = `snapshot status-${status.key}`;
+  el.innerHTML = `
+    <p class="snapshot-kicker">${status.label}</p>
+    <h3>${headline}</h3>
+    <p>${next}</p>
+    <div class="snapshot-meta">
+      <span class="snapshot-chip">${injuryName}</span>
+      <span class="snapshot-chip">vs easy ${fmtPct(vsEasy)}</span>
+      <span class="snapshot-chip">po poprawkach ${fmtPct(vsSuggest)}</span>
+    </div>`;
+}
+
+function renderLoadMeter(vsEasy) {
+  const el = $("loadMeter");
+  if (!el) return;
+  // Map roughly -20%..+40% onto 8%..92% of the bar
+  const pos = clamp(((vsEasy + 20) / 60) * 100, 8, 92);
+  el.innerHTML = `
+    <div class="load-meter-labels"><span>Lżej niż easy</span><span>Ciężej niż easy</span></div>
+    <div class="load-meter-scale" role="img" aria-label="Obciążenie względem easy: ${fmtPct(vsEasy)}">
+      <span class="load-meter-mark" style="left:${pos}%"></span>
+    </div>
+    <div class="load-meter-labels"><span>easy = 1,0</span><span>Twój bieg ${fmtPct(vsEasy)}</span></div>`;
+}
+
+function renderPhysioCallout({ vsEasy, you, injury }) {
+  const el = $("physioCallout");
+  if (!el) return;
+  const bone = injury?.category === "bone";
+  const painDuring = you.painNow === "during";
+  const show = bone || (painDuring && vsEasy > 8) || you.painNow === "during";
+  if (!show) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  el.hidden = false;
+  el.innerHTML = bone
+    ? `<strong>Warto skonsultować</strong>Przy podejrzeniu złamania zmęczeniowego to tylko orientacja — najpierw diagnostyka u specjalisty.`
+    : `<strong>Ból w trakcie biegu</strong>Przepis niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjo zamiast „dogryzać” kolejne kilometry.`;
+}
+
 function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseToday, doseSuggest }) {
   const vsEasy = pct(todayLoad, easyLoad);
   const vsSuggest = pct(suggestLoad, todayLoad);
@@ -376,20 +445,20 @@ function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseTod
     <div class="delta-col">
       <span class="delta-label">Easy</span>
       <strong>${easyLoad.toFixed(2)}</strong>
-      <small>odniesienie = 1,0</small>
+      <small>Twój spokojny bieg = 1,0</small>
     </div>
     <div class="delta-mid ${easyClass}">
       <span>${fmtPct(vsEasy)}</span>
-      <small>Twój bieg vs easy</small>
+      <small>ostatni / najcięższy vs easy</small>
     </div>
     <div class="delta-col">
       <span class="delta-label">Twój bieg</span>
       <strong>${todayLoad.toFixed(2)}</strong>
-      <small>najcięższy z wrzuconych</small>
+      <small>${SITE_META[focusSite]?.label || "okolica"}</small>
     </div>
     <div class="delta-dose ${sugClass}">
-      <span>Po sugestiach ${suggestLoad.toFixed(2)} · ${fmtPct(vsSuggest)}</span>
-      <small>dawka: dziś ${doseToday.toFixed(2)} → po poprawkach ${doseSuggest.toFixed(2)}</small>
+      <span>Po poprawkach ${suggestLoad.toFixed(2)} · ${fmtPct(vsSuggest)}</span>
+      <small>sesja: ${doseToday.toFixed(2)} → ${doseSuggest.toFixed(2)} (tempo × czas × masa)</small>
     </div>`;
 }
 
@@ -421,8 +490,8 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
   const actions = fusedB.actions.slice(0, 3);
   board.innerHTML = `
     <div class="fused-head">
-      <h3>Indeks przeciążenia</h3>
-      <span class="badge fuse">krok × km/ostre × ból × bufor</span>
+      <h3>Kontekst tygodnia (orientacyjnie)</h3>
+      <span class="badge fuse">bieg × km/ostre × ból × regeneracja</span>
     </div>
     <div class="fused-scores">
       <div class="fused-col level-${fusedA.level}">
@@ -559,16 +628,16 @@ function renderBridge(injury, focusSite) {
   const meta = SITE_META[focusSite];
   if (!injury) {
     el.innerHTML =
-      "<p>Wybierz strefę i ból — wtedy porównamy Twoje biegi z easy właśnie dla tej okolicy.</p>";
+      "<p>Wybierz strefę i ból — wtedy porównamy Twoje biegi z easy właśnie dla tej okolicy i damy przepis na następny trening.</p>";
     return;
   }
   el.innerHTML = `
-    <p><strong>${injury.short || injury.name}</strong></p>
+    <p><strong>${injury.short || injury.name}</strong> — na tym skupiamy wynik</p>
     <p class="bridge-where">${injury.where}</p>
     <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>
-    <p class="bridge-where">Wynik czyta słupek
+    <p class="bridge-where">Przepis i porównanie patrzą na
       <strong style="color:${meta.color}">${meta.label}</strong>
-      <span class="bridge-src">· ${evidenceKind(injury)}</span></p>`;
+      <span class="bridge-src">· źródło: ${evidenceKind(injury)}</span></p>`;
 }
 
 function evidenceKind(inj) {
@@ -634,42 +703,53 @@ function renderTips(tips, focusSite, injury, vsEasy) {
   const label = SITE_META[focusSite]?.label?.toLowerCase() || focusSite;
   const leverItems = tips.length
     ? tips
-        .map((tip) => {
+        .map((tip, i) => {
           const relief =
             tip.delta < -1
-              ? `ok. ${fmtPct(tip.delta)} na ${label}`
-              : "efekt mały w tej symulacji";
-          return `<li><strong>${tip.text}</strong><span>${tip.why} · ${relief}</span></li>`;
+              ? `U Ciebie: ok. ${fmtPct(tip.delta)} na ${label}.`
+              : "Efekt w tej symulacji mały — traktuj jako delikatną korektę.";
+          return `<li>
+            <span class="recipe-num">${i + 1}</span>
+            <div>
+              <strong>${tip.text}</strong>
+              <span>${tip.why} ${relief}</span>
+            </div>
+          </li>`;
         })
         .join("")
-    : "<li><strong>Trzymaj podobnie jak easy</strong><span>Przy tych biegach nie wychodzi mocna dźwignia — pilnuj objętości.</span></li>";
+    : `<li>
+        <span class="recipe-num">1</span>
+        <div>
+          <strong>Zostań blisko easy</strong>
+          <span>Przy tych biegach nie wychodzi mocna dźwignia techniki — pilnuj raczej kilometrów i regeneracji.</span>
+        </div>
+      </li>`;
 
   const practice = injury
     ? injury.tips.map((t) => `<li>${t}</li>`).join("")
     : "<li>Wybierz ból wyżej.</li>";
 
-  const easyLine =
+  const intro =
     vsEasy > 8
-      ? `Twój najcięższy bieg był wyraźnie cięższy od easy (${fmtPct(vsEasy)} na ${label}).`
-      : vsEasy < -5
-        ? `Twój bieg był lżejszy lub podobny do easy.`
-        : `Twój bieg był blisko easy.`;
+      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} na ${label}). Spróbuj tego na następnym treningu — możesz wziąć wszystko albo tylko nr 1.`
+      : `Okolica jest blisko easy. Poniżej lekkie korektury, jeśli chcesz jeszcze odciążyć ${label}.`;
 
   mount.innerHTML = `
-    <div class="tip-block">
-      <h3>Sugestie maszyny (na następny bieg)</h3>
-      <p class="tips-intro">${easyLine} Poniżej gotowe poprawki policzone pod <strong>${label}</strong>.</p>
-      <ul class="suggest-list tip-levers">${leverItems}</ul>
+    <div class="tip-block recipe-card">
+      <h3>Przepis na następny bieg</h3>
+      <p class="tips-intro">${intro}</p>
+      <ul class="recipe-list">${leverItems}</ul>
+      <p class="trust-line">To propozycje dźwigni (tempo / teren / kroki / czas), nie plan leczenia. Możesz wybrać 1 rzecz i zobaczyć, jak się czujesz.</p>
     </div>
     <div class="tip-block">
-      <h3>Na start przy tym bólu</h3>
+      <h3>Przy tym bólu warto wiedzieć</h3>
       <ul class="tip-practice">${practice}</ul>
     </div>
     <div class="tip-block tip-exercises-soon" aria-label="Ćwiczenia — w przygotowaniu">
       <h3>Proponowane ćwiczenia</h3>
       <p class="tips-intro">
-        Kolejny krok produktu: krótki zestaw ćwiczeń pod tę okolicę (jak w apkach treningowych) —
-        serie, tempo, kiedy odpuścić. Na razie trzymaj się wskazówek wyżej i fizjo przy bólu.
+        Wkrótce: krótki zestaw pod tę okolicę (serie, tempo, kiedy odpuścić) — jak w apkach
+        treningowych. Na razie trzymaj wskazówki wyżej; przy bólu w trakcie — fizjo.
       </p>
     </div>`;
 }
@@ -689,14 +769,32 @@ function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
   }
   if (vsSuggest < -3) {
     tone = tone === "worse" ? "better" : tone;
-    lead += ` Po sugestiach maszyna szacuje ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej na tę okolicę.`;
+    lead += ` Po poprawkach okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`;
   } else if (Math.abs(vsSuggest) < 3) {
-    lead += ` Sugestie niewiele zmieniają ten bieg — pilnuj raczej kilometrów i regeneracji.`;
+    lead += ` Poprawki niewiele zmieniają ten bieg — pilnuj raczej kilometrów i regeneracji.`;
   }
   if (injury?.category === "bone") {
     lead += ` Przy podejrzeniu złamania zmęczeniowego to tylko orientacja — potrzebna diagnostyka.`;
   }
   return { text: lead, tone };
+}
+
+function tipCountLabel(n) {
+  if (n === 1) return "1 poprawka";
+  if (n >= 2 && n <= 4) return `${n} poprawki`;
+  return `${n} poprawek`;
+}
+
+function updateStickyOutcome({ injury, vsEasy, tipsCount }) {
+  const bar = $("stickyOutcome");
+  const link = $("stickyOutcomeLink");
+  if (!bar || !link) return;
+  const label = injury?.short || injury?.name || "okolica";
+  link.textContent = `Wynik: ${label} ${fmtPct(vsEasy)} vs easy · ${tipCountLabel(tipsCount)} ↓`;
+  const results = $("results");
+  if (!results) return;
+  const nearResults = results.getBoundingClientRect().top < window.innerHeight * 0.55;
+  bar.hidden = nearResults;
 }
 
 function populateFocusSelect() {
@@ -1112,11 +1210,13 @@ async function main() {
 
     const verdict = buildVerdict({ focusSite, vsEasy, vsSuggest, injury });
     const verdictEl = $("verdict");
-    verdictEl.textContent = verdict.text;
-    verdictEl.className = `verdict ${verdict.tone === "neutral" ? "" : verdict.tone}`.trim();
+    if (verdictEl) {
+      verdictEl.textContent = verdict.text;
+      verdictEl.className = `verdict ${verdict.tone === "neutral" ? "" : verdict.tone}`.trim();
+    }
     $("compareTitle").textContent = injury
-      ? `Obciążenie: ${SITE_META[focusSite].label}`
-      : "Twój wynik";
+      ? `Wynik dla: ${injury.short || injury.name}`
+      : "Co z tego wynika";
 
     renderRuns();
     syncLabels();
@@ -1124,6 +1224,16 @@ async function main() {
     renderChips(focusValue);
     renderBridge(injury, focusSite);
     renderFocusCard(injury, focusSite);
+    renderSnapshot({
+      focusSite,
+      injury,
+      vsEasy,
+      vsSuggest,
+      tipsCount: tips.length || 1,
+    });
+    renderLoadMeter(vsEasy);
+    renderPhysioCallout({ vsEasy, you, injury });
+    renderTips(tips, focusSite, injury, vsEasy);
     renderDeltaBoard({
       focusSite,
       easyLoad,
@@ -1144,8 +1254,14 @@ async function main() {
     renderFusedBoard({ fusedA, fusedB, focusSite });
     renderReality({ you, injury });
     renderBars(aLoads, bLoads, focusSite);
-    $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
-    renderTips(tips, focusSite, injury, vsEasy);
+    if ($("toggleAll")) {
+      $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
+    }
+    updateStickyOutcome({
+      injury,
+      vsEasy,
+      tipsCount: tips.length || 1,
+    });
     writeShareHash();
   };
 
@@ -1223,11 +1339,59 @@ async function main() {
       const key = removeBtn.dataset.removeRun;
       if (runs.length > 1) {
         runs = runs.filter((r) => r.key !== key);
+        lastRunsStructure = "";
         playManual = false;
         redraw();
       }
       return;
     }
+  });
+
+  document.querySelectorAll("[data-easy-pace]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $("easyPace").value = btn.dataset.easyPace;
+      playManual = false;
+      redraw();
+    });
+  });
+
+  document.querySelectorAll("[data-run-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const easy = Number($("easyPace").value);
+      const target = runs[0];
+      if (!target) return;
+      const kind = btn.dataset.runPreset;
+      if (kind === "easyish") {
+        Object.assign(target, { pace: easy, grade: 0, cad: 0, dur: 45, title: "Jak easy" });
+      } else if (kind === "tempo") {
+        Object.assign(target, {
+          pace: Math.max(3.5, easy - 0.6),
+          grade: 0,
+          cad: 2,
+          dur: 40,
+          title: "Tempo / ostrzej",
+        });
+      } else if (kind === "downhill") {
+        Object.assign(target, {
+          pace: Math.max(3.5, easy - 0.2),
+          grade: -3,
+          cad: 0,
+          dur: 45,
+          title: "Zbieg",
+        });
+      } else if (kind === "long") {
+        Object.assign(target, {
+          pace: easy + 0.15,
+          grade: 0,
+          cad: 0,
+          dur: 90,
+          title: "Długi",
+        });
+      }
+      lastRunsStructure = "";
+      playManual = false;
+      redraw();
+    });
   });
 
   $("addRun")?.addEventListener("click", () => {
@@ -1242,6 +1406,7 @@ async function main() {
       cad: seed.cad,
       dur: seed.dur,
     });
+    lastRunsStructure = "";
     playManual = false;
     redraw();
   });
@@ -1268,14 +1433,28 @@ async function main() {
     copyShareLink();
   });
 
+  window.addEventListener(
+    "scroll",
+    () => {
+      const bar = $("stickyOutcome");
+      const results = $("results");
+      if (!bar || bar.hidden === undefined || !results) return;
+      if (!bar.querySelector("a")?.textContent?.startsWith("Wynik:")) return;
+      const nearResults = results.getBoundingClientRect().top < window.innerHeight * 0.55;
+      bar.hidden = nearResults;
+    },
+    { passive: true }
+  );
+
   window.addEventListener("hashchange", () => {
     if (applyShareParams(parseShareParams())) {
-      renderRuns();
+      lastRunsStructure = "";
+      renderRuns(true);
       redraw();
     }
   });
 
-  renderRuns();
+  renderRuns(true);
   redraw();
 }
 

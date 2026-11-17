@@ -104,17 +104,325 @@ body {
   font-size: 1rem;
 }
 
-.hero-steps {
-  margin: 1rem 0 0;
-  padding: 0.75rem 0.9rem 0.75rem 1.4rem;
+.promise-strip {
+  margin: 1.1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.promise-strip > div {
+  padding: 0.7rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: rgba(214, 255, 75, 0.06);
-  color: var(--ink);
-  font-size: 0.88rem;
-  line-height: 1.45;
   display: grid;
-  gap: 0.25rem;
+  gap: 0.2rem;
+}
+
+.promise-strip strong {
+  font-size: 0.82rem;
+  color: var(--accent);
+}
+
+.promise-strip span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.flow-progress {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1.1rem;
+  padding: 0.55rem 0;
+  background: linear-gradient(180deg, rgba(12, 18, 16, 0.96), rgba(12, 18, 16, 0.88));
+  backdrop-filter: blur(8px);
+}
+
+.flow-progress a {
+  flex: 1 1 auto;
+  min-width: 4.5rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.flow-progress a:hover,
+.flow-progress a:focus-visible {
+  color: var(--ink);
+  border-color: rgba(214, 255, 75, 0.45);
+}
+
+.quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.85rem;
+}
+
+.pill {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.pill:hover,
+.pill:focus-visible {
+  border-color: rgba(214, 255, 75, 0.5);
+  background: rgba(214, 255, 75, 0.08);
+}
+
+.jump-results {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.results-lead {
+  margin-top: -0.25rem;
+}
+
+.snapshot {
+  margin: 0.85rem 0 0.75rem;
+  padding: 1.1rem 1.15rem;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  animation: rise 0.45s ease both;
+}
+
+.snapshot.status-ok {
+  border-color: rgba(125, 222, 160, 0.45);
+  background: rgba(125, 222, 160, 0.08);
+}
+
+.snapshot.status-watch {
+  border-color: rgba(255, 180, 84, 0.5);
+  background: rgba(255, 180, 84, 0.08);
+}
+
+.snapshot.status-heavy {
+  border-color: rgba(255, 107, 122, 0.5);
+  background: rgba(255, 107, 122, 0.09);
+}
+
+.snapshot-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.snapshot h3 {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 3.2vw, 1.9rem);
+  line-height: 1.15;
+}
+
+.snapshot p {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 0.95rem;
+}
+
+.snapshot-meta {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.snapshot-chip {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.load-meter {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.load-meter-scale {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(125, 222, 160, 0.55),
+    rgba(255, 180, 84, 0.55) 55%,
+    rgba(255, 107, 122, 0.6)
+  );
+  margin: 0.55rem 0 0.35rem;
+}
+
+.load-meter-mark {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px rgba(12, 18, 16, 0.85);
+}
+
+.load-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.physio-callout {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 107, 122, 0.4);
+  background: rgba(255, 107, 122, 0.08);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.physio-callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.tips.recipe {
+  margin-top: 0.25rem;
+}
+
+.recipe-card {
+  border: 1px solid rgba(214, 255, 75, 0.35);
+  border-radius: 18px;
+  padding: 1rem 1.05rem 1.1rem;
+  background: rgba(214, 255, 75, 0.06);
+}
+
+.recipe-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+}
+
+.recipe-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.recipe-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.65rem;
+  align-items: start;
+  padding: 0.7rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line);
+}
+
+.recipe-num {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #10160f;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.recipe-list strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.recipe-list span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.trust-line {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.sticky-outcome {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(420px, calc(100% - 1.5rem));
+}
+
+.sticky-outcome a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: #10160f;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .promise-strip {
+    grid-template-columns: 1fr;
+  }
 }
 
 .legacy-hidden {
