@@ -400,7 +400,7 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
   const next =
     tipsCount > 0
       ? vsSuggest < -3
-        ? `Poniżej masz ${tipCountLabel(tipsCount)} — po nich ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`
+        ? `Poniżej masz ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`
         : `Poniżej ${tipCountLabel(tipsCount)} do wypróbowania na następnym treningu.`
       : `Trzymaj podobnie jak easy i pilnuj objętości w tygodniu.`;
   el.className = `snapshot status-${status.key}`;
@@ -441,8 +441,8 @@ function renderPhysioCallout({ vsEasy, you, injury }) {
   }
   el.hidden = false;
   el.innerHTML = bone
-    ? `<strong>Warto skonsultować</strong>Przy podejrzeniu złamania zmęczeniowego to tylko orientacja — najpierw diagnostyka u specjalisty.`
-    : `<strong>Ból w trakcie biegu</strong>Przepis niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjo zamiast „dogryzać” kolejne kilometry.`;
+    ? `<strong>Warto skonsultować</strong><span> Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Najpierw diagnostyka u specjalisty.</span>`
+    : `<strong>Ból w trakcie biegu</strong><span> Przepis niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjoterapię zamiast „dogryzać” kolejne kilometry.</span>`;
 }
 
 function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseToday, doseSuggest }) {
@@ -540,14 +540,14 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
 function renderReality({ you, injury }) {
   const box = $("realityBox");
   const bits = [];
-  if (you.kmWeek === "up_40") bits.push("Ten tydzień mocno powyżej normy km — indeks load jest wyżej.");
-  else if (you.kmWeek === "up_20_40") bits.push("Km +20–40%: load waży mocniej niż sam słupek techniki.");
-  else if (you.kmWeek === "up_10_20") bits.push("Lekki wzrost km — unikaj dokładania tempa i czasu naraz.");
+  if (you.kmWeek === "up_40") bits.push("Ten tydzień mocno powyżej normy km, więc indeks obciążenia jest wyżej.");
+  else if (you.kmWeek === "up_20_40") bits.push("Km +20–40%: objętość waży mocniej niż sam słupek techniki.");
+  else if (you.kmWeek === "up_10_20") bits.push("Lekki wzrost km: unikaj dokładania tempa i czasu naraz.");
   if (you.painNow === "during") bits.push("Ból w trakcie mocno podbija składową objawów w indeksie.");
   else if (you.painNow === "after") bits.push("Ból po biegu: nie dokładaj dawki tydzień do tygodnia.");
   else if (you.painNow === "warmup") bits.push("Ból na rozgrzewce: i tak pilnuj skoku dawki.");
   if (you.hard14 >= 3) {
-    bits.push("Dużo ostrych treningów w 2 tyg. — sama zmiana kroku tego nie „kasuje”.");
+    bits.push("Dużo ostrych treningów w 2 tyg.: sama zmiana kroku tego nie „kasuje”.");
   }
   if (you.strength14 === 0) {
     bits.push("Bez ćwiczeń siłowych organizm ma mniejszy bufor na obciążenie.");
@@ -556,7 +556,7 @@ function renderReality({ you, injury }) {
     bits.push("Przy podejrzeniu BSI indeks i słupki są tylko orientacją.");
   }
   if (!bits.length) {
-    box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny — różnica indeksu wynika głównie z tego, jak wyglądał Twój bieg vs sugestie.</p>`;
+    box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny. Różnica indeksu wynika głównie z tego, jak wyglądał Twój bieg względem sugestii.</p>`;
     return;
   }
   box.innerHTML = `<ul>${bits.map((b) => `<li>${b}</li>`).join("")}</ul>`;
@@ -637,11 +637,11 @@ function renderBridge(injury, focusSite) {
   const meta = SITE_META[focusSite];
   if (!injury) {
     el.innerHTML =
-      "<p>Wybierz strefę i ból — wtedy porównamy Twoje biegi z easy właśnie dla tej okolicy i damy przepis na następny trening.</p>";
+      "<p>Wybierz strefę i ból. Potem porównamy Twoje biegi z easy właśnie dla tej okolicy i damy przepis na następny trening.</p>";
     return;
   }
   el.innerHTML = `
-    <p><strong>${injury.short || injury.name}</strong> — na tym skupiamy wynik</p>
+    <p><strong>${injury.short || injury.name}</strong>: na tym skupiamy wynik</p>
     <p class="bridge-where">${injury.where}</p>
     <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>
     <p class="bridge-where">Przepis i porównanie patrzą na
@@ -717,7 +717,7 @@ function renderTips(tips, focusSite, injury, vsEasy) {
           const relief =
             tip.delta < -1
               ? `U Ciebie: ok. ${fmtPct(tip.delta)} dla ${forSite}.`
-              : "Efekt w tej symulacji mały — traktuj jako delikatną korektę.";
+              : "Efekt w tej symulacji mały. Traktuj to jako delikatną korektę.";
           return `<li>
             <span class="recipe-num">${i + 1}</span>
             <div>
@@ -731,7 +731,7 @@ function renderTips(tips, focusSite, injury, vsEasy) {
         <span class="recipe-num">1</span>
         <div>
           <strong>Zostań blisko easy</strong>
-          <span>Przy tych biegach nie wychodzi mocna dźwignia techniki — pilnuj raczej kilometrów i regeneracji.</span>
+          <span>Przy tych biegach nie wychodzi mocna dźwignia techniki. Pilnuj raczej kilometrów i regeneracji.</span>
         </div>
       </li>`;
 
@@ -741,7 +741,7 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Spróbuj tego na następnym treningu — możesz wziąć wszystko albo tylko nr 1.`
+      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Spróbuj tego na następnym treningu. Możesz wziąć wszystko albo tylko punkt 1.`
       : `Ta okolica jest blisko easy. Poniżej lekkie korektury, jeśli chcesz jeszcze odciążyć ${accSite}.`;
 
   mount.innerHTML = `
@@ -763,7 +763,7 @@ function renderExercisePack(injury) {
   if (!pack) {
     return `<div class="tip-block tip-exercises">
       <h3>Proponowane ćwiczenia</h3>
-      <p class="tips-intro">Wybierz ból wyżej — wtedy pokażemy krótki zestaw pod okolicę.</p>
+      <p class="tips-intro">Wybierz ból wyżej. Wtedy pokażemy krótki zestaw pod okolicę.</p>
     </div>`;
   }
 
@@ -772,7 +772,7 @@ function renderExercisePack(injury) {
     .map((ex, i) => {
       const link = ex.youtube
         ? `<a class="ex-yt" href="${ex.youtube}" target="_blank" rel="noopener noreferrer">YouTube${ex.channel ? ` · ${ex.channel}` : ""}</a>`
-        : `<span class="ex-yt muted">Bez filmu — najpierw specjalista</span>`;
+        : `<span class="ex-yt muted">Bez filmu. Najpierw specjalista</span>`;
       const kind = ex.kind && kindLabel[ex.kind] ? `<span class="ex-kind">${kindLabel[ex.kind]}</span>` : "";
       return `<li class="ex-card">
         <span class="recipe-num">${i + 1}</span>
@@ -789,14 +789,14 @@ function renderExercisePack(injury) {
 
   const modeClass = pack.mode === "stop" ? "ex-stop" : "ex-load";
   const title =
-    pack.mode === "stop" ? "Ćwiczenia — najpierw diagnostyka" : "Proponowane ćwiczenia";
+    pack.mode === "stop" ? "Ćwiczenia: najpierw diagnostyka" : "Proponowane ćwiczenia";
 
   return `<div class="tip-block tip-exercises ${modeClass}" aria-label="${title}">
     <h3>${title}</h3>
     <p class="tips-intro">${pack.goal}</p>
     <ul class="recipe-list ex-list">${items}</ul>
     <p class="ex-stop-rule"><strong>Kiedy odpuścić:</strong> ${pack.stopRule}</p>
-    <p class="trust-line">${pack.basis} Edukacja — nie zastępuje fizjo / lekarza.</p>
+    <p class="trust-line">${pack.basis} Edukacja, nie zastępuje fizjoterapii ani lekarza.</p>
   </div>`;
 }
 
@@ -816,10 +816,10 @@ function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
     tone = tone === "worse" ? "better" : tone;
     lead += ` Po poprawkach ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`;
   } else if (Math.abs(vsSuggest) < 3) {
-    lead += ` Poprawki niewiele zmieniają ten bieg — pilnuj raczej kilometrów i regeneracji.`;
+    lead += ` Poprawki niewiele zmieniają ten bieg. Pilnuj raczej kilometrów i regeneracji.`;
   }
   if (injury?.category === "bone") {
-    lead += ` Przy podejrzeniu złamania zmęczeniowego to tylko orientacja — potrzebna diagnostyka.`;
+    lead += ` Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Potrzebna jest diagnostyka.`;
   }
   return { text: lead, tone };
 }
@@ -1118,7 +1118,7 @@ async function copyShareLink() {
     await navigator.clipboard.writeText(url);
     if (status) {
       status.hidden = false;
-      status.textContent = "Link skopiowany — działa po odblokowaniu hasłem.";
+      status.textContent = "Link skopiowany. Działa po odblokowaniu hasłem.";
       window.setTimeout(() => {
         status.hidden = true;
       }, 3200);
@@ -1181,7 +1181,7 @@ async function main() {
       extendedParams || undefined
     );
     // Soft sites: B2 DO proxies where LOSO is usable; plantar stays literature
-    // (plantar DO R² ≈ 0.05 — too weak to prefer over lit pattern).
+    // (plantar DO R² ≈ 0.05: too weak to prefer over lit pattern).
     const proxy = muscleProxyEstimate
       ? muscleProxyEstimate({
           speedMps: scenario.speedMps,

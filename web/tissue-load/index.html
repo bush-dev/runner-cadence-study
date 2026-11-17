@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TissueLoad — easy vs Twoje biegi</title>
+    <title>TissueLoad: easy vs Twoje biegi</title>
     <meta
       name="description"
       content="Wpisz easy i niedawne biegi. Zobacz, co przeciąża okolicę bólu i co zmienić następnym razem. Edukacja, nie diagnoza."
@@ -21,11 +21,11 @@
     <main class="shell">
       <header class="hero">
         <p class="brand">TissueLoad</p>
-        <h1>Twój bieg vs easy — czy to przeciąża to, co boli?</h1>
+        <h1>Twój bieg vs easy: czy to przeciąża to, co boli?</h1>
         <p class="lede">
           W 4 krótkich krokach dostajesz jasny werdykt i
-          <strong>przepis na następny trening</strong> (tempo, teren, kroki, czas). Bez konta, bez
-          synca — wpisujesz to, co i tak masz z zegarka. Edukacja, nie diagnoza.
+          <strong>przepis na następny trening</strong> (tempo, teren, kroki, czas). Bez konta i bez
+          logowania: wpisujesz to, co i tak masz z zegarka. Edukacja, nie diagnoza.
         </p>
         <div class="promise-strip" aria-label="Co dostajesz">
           <div>
@@ -38,7 +38,7 @@
           </div>
           <div>
             <strong>3. Dlaczego</strong>
-            <span>krótko, po ludzku — nie lab-żargon</span>
+            <span>krótko, po ludzku, bez żargonu</span>
           </div>
         </div>
       </header>
@@ -59,16 +59,16 @@
         </p>
         <div class="region-tabs" id="regionTabs" role="tablist" aria-label="Strefa ciała"></div>
         <div class="pain-atlas" id="painChips" role="listbox" aria-label="Typowe bóle"></div>
-        <div class="bridge" id="bridge">—</div>
+        <div class="bridge" id="bridge">…</div>
       </section>
 
       <section class="flow you" id="step-easy" aria-label="Twój easy">
         <div class="step-label">2 · Twój easy</div>
         <h2>Spokojny bieg odniesienia</h2>
         <p class="step-help">
-          <strong>Easy</strong> = tempo, przy którym swobodnie rozmawiasz (talk test). To nie start i
-          nie „lekko za mocno”. Na wyniku easy = <strong>1,0</strong> — wszystko powyżej = ciężej na
-          wybraną okolicę.
+          <strong>Easy</strong> to tempo, przy którym swobodnie rozmawiasz (talk test). To nie start i
+          nie „lekko za mocno”. Na wyniku easy = <strong>1,0</strong>. Wszystko powyżej oznacza ciężej
+          na wybraną okolicę.
         </p>
         <div class="quick-pills" role="group" aria-label="Szybkie tempo easy">
           <button type="button" class="pill" data-easy-pace="5.5">~5:30 (wolniej)</button>
@@ -84,7 +84,7 @@
           <label class="field">
             <span>Zwykła kadencja easy <em id="prefCadVal">170</em> /min</span>
             <input id="prefCad" type="range" min="150" max="190" step="1" value="170" />
-            <small class="field-hint">Z zegarka: avg cadence na spokojnym biegu</small>
+            <small class="field-hint">Z zegarka: średnia kadencja na spokojnym biegu</small>
           </label>
           <label class="field">
             <span>Masa <em id="massVal">70</em> kg</span>
@@ -127,7 +127,7 @@
             <label class="field">
               <span>Ostre treningi w 2 tyg. <em id="hardVal">1</em></span>
               <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
-              <small class="field-hint">Interwały, tempo, starty — nie easy</small>
+              <small class="field-hint">Interwały, tempo, starty (nie easy)</small>
             </label>
             <label class="field">
               <span>Ćwiczenia siłowe w 2 tyg. <em id="strengthVal">1</em></span>
@@ -155,8 +155,8 @@
         <div class="step-label">3 · Twoje biegi</div>
         <h2>Ostatnie 1–3 biegi z zegarka</h2>
         <p class="step-help">
-          Zacznij od <strong>ostatniego</strong> (albo dzisiejszego). Możesz dodać jeszcze dwa —
-          narzędzie samo wybierze najcięższy dla wybranej okolicy i z niego zrobi przepis.
+          Zacznij od <strong>ostatniego</strong> (albo dzisiejszego). Możesz dodać jeszcze dwa.
+          Narzędzie samo wybierze najcięższy dla wybranej okolicy i z niego zrobi przepis.
         </p>
         <div class="quick-pills" role="group" aria-label="Szybki start pierwszego biegu">
           <button type="button" class="pill" data-run-preset="easyish">Jak easy</button>
@@ -191,7 +191,7 @@
         <div class="step-label">4 · Twój wynik</div>
         <h2 id="compareTitle">Co z tego wynika</h2>
         <p class="step-help results-lead">
-          Najpierw werdykt i przepis. Liczby i szczegóły modelu — niżej, gdy chcesz.
+          Najpierw werdykt i przepis. Liczby i szczegóły modelu są niżej, gdy chcesz.
         </p>
 
         <article class="snapshot" id="snapshot" aria-label="Werdykt"></article>
@@ -203,7 +203,7 @@
         </aside>
 
         <div class="delta-board" id="deltaBoard"></div>
-        <p id="verdict" class="verdict sr-only">—</p>
+        <p id="verdict" class="verdict sr-only">…</p>
         <div class="focus-card" id="focusCard" hidden></div>
 
         <details class="more-panel result-details">
@@ -222,16 +222,16 @@
       <details class="flow play-panel">
         <summary class="play-summary">
           <span class="step-label">5 · Opcjonalnie</span>
-          <strong>Chcę sam pokręcić — co jeśli…</strong>
+          <strong>Chcę sam pokręcić: co jeśli…</strong>
         </summary>
         <p class="step-help">
-          Przepis wyżej liczy się sam. Tu możesz sprawdzić własny wariant: lewa = Twój najcięższy
-          bieg, prawa = eksperyment. Wynik aktualizuje się na żywo.
+          Przepis wyżej liczy się sam. Tu możesz sprawdzić własny wariant: lewa kolumna to Twój
+          najcięższy bieg, prawa to eksperyment. Wynik aktualizuje się na żywo.
         </p>
         <div class="ab-grid">
           <div class="ab-col usual">
             <span class="variant-tag">Twój bieg (z kroku 3)</span>
-            <p class="variant-hint">Zablokowane — kopiuje najcięższy wrzucony bieg.</p>
+            <p class="variant-hint">Zablokowane: kopiuje najcięższy wrzucony bieg.</p>
             <label class="field">
               <span>Tempo <em id="paceAVal">5:00</em> /km</span>
               <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" disabled />
@@ -286,30 +286,30 @@
           <summary>Po co to jest?</summary>
           <p>
             Żeby w kilka minut zobaczyć, czy ostatnie biegi były wyraźnie cięższe od Twojego easy
-            dla okolicy, która boli — i dostać prosty przepis na następny trening (tempo, teren,
-            kroki, czas). Nie zastępuje fizjo.
+            dla okolicy, która boli, i dostać prosty przepis na następny trening (tempo, teren,
+            kroki, czas). Nie zastępuje fizjoterapii.
           </p>
         </details>
         <details>
           <summary>Jak czytać 1,0 / +20%?</summary>
           <p>
-            <strong>1,0</strong> = Twój easy na tę okolicę. <strong>1,2</strong> ≈ 20% ciężej niż
-            easy. To względne obciążenie sesji, nie „procent ryzyka kontuzji”.
+            <strong>1,0</strong> to Twój easy na tę okolicę. <strong>1,2</strong> oznacza ok. 20%
+            ciężej niż easy. To względne obciążenie sesji, nie „procent ryzyka kontuzji”.
           </p>
         </details>
         <details>
           <summary>Skąd ćwiczenia i filmy?</summary>
           <p>
-            Krótki zestaw pod wybraną okolicę (dawka, wskazówka, kiedy odpuścić) + linki do dem na
-            YouTube (głównie Physiotutors / RunningPhysio i protokoły typu Alfredson, Rathleff). To
-            edukacja startowa — nie indywidualny plan rehabilitacji.
+            Krótki zestaw pod wybraną okolicę (dawka, wskazówka, kiedy odpuścić) oraz linki do dem
+            na YouTube (głównie Physiotutors, RunningPhysio i protokoły typu Alfredson czy Rathleff).
+            To edukacja na start, nie indywidualny plan rehabilitacji.
           </p>
         </details>
         <details>
-          <summary>Kiedy iść do fizjo / lekarza?</summary>
+          <summary>Kiedy iść do fizjoterapeuty lub lekarza?</summary>
           <p>
-            Ból w trakcie biegu, narastający, w nocy, albo podejrzenie złamania zmęczeniowego —
-            najpierw specjalista. Przy BSI nie ma „zestawu z YouTube” — tylko stop i diagnostyka.
+            Ból w trakcie biegu, narastający, w nocy albo podejrzenie złamania zmęczeniowego: najpierw
+            specjalista. Przy BSI nie ma „zestawu z YouTube”, tylko stop i diagnostyka.
           </p>
         </details>
         <details>
@@ -327,8 +327,8 @@
 
       <footer class="fineprint">
         <p id="disclaimer">
-          Edukacja, nie diagnoza. OpenSim + DO proxies: Van Hooren 2024. Indeks przeciążenia =
-          heurystyka, nie model onset.
+          Edukacja, nie diagnoza. OpenSim i proxy DO: Van Hooren 2024. Indeks przeciążenia to
+          heurystyka, nie model ryzyka kontuzji.
         </p>
         <p class="status" id="status">Ładowanie…</p>
       </footer>

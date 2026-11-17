@@ -192,6 +192,8 @@ body {
   align-items: center;
   justify-content: center;
   text-decoration: none;
+  box-sizing: border-box;
+  line-height: 1.2;
 }
 
 .results-lead {
@@ -1126,6 +1128,7 @@ body {
 }
 
 .presets button,
+.presets a.jump-results,
 .ghost {
   border: 1px solid var(--line);
   background: var(--accent-dim);
@@ -1136,6 +1139,12 @@ body {
   font-size: 0.78rem;
   font-weight: 650;
   cursor: pointer;
+}
+
+.presets a.jump-results:hover,
+.presets a.jump-results:focus-visible {
+  border-color: rgba(214, 255, 75, 0.55);
+  background: rgba(214, 255, 75, 0.28);
 }
 
 .ghost {

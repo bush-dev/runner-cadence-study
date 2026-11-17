@@ -1,5 +1,5 @@
 /**
- * Browser port of cadence_study.fused_risk — explainable overload index.
+ * Browser port of cadence_study.fused_risk. explainable overload index.
  * Tissue points use the UI's already-normalized relative load (Model A / B2 / lit).
  * Not a validated injury-onset predictor.
  */
@@ -74,7 +74,7 @@ function loadPoints({
     reasons.push("Wyraźny skok kilometrażu w ostatnich 7 dniach.");
   }
   if (kmWeek === "chaos") {
-    reasons.push("Nieregularny / powrotny kilometraż — trudniejsza adaptacja.");
+    reasons.push("Nieregularny lub powrotny kilometraż: trudniejsza adaptacja.");
   }
 
   const hs = Math.max(0, Math.min(6, Number(hardSessions14d) || 0));
@@ -160,7 +160,7 @@ function capacityAdjustment({
     reasons.push("Brak ćwiczeń siłowych w 2 tyg. (słabszy bufor).");
   } else if (st >= 2) {
     adj -= 6;
-    reasons.push("Ćwiczenia siłowe ≥2× w 2 tyg. — lepszy bufor.");
+    reasons.push("Ćwiczenia siłowe ≥2× w 2 tyg.: lepszy bufor.");
   }
 
   if (sleepBand === "lt6") {
@@ -203,7 +203,7 @@ function actionsFor(level, focusSite) {
     high: [
       "Obniż kilometraż o ~20–30% i wyłącz ostre treningi na 7–14 dni.",
       "Zostaw tylko spokojne biegi + lekką siłę; obserwuj ból 24–48 h po.",
-      "Przy bólu narastającym / w spoczynku — konsultacja fizjo.",
+      "Przy bólu narastającym lub w spoczynku: konsultacja z fizjoterapeutą.",
     ],
     urgent: [
       "Priorytet: odciążenie i konsultacja fizjo/lekarza, nie kolejny ostry trening.",

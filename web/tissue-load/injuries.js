@@ -1,8 +1,8 @@
 /**
  * Injury / pain atlas for amateur runners.
  *
- * Tier A (opensim): Van Hooren tissue stress — PFJ, tibia, Achilles.
- * Tier B2 (do_proxy): DO proxies — patellar/rectus/iliopsoas/glute_med/ITB/hamstring.
+ * Tier A (opensim): Van Hooren tissue stress. PFJ, tibia, Achilles.
+ * Tier B2 (do_proxy): DO proxies. patellar/rectus/iliopsoas/glute_med/ITB/hamstring.
  * Tier B (literature): plantar + bone-stress (BSI) (+ soft fallback).
  */
 
@@ -159,7 +159,7 @@ const FALLBACK_PARAMS = {
     floor: 0.4,
     grade_positive_only: 1.0,
   },
-  // Literature fallback if DO JSON missing — speed/strides dominate clinically.
+  // Literature fallback if DO JSON missing. speed/strides dominate clinically.
   rectus: {
     speed_coef: 0.62,
     grade_signed_coef: 0.1,
@@ -198,7 +198,7 @@ const FALLBACK_PARAMS = {
   },
 };
 
-/** Model B — same params as models/extended_injury_heuristic.json */
+/** Model B. same params as models/extended_injury_heuristic.json */
 export function estimateLiteratureSites(
   { speedMps, gradeDeg, cadenceDeltaPct },
   params = FALLBACK_PARAMS
@@ -230,7 +230,7 @@ export async function loadExtendedModel() {
   return json.params || FALLBACK_PARAMS;
 }
 
-/** Model B2 — ridge poly-2 on Van Hooren DO muscle-group relatives. */
+/** Model B2. ridge poly-2 on Van Hooren DO muscle-group relatives. */
 export function makeMuscleProxyPredictor(model) {
   const coefs = model.coefs;
   const modelPreferred = model.preferred_spm_for_pct || 170;
@@ -296,25 +296,25 @@ export const INJURIES = [
     sources:
       "Van Hooren 2024 (PFJ); Heiderscheit 2011 / Lenhart 2014 (+~10% kroków → ↓ siła PFJ); Anderson 2022 SR (biomechanika silna, injury evidence ograniczona)",
     tips: [
-      "Dodaj ok. +5…+10% kroków/min (nie od razu dużo więcej) — krótszy krok, mniej zgięcia kolana.",
+      "Dodaj ok. +5…+10% kroków/min (nie od razu dużo więcej): krótszy krok, mniej zgięcia kolana.",
       "Ogranicz strome zbiegi albo biegnij je częstszym krokiem.",
-      "Sama kadencja nie zastąpi planu km — nie skacz objętością tydzień do tygodnia.",
+      "Sama kadencja nie zastąpi planu km. Nie skacz objętością tydzień do tygodnia.",
     ],
   },
   {
     id: "mtss",
     name: "Ból goleni (shin splints)",
-    aka: "MTSS — medial tibial stress syndrome",
+    aka: "MTSS: medial tibial stress syndrome",
     category: "soft",
-    where: "Wewnętrzna krawędź piszczeli, często po treningu — zwykle rozlany.",
+    where: "Wewnętrzna krawędź piszczeli, często po treningu, zwykle rozlany.",
     flares: "Skok objętości, twarda nawierzchnia, nowe buty / teren.",
     site: "tibia",
     evidence: "opensim",
-    sources: "Van Hooren 2024 (tibial stress); Bertelsen — błąd obciążenia treningowego",
+    sources: "Van Hooren 2024 (tibial stress); Bertelsen: błąd obciążenia treningowego",
     tips: [
       "Hamuj skoki kilometrów; wróć do objętości, którą goleń już znosiła.",
       "Miększy teren zamiast samego asfaltu.",
-      "Lekko podnieś kadencję przy bardzo długim kroku — to dźwignia obciążenia, nie cud na shin splints.",
+      "Lekko podnieś kadencję przy bardzo długim kroku: to dźwignia obciążenia, nie cud na shin splints.",
     ],
   },
   {
@@ -323,17 +323,17 @@ export const INJURIES = [
     aka: "tibial bone stress injury / stress fracture (low-risk BSI)",
     category: "bone",
     where:
-      "Punktowy, narastający ból kości piszczelowej — często tylno-przyśrodkowo. Inaczej niż „rozlane” shin splints.",
+      "Punktowy, narastający ból kości piszczelowej, często tylno-przyśrodkowo. Inaczej niż „rozlane” shin splints.",
     flares:
       "Szybki skok kilometrów/intensywności, niska kadencja, ból przy chodzeniu albo w nocy.",
     site: "tibia",
     evidence: "opensim",
     sources:
-      "Van Hooren 2024 (tibial cumulative stress); Milner meta — mieszane GRF, ↑ tibial stress/shock w części badań; Kliethermes 2021 — niska kadencja ↔ wyższe ryzyko BSI; Warden/Davis JOSPT 2014",
+      "Van Hooren 2024 (tibial cumulative stress); Milner meta. mieszane GRF, ↑ tibial stress/shock w części badań; Kliethermes 2021. niska kadencja ↔ wyższe ryzyko BSI; Warden/Davis JOSPT 2014",
     tips: [
-      "Przy ostrym, punktowym bólu kości — stop biegania i diagnostyka (lekarz/fizjo), nie „przebieganie”.",
+      "Przy ostrym, punktowym bólu kości: stop biegania i diagnostyka (lekarz/fizjo), nie „przebieganie”.",
       "W symulacji patrz słupek OpenSim „goleń”: tempo, zbieg/podbieg i kadencja zmieniają względne obciążenie.",
-      "Prospektywnie: wyższy step rate wiązał się z niższym ryzykiem BSI (~5% na +1 krok/min w XC) — to nie zamiennik leczenia.",
+      "Prospektywnie: wyższy step rate wiązał się z niższym ryzykiem BSI (~5% na +1 krok/min w XC). To nie zamiennik leczenia.",
       "Wróć do objętości dopiero po wyciszeniu bólu i planie obciążenia, nie od razu do poprzednich km.",
     ],
   },
@@ -348,30 +348,30 @@ export const INJURIES = [
     site: "metatarsal",
     evidence: "literature",
     sources:
-      "Przegląd metatarsal SF 2024 (II/III w bieganiu długim); Kliethermes 2021 step rate↔BSI; Warden/Davis — forefoot vs long-bone loading",
+      "Przegląd metatarsal SF 2024 (II/III w bieganiu długim); Kliethermes 2021 step rate↔BSI; Warden/Davis. forefoot vs long-bone loading",
     tips: [
-      "To warstwa literatura — nie OpenSim. Przy podejrzeniu BSI stopy: odciążenie + diagnostyka.",
-      "W B podnieś kadencję i/lub zwolnij tempo — słupek „śródstopie” powinien spaść.",
+      "To warstwa literaturowa, nie OpenSim. Przy podejrzeniu BSI stopy: odciążenie + diagnostyka.",
+      "W B podnieś kadencję i/lub zwolnij tempo: słupek „śródstopie” powinien spaść.",
       "Unikaj skoku z spokojnych km od razu w szybkie odcinki na twardym.",
     ],
   },
   {
     id: "femoral_bsi",
     name: "Złamanie zmęczeniowe szyjki kości udowej",
-    aka: "femoral neck BSI — high-risk (wymaga pilnej oceny)",
+    aka: "femoral neck BSI: high-risk (wymaga pilnej oceny)",
     category: "bone",
     where:
       "Głęboki ból pachwiny / boku biodra, czasem promieniuje; może boleć przy staniu na jednej nodze.",
     flares:
-      "Częściej przy niskiej dostępności energii, zaburzeniach miesiączkowania, niskim BMD — nie tylko „złym kroku”.",
+      "Częściej przy niskiej dostępności energii, zaburzeniach miesiączkowania, niskim BMD, nie tylko „złym kroku”.",
     site: "femoral_neck",
     evidence: "literature",
     sources:
-      "Tenforde 2024 — high-risk (szyjka/miednica) vs low-risk (piszczel/śródstopie); Warden/Davis JOSPT; biomechanika suwaków tu słabsza niż zdrowie kości",
+      "Tenforde 2024: high-risk (szyjka/miednica) vs low-risk (piszczel/śródstopie); Warden/Davis JOSPT; biomechanika suwaków tu słabsza niż zdrowie kości",
     tips: [
-      "High-risk BSI: nie lecz suwakami — przy podejrzeniu idź do lekarza (ryzyko powikłań).",
+      "High-risk BSI: nie lecz suwakami. Przy podejrzeniu idź do lekarza (ryzyko powikłań).",
       "Słupek w UI jest tylko delikatnym wzorcem tempa/gór; ważniejsze: odżywianie, regeneracja, historia cyklu / energia.",
-      "Po diagnozie powrót prowadzi specjalista — nie kopiuj presetów z kolana.",
+      "Po diagnozie powrót prowadzi specjalista. Nie kopiuj presetów z kolana.",
     ],
   },
   {
@@ -383,11 +383,11 @@ export const INJURIES = [
     flares: "Podbiegi, sprinty, skok intensywności u mastersów.",
     site: "achilles",
     evidence: "opensim",
-    sources: "Van Hooren 2024 (Achilles); Bertelsen — hills/speed × pojemność ścięgna",
+    sources: "Van Hooren 2024 (Achilles); Bertelsen: hills/speed × pojemność ścięgna",
     tips: [
       "Ogranicz strome podbiegi i ostre przebieżki na chwilę.",
       "Wracać do gór przez krótsze odcinki, nie od razu powtórki podbiegowe.",
-      "Wyższa kadencja bywa łagodniejsza dla kończyny — sprawdź po prawej; to nie pełna rehabilitacja Achillesa.",
+      "Wyższa kadencja bywa łagodniejsza dla kończyny. Sprawdź po prawej; to nie pełna rehabilitacja Achillesa.",
     ],
   },
   {
@@ -395,7 +395,7 @@ export const INJURIES = [
     name: "Ból ścięgna rzepki",
     aka: "patellar tendinopathy (pod rzepką)",
     category: "soft",
-    where: "Tuż pod rzepką, na ścięgnie — nie „za” rzepką.",
+    where: "Tuż pod rzepką, na ścięgnie, nie „za” rzepką.",
     flares: "Podbiegi, szybkie odcinki, skoki / podbiegi siłowe.",
     site: "patellar",
     evidence: "do_proxy",
@@ -404,13 +404,13 @@ export const INJURIES = [
     tips: [
       "Zmniejsz szybkie odcinki i strome powtórki podbiegowe.",
       "Patrz na słupek „ścięgno rzepki” (proxy quads DO) oraz kolano PFJ.",
-      "Buduj obciążenie stopniowo — ścięgna lubią progresję, nie skoki.",
+      "Buduj obciążenie stopniowo: ścięgna lubią progresję, nie skoki.",
     ],
   },
   {
     id: "rectus_prox",
     name: "Przyczep prostego uda (przód biodra)",
-    aka: "proximal rectus femoris / okolica AIIS — nie to samo co ścięgno rzepki",
+    aka: "proximal rectus femoris / okolica AIIS, nie to samo co ścięgno rzepki",
     category: "soft",
     where:
       "Przód biodra / pachwiny przy przyczepie prostego uda (bliżej kolca biodrowego), nie pod rzepką.",
@@ -419,18 +419,18 @@ export const INJURIES = [
     site: "rectus",
     evidence: "do_proxy",
     sources:
-      "Model B2: izolowany DO recfem (Van Hooren). Klinicznie: Dragoni/Bernetti RF tendinopathy; proximal RF reviews (soccer/sprint); Aspetar RF in athletics — mniej danych „tempo×kadencja” niż dla PFJ",
+      "Model B2: izolowany DO recfem (Van Hooren). Klinicznie: Dragoni/Bernetti RF tendinopathy; proximal RF reviews (soccer/sprint); Aspetar RF in athletics: mniej danych „tempo×kadencja” niż dla PFJ",
     tips: [
       "Na 7–14 dni wytnij lub mocno zredukuj sprinty, strides i ostre przebieżki.",
       "Wróć do szybkości krótkimi odcinkami, nie od razu pełnymi powtórkami.",
-      "Słupek „prosty uda” to siła RF z DO — proxy przyczepu, nie wynik USG/MRI.",
-      "Przy ostrym szarpnięciu / osłabieniu zgięcia biodra — diagnostyka, nie same suwaki.",
+      "Słupek „prosty uda” to siła RF z DO: proxy przyczepu, nie wynik USG/MRI.",
+      "Przy ostrym szarpnięciu / osłabieniu zgięcia biodra: diagnostyka, nie same suwaki.",
     ],
   },
   {
     id: "iliopsoas_t",
     name: "Biodrowo-lędźwiowy (głęboki zginacz)",
-    aka: "iliopsoas tendinopathy / przeciążenie — różnicuj z prostym uda",
+    aka: "iliopsoas tendinopathy / przeciążenie: różnicuj z prostym uda",
     category: "soft",
     where:
       "Głębiej w przodzie biodra / pachwinie; często przy unoszeniu kolana, podbiegach, długim siedzeniu.",
@@ -442,14 +442,14 @@ export const INJURIES = [
       "Model B2: DO iliacus+psoas (Van Hooren). Klinicznie: hip-flexor overload u biegaczy; różnicuj z RF, labrum, BSI szyjki",
     tips: [
       "Ogranicz strome podbiegi i ćwiczenia z wysokim unoszeniem kolana na start.",
-      "Porównaj ze słupkiem „prosty uda” — to inny mięsień, inna dźwignia.",
-      "Słupek to siła z DO, nie diagnoza pachwiny — przy ostrym bólu / klikaniu w biodrze idź do fizjo.",
+      "Porównaj ze słupkiem „prosty uda”: to inny mięsień, inna dźwignia.",
+      "Słupek to siła z DO, nie diagnoza pachwiny. Przy ostrym bólu / klikaniu w biodrze idź do fizjo.",
     ],
   },
   {
     id: "gtps",
     name: "Ból boku biodra (krętarz / GTPS)",
-    aka: "gluteal tendinopathy / greater trochanteric pain — nie ITBS przy kolanie",
+    aka: "gluteal tendinopathy / greater trochanteric pain, nie ITBS przy kolanie",
     category: "soft",
     where:
       "Zewnętrzna strona biodra nad krętarzem; bywa przy leżeniu na boku, długim staniu na jednej nodze, zbiegach.",
@@ -461,15 +461,15 @@ export const INJURIES = [
       "Model B2: izolowany DO gluteus medius. Klinicznie: Grimaldi & Fearon JOSPT gluteal tendinopathy; GT vs OA biomechanics; runner lateral-hip notes",
     tips: [
       "Ogranicz strome zbiegi i wąski „skrzyżowany” krok na start.",
-      "Porównaj ze słupkiem ITB — ból przy kolanie ≠ ból przy krętarzu.",
+      "Porównaj ze słupkiem ITB: ból przy kolanie ≠ ból przy krętarzu.",
       "Unikaj długiego leżenia na bolesnym boku; buduj siłę odwodzicieli stopniowo.",
-      "Słupek to siła glmed z DO — nie kompresja ścięgna o kość z MRI.",
+      "Słupek to siła glmed z DO, nie kompresja ścięgna o kość z MRI.",
     ],
   },
   {
     id: "itbs",
     name: "Ból boku kolana (IT band)",
-    aka: "ITBS — pasmo biodrowo-piszczelowe",
+    aka: "ITBS: pasmo biodrowo-piszczelowe",
     category: "soft",
     where: "Zewnętrzna strona kolana, często w tym samym kilometrze.",
     flares: "Zbiegi, szybki wzrost kilometrów, długi krok / niska kadencja.",
@@ -478,9 +478,9 @@ export const INJURIES = [
     sources:
       "Model B2: DO TFL + gluteus medius (kompleks ITB). Anderson 2022: ↑ step rate → ↓ peak hip adduction (umiarkowane). Różnicuj z GTPS.",
     tips: [
-      "Po prawej: mniej zbiegów + trochę więcej kroków — patrz słupek ITB (proxy DO).",
+      "Po prawej: mniej zbiegów + trochę więcej kroków: patrz słupek ITB (proxy DO).",
       "Skróć zbiegi albo biegnij je częstszym krokiem; zmieniaj jedną rzecz naraz.",
-      "Jeśli boli bok biodra nad krętarzem, nie kolano — wybierz chip GTPS.",
+      "Jeśli boli bok biodra nad krętarzem, nie kolano: wybierz chip GTPS.",
     ],
   },
   {
@@ -493,9 +493,9 @@ export const INJURIES = [
     site: "plantar",
     evidence: "literature",
     sources:
-      "Willwacher 2022 — loading rates / PF; Anderson 2022 — ↑ step rate obniża m.in. loading rate; DO PF proxy słabe LOSO → UI na literaturze",
+      "Willwacher 2022: loading rates / PF; Anderson 2022: ↑ step rate obniża m.in. loading rate; DO PF proxy słabe LOSO → UI na literaturze",
     tips: [
-      "Podnieś kadencję (krótsze, miększe lądowanie) — to dźwignia obciążenia, nie pełna terapia rozcięgna.",
+      "Podnieś kadencję (krótsze, miększe lądowanie): to dźwignia obciążenia, nie pełna terapia rozcięgna.",
       "Ogranicz bardzo twarde/szybsze treningi na start powrotu.",
       "Słupek „rozcięgno” to wzorzec z literatury (nie fitted DO).",
     ],
@@ -503,7 +503,7 @@ export const INJURIES = [
   {
     id: "hamstring_t",
     name: "Przyczep kulszowy (pod pośladkiem)",
-    aka: "proximal hamstring tendinopathy / high hamstring — nie „cały tył uda”",
+    aka: "proximal hamstring tendinopathy / high hamstring, nie „cały tył uda”",
     category: "soft",
     where:
       "Głęboki ból pod pośladkiem przy guzie kulszowym; bywa przy siedzeniu na twardym i przy przyspieszeniu.",
@@ -516,7 +516,7 @@ export const INJURIES = [
     tips: [
       "Wytnij lub mocno zredukuj sprinty i strome podbiegi na 1–2 tyg.",
       "Unikaj długiego siedzenia na twardym (poduszka / przerwy wstawania).",
-      "Nie rozciągaj agresywnie tyłu uda — kompresja przyczepu często szkodzi.",
+      "Nie rozciągaj agresywnie tyłu uda: kompresja przyczepu często szkodzi.",
       "Słupek to proxy siły z DO, nie wynik MRI przyczepu kulszowego.",
     ],
   },
