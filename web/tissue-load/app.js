@@ -157,7 +157,8 @@ function siteWhy(focusSite, kind) {
       plantar: "miększe, krótsze lądowanie na łuk stopy",
       metatarsal: "mniej szarpania przodem stopy przy każdym kroku",
       tibia: "niższe tempo lądowania na goleń (Van Hooren)",
-      achilles: "wyższa kadencja zwykle łagodzi skumulowane obciążenie Achillesa",
+      achilles:
+        "wyższa kadencja obniża obciążenie na krok; skumulowany efekt bywa mieszany (Willy / Van Hooren)",
       patellar: "mniej gwałtownego obciążenia ścięgna rzepki",
       rectus: "mniej długiego kroku i „high knees” na ostro",
       iliopsoas: "krótszy krok mniej szarpie zginaczem przy szybkości",
@@ -195,35 +196,56 @@ function siteWhy(focusSite, kind) {
       default: "krótsza sesja = mniejsza dawka na okolicę w jednym biegu",
     },
     surface: {
-      tibia: "twardsza nawierzchnia dokłada goleni przy tym samym tempie",
-      plantar: "asfalt i tarta mocniej ładują łuk niż las",
-      metatarsal: "twarde podłoże dokłada kościom śródstopia",
+      tibia:
+        "miększy teren zwykle obniża peak tibial acceleration (meta 2023); szacunki load bywają mieszane",
+      plantar: "trawa obniża ciśnienie podeszwowe vs asfalt; tarta >25% wiąże się z bólem pięty",
+      metatarsal: "miększy teren mniej szarpie przodem stopy niż asfalt / tarta",
       default: "miększy teren bywa łagodniejszy dla tej okolicy",
     },
     volume: {
+      tibia: "kość reaguje najgorzej na skok objętości i ostre sesje naraz (BSI / Aspetar RTR)",
+      metatarsal: "kości śródstopia: najpierw objętość i regeneracja, potem tempo",
+      femoral_neck: "przy BSI biodra technika to dodatek; objętość i diagnostyka są pierwsze",
+      pfj: "przy PFJ skok km + tempo naraz często wraca ból mimo „lepszego” kroku",
+      achilles: "ścięgno lubi stopniowaną ekspozycję: jedna zmienna naraz (czas / tempo / góry)",
       default: "skok kilometrów lub ostrych treningów często boli bardziej niż sam krok",
     },
   };
   return map[kind]?.[focusSite] || map[kind]?.default || "";
 }
 
-/** Which levers matter most for this tissue (Van Hooren + clinical heuristics). */
+const BSI_SITES = new Set(["tibia", "metatarsal", "femoral_neck"]);
+/** Sites where +cadence has clearer clinical/biomechanical support (Barton + Van Hooren). */
+const CADENCE_PRIORITY_SITES = new Set(["pfj", "itb", "glute_med", "tibia", "patellar"]);
+
+/** Which levers matter most for this tissue (Van Hooren 2024 + Barton BJSM + RTR heuristics). */
 function leverPriority(focusSite) {
   const table = {
-    pfj: ["downhill", "pace", "cadence", "duration", "volume"],
-    itb: ["downhill", "cadence", "pace", "duration", "volume"],
-    glute_med: ["downhill", "cadence", "pace", "duration", "volume"],
-    plantar: ["pace", "surface", "cadence", "downhill", "duration", "volume"],
-    metatarsal: ["pace", "surface", "cadence", "downhill", "duration", "volume"],
-    tibia: ["pace", "uphill", "downhill", "cadence", "surface", "duration", "volume"],
-    achilles: ["uphill", "pace", "cadence", "duration", "volume"],
-    patellar: ["uphill", "pace", "cadence", "duration", "volume"],
-    rectus: ["uphill", "pace", "cadence", "duration", "volume"],
-    iliopsoas: ["uphill", "pace", "cadence", "duration", "volume"],
-    hamstring: ["uphill", "pace", "cadence", "duration", "volume"],
-    femoral_neck: ["volume", "pace", "uphill", "duration", "cadence"],
+    // Downhill ↑ PFJ; speed ↑ PFJ strongly; cadence ↓ all (Van Hooren)
+    pfj: ["downhill", "pace", "cadence", "volume", "duration"],
+    itb: ["downhill", "cadence", "pace", "volume", "duration"],
+    glute_med: ["downhill", "cadence", "pace", "volume", "duration"],
+    // Plantar pressure ↓ on grass; tartan linked to heel pain
+    plantar: ["surface", "pace", "volume", "cadence", "downhill", "duration"],
+    metatarsal: ["volume", "surface", "pace", "cadence", "downhill", "duration"],
+    // Both grades ↑ tibia; soft surface ↓ PTA; volume key for BSI
+    tibia: ["volume", "pace", "uphill", "downhill", "surface", "duration", "cadence"],
+    // Uphill ↑ Achilles strongly; speed ↑; cadence cumulative mixed (Willy)
+    achilles: ["uphill", "pace", "duration", "volume", "cadence"],
+    patellar: ["uphill", "pace", "volume", "cadence", "duration"],
+    rectus: ["uphill", "pace", "duration", "cadence", "volume"],
+    iliopsoas: ["uphill", "pace", "duration", "cadence", "volume"],
+    hamstring: ["uphill", "pace", "duration", "volume", "cadence"],
+    femoral_neck: ["volume", "pace", "duration", "uphill", "cadence"],
   };
-  return table[focusSite] || ["pace", "cadence", "duration", "volume"];
+  return table[focusSite] || ["pace", "volume", "cadence", "duration"];
+}
+
+/** Dose delta from switching current surface → soft, using SURFACE_MULT. */
+function surfaceDoseDelta(surface) {
+  const now = SURFACE_MULT[surface] || 1;
+  const soft = SURFACE_MULT.soft;
+  return ((soft / now) - 1) * 100;
 }
 
 function recommend(current, estimateFn, focusSite, you = null) {
@@ -232,6 +254,7 @@ function recommend(current, estimateFn, focusSite, you = null) {
   const easyPace = you?.easyPace ?? Number($("easyPace")?.value || 5.3);
   const easyMps = paceToMps(easyPace);
   const vsEasyPacePct = ((current.speedMps - easyMps) / easyMps) * 100;
+  const nearEasy = vsEasyPacePct < 3;
   const priority = leverPriority(focusSite);
   const rankBonus = (kind) => {
     const i = priority.indexOf(kind);
@@ -240,23 +263,37 @@ function recommend(current, estimateFn, focusSite, you = null) {
 
   const evalLoad = (args) => estimateFn(args)[focusSite];
   const curLoad = current.loads[focusSite];
+  const isBsi = BSI_SITES.has(focusSite);
 
-  // 1) Cadence: only if not already high, and ROI is real
+  // 1) Cadence — Barton: +5–10% gradual; Van Hooren: +~10 spm ↓ cumulative.
+  // Gate near-easy / Achilles so technique doesn't crowd out volume/pace (Karolina samey tips).
   const cadNow = Number(current.cadSpm) || 0;
-  if (cadNow < 10) {
-    const bump = cadNow < 4 ? 8 : cadNow < 7 ? 10 : 12;
-    const nextCad = Math.min(14, bump);
+  const cadBump =
+    cadNow < 4 ? 8 : cadNow < 7 ? 10 : 12; // ~5–7% of 170 spm
+  const nextCad = Math.min(14, cadBump);
+  const cadRoiFloor = focusSite === "achilles" ? -3.5 : -1.5;
+  // Near-easy: only if cadence is clearly low (avoids Karolina “same tip” on mild runs).
+  const wantCadence =
+    cadNow < 10 &&
+    focusSite !== "femoral_neck" &&
+    !(focusSite === "achilles" && cadNow >= 4) &&
+    (cadNow < 4 ||
+      !nearEasy ||
+      current.gradeDeg < -1.5 ||
+      (CADENCE_PRIORITY_SITES.has(focusSite) && vsEasyPacePct > 8));
+  if (wantCadence) {
     const loads = evalLoad({
       speedMps: current.speedMps,
       gradeDeg: current.gradeDeg,
       cadenceDeltaPct: nextCad / base,
     });
     const delta = pct(loads, curLoad);
-    if (delta < -1.5) {
+    if (delta < cadRoiFloor) {
       const absSpm = Math.round(base + nextCad);
+      const pctBump = Math.round((nextCad / base) * 100);
       tips.push({
         kind: "cadence",
-        text: `Podnieś kadencję o +${nextCad} (do ~${absSpm}/min)`,
+        text: `Podnieś kadencję o +${nextCad} (~${pctBump}%, do ~${absSpm}/min)`,
         why: siteWhy(focusSite, "cadence"),
         delta: delta - rankBonus("cadence"),
         rawDelta: delta,
@@ -265,7 +302,7 @@ function recommend(current, estimateFn, focusSite, you = null) {
     }
   }
 
-  // 2) Downhill: for downhill-sensitive sites, or if already descending
+  // 2) Downhill — Van Hooren: ↑ PFJ + tibia; ↓ Achilles (so Achilles not listed)
   const downhillSites = ["pfj", "itb", "glute_med", "plantar", "metatarsal", "tibia"];
   if (downhillSites.includes(focusSite) && current.gradeDeg < -0.5) {
     const loads = evalLoad({
@@ -289,7 +326,7 @@ function recommend(current, estimateFn, focusSite, you = null) {
     }
   }
 
-  // 3) Uphill: for uphill-sensitive sites
+  // 3) Uphill — Van Hooren: ↑ Achilles + tibia; ↓ PFJ (PFJ not listed)
   const uphillSites = [
     "achilles",
     "tibia",
@@ -321,9 +358,8 @@ function recommend(current, estimateFn, focusSite, you = null) {
     }
   }
 
-  // 4) Pace relative to easy (not a fixed −0.25 m/s)
+  // 4) Pace vs easy — speed ↑ cumulative PFJ/Achilles (Van Hooren / Sportsmith)
   if (vsEasyPacePct > 4) {
-    // Aim toward easy, but don't jump more than ~0.35 m/s in one tip
     const targetMps = Math.max(easyMps, current.speedMps - 0.35);
     if (targetMps < current.speedMps - 0.05) {
       const loads = evalLoad({
@@ -334,10 +370,10 @@ function recommend(current, estimateFn, focusSite, you = null) {
       const delta = pct(loads, curLoad);
       if (delta < -1.5) {
         const paceMin = 1000 / (targetMps * 60);
-        const nearEasy = Math.abs(targetMps - easyMps) < 0.08;
+        const atEasy = Math.abs(targetMps - easyMps) < 0.08;
         tips.push({
           kind: "pace",
-          text: nearEasy
+          text: atEasy
             ? `Wróć bliżej easy (~${formatPace(paceMin)} /km)`
             : `Zwolnij do ~${formatPace(paceMin)} /km (Twój easy: ${formatPace(easyPace)})`,
           why: siteWhy(focusSite, "pace"),
@@ -349,16 +385,18 @@ function recommend(current, estimateFn, focusSite, you = null) {
     }
   }
 
-  // 5) Duration: scale with how long vs a modest session
-  if (current.dur >= 55) {
-    const cut = current.dur >= 90 ? 20 : 15;
-    const nextDur = Math.max(35, current.dur - cut);
-    // Approximate dose effect on session (duration drives dose more than peak load)
-    const doseDelta = ((nextDur / current.dur) - 1) * 100;
+  // 5) Duration — session spikes ≥10% distance raise risk (Aspetar / Nielsen); BSI stricter
+  const durFloor = isBsi ? 45 : 55;
+  if (current.dur >= durFloor) {
+    const cut = current.dur >= 90 ? 20 : current.dur >= 70 ? 15 : 10;
+    const nextDur = Math.max(isBsi ? 30 : 35, current.dur - cut);
+    const doseDelta = (nextDur / current.dur - 1) * 100;
     if (doseDelta < -1) {
       tips.push({
         kind: "duration",
-        text: `Skróć bieg do ~${nextDur} min`,
+        text: isBsi
+          ? `Skróć sesję do ~${nextDur} min (najpierw objętość, potem tempo)`
+          : `Skróć bieg do ~${nextDur} min`,
         why: siteWhy(focusSite, "duration"),
         delta: doseDelta - rankBonus("duration"),
         rawDelta: doseDelta,
@@ -367,52 +405,68 @@ function recommend(current, estimateFn, focusSite, you = null) {
     }
   }
 
-  // 6) Surface (context tip: no slider apply, but actionable)
+  // 6) Surface — dose from SURFACE_MULT; PTA meta supports soft for tibia; tartan→heel pain
   const surface = you?.surface || $("surface")?.value;
-  if (
-    surface === "road" ||
-    surface === "track"
-  ) {
-    if (["tibia", "plantar", "metatarsal"].includes(focusSite)) {
+  if ((surface === "road" || surface === "track") && ["tibia", "plantar", "metatarsal"].includes(focusSite)) {
+    const raw = surfaceDoseDelta(surface);
+    if (raw < -1) {
+      const trackPlantar = surface === "track" && focusSite === "plantar";
       tips.push({
         kind: "surface",
-        text: "Przenieś 1–2 biegi na miększy teren (las / ścieżka)",
+        text: trackPlantar
+          ? "Ogranicz tartę: przenieś większość km na las / miękką ścieżkę"
+          : "Przenieś 1–2 biegi na miększy teren (las / ścieżka)",
         why: siteWhy(focusSite, "surface"),
-        delta: -4.5 - rankBonus("surface"),
-        rawDelta: -4.5,
+        delta: raw - rankBonus("surface"),
+        rawDelta: raw,
         apply: null,
       });
     }
   }
 
-  // 7) Weekly volume / hard sessions (context)
+  // 7) Weekly volume / hard sessions — RTR: one variable at a time; BSI volume-first
   if (you) {
-    if (you.kmWeek === "up_20_40" || you.kmWeek === "up_40") {
+    if (you.kmWeek === "up_40" || you.kmWeek === "up_20_40") {
+      const raw = you.kmWeek === "up_40" ? (isBsi ? -12 : -9) : isBsi ? -8 : -6;
       tips.push({
         kind: "volume",
         text:
           you.kmWeek === "up_40"
-            ? "Wstrzymaj skok km: wróć bliżej swojej normy na 7–10 dni"
-            : "Nie dokładaj tempa i czasu naraz przy +20–40% km",
+            ? isBsi
+              ? "Wróć do ~70% normy km na 7–14 dni; bez ostrych i bez nowych gór"
+              : "Wstrzymaj skok km: wróć bliżej swojej normy na 7–10 dni"
+            : isBsi
+              ? "Przy +20–40% km: tylko easy, płasko; nie dokładaj tempa ani dystansu naraz"
+              : "Zmieniaj jedną rzecz: albo mniej km, albo mniej tempa — nie oba naraz",
         why: siteWhy(focusSite, "volume"),
-        delta: (you.kmWeek === "up_40" ? -9 : -6) - rankBonus("volume"),
-        rawDelta: you.kmWeek === "up_40" ? -9 : -6,
+        delta: raw - rankBonus("volume"),
+        rawDelta: raw,
+        apply: null,
+      });
+    } else if (you.kmWeek === "up_10_20" && isBsi) {
+      tips.push({
+        kind: "volume",
+        text: "Lekki wzrost km OK, ale trzymaj tempo przy easy i unikaj ostrych podbiegów",
+        why: siteWhy(focusSite, "volume"),
+        delta: -4 - rankBonus("volume"),
+        rawDelta: -4,
         apply: null,
       });
     } else if (you.hard14 >= 3) {
       tips.push({
         kind: "volume",
-        text: "Wytnij 1 ostry trening w najbliższych 7–10 dniach (zostaw easy)",
+        text: isBsi
+          ? "Wytnij wszystkie ostre na 7–10 dni; zostaw krótkie easy"
+          : "Wytnij 1 ostry trening w najbliższych 7–10 dniach (zostaw easy)",
         why: siteWhy(focusSite, "volume"),
-        delta: -5.5 - rankBonus("volume"),
-        rawDelta: -5.5,
+        delta: (isBsi ? -7 : -5.5) - rankBonus("volume"),
+        rawDelta: isBsi ? -7 : -5.5,
         apply: null,
       });
     }
   }
 
   tips.sort((a, b) => a.delta - b.delta);
-  // Prefer actionable diversity: at most one tip per kind
   const seen = new Set();
   const unique = [];
   for (const t of tips) {
