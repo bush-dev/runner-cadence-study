@@ -20,6 +20,14 @@ const $ = (id) => document.getElementById(id);
 
 let showAllSites = false;
 let activeRegion = "knee";
+/** 1–3 recent runs entered by the user (Kowalski flow). */
+let runs = [
+  { key: "r1", title: "Dzisiejszy / ostatni", pace: 5.0, grade: 0, cad: 0, dur: 45 },
+];
+let heaviestRunKey = "r1";
+/** When true, step-5 B sliders are user-owned (not overwritten by auto tips). */
+let playManual = false;
+let lastSuggestedRun = null;
 
 function prefSpm() {
   return Number($("prefCad")?.value || 170);
@@ -139,20 +147,58 @@ function evidenceBadge(site, injury) {
   return `<span class="badge literature">literatura</span>`;
 }
 
+function siteWhy(focusSite, kind) {
+  const map = {
+    cadence: {
+      pfj: "krótszy krok zwykle odciąża przód kolana",
+      itb: "częstszy krok bywa łagodniejszy przy ITB / zbiegu",
+      glute_med: "mniej „zapadania” biodra przy dłuższym kroku",
+      plantar: "miększe lądowanie na stopę",
+      metatarsal: "mniej szarpania przodem stopy",
+      tibia: "niższe tempo lądowania na goleń",
+      achilles: "częstszy krok bywa łagodniejszy dla Achillesa",
+      patellar: "mniej gwałtownego obciążenia ścięgna rzepki",
+      default: "krótsze kroki = zwykle mniej szarpania na okolicę",
+    },
+    downhill: {
+      pfj: "zbieg mocno dokłada przodowi kolana",
+      itb: "zbieg często zaostrza ból boku kolana",
+      glute_med: "zbieg dokłada bokowi biodra",
+      plantar: "twarde hamowanie na zbiegu obciąża łuk",
+      default: "zbieg dokłada tej okolicy",
+    },
+    uphill: {
+      achilles: "podbieg mocno ciągnie Achillesa",
+      tibia: "góra dokłada piszczeli",
+      patellar: "podbieg / power dokłada ścięgnu rzepki",
+      rectus: "góra i „high knees” dokłada prostemu uda",
+      iliopsoas: "podbieg mocno angażuje biodrowo-lędźwiowy",
+      hamstring: "strome podbiegi dokłada przyczepowi kulszowemu",
+      femoral_neck: "intensywne góry nie są miejscem na eksperymenty przy BSI",
+      default: "podbieg dokłada tej okolicy",
+    },
+    pace: {
+      default: "wolniejsze tempo = mniej obciążenia na krok",
+    },
+  };
+  return map[kind][focusSite] || map[kind].default;
+}
+
 function recommend(current, estimateFn, focusSite) {
   const tips = [];
   const base = prefSpm();
-  for (const dSpm of [7.5, 10]) {
-    if (dSpm <= current.cadSpm + 1e-9) continue;
+  const targetCad = current.cadSpm < 8 ? 10 : current.cadSpm < 12 ? 12 : null;
+  if (targetCad != null) {
     const loads = estimateFn({
       speedMps: current.speedMps,
       gradeDeg: current.gradeDeg,
-      cadenceDeltaPct: dSpm / base,
+      cadenceDeltaPct: targetCad / base,
     });
     tips.push({
-      text: `Podnieś kadencję o +${dSpm % 1 ? dSpm.toFixed(1) : dSpm} (do ~${Math.round(base + dSpm)}/min)`,
-      why: "krótsze kroki",
+      text: `Podnieś kadencję o +${targetCad} (do ~${Math.round(base + targetCad)}/min)`,
+      why: siteWhy(focusSite, "cadence"),
       delta: pct(loads[focusSite], current.loads[focusSite]),
+      apply: (s) => ({ ...s, cad: targetCad }),
     });
   }
   if (
@@ -165,9 +211,10 @@ function recommend(current, estimateFn, focusSite) {
       cadenceDeltaPct: current.cadSpm / base,
     });
     tips.push({
-      text: "Spłaszcz zbieg (→ 0°)",
-      why: "zbieg dokłada tej okolicy",
+      text: "Ogranicz zbieg (celuj w płaskie 0°)",
+      why: siteWhy(focusSite, "downhill"),
       delta: pct(loads[focusSite], current.loads[focusSite]),
+      apply: (s) => ({ ...s, grade: 0 }),
     });
   }
   if (
@@ -179,7 +226,8 @@ function recommend(current, estimateFn, focusSite) {
       "iliopsoas",
       "hamstring",
       "femoral_neck",
-    ].includes(focusSite) && current.gradeDeg > 1
+    ].includes(focusSite) &&
+    current.gradeDeg > 1
   ) {
     const loads = estimateFn({
       speedMps: current.speedMps,
@@ -187,9 +235,10 @@ function recommend(current, estimateFn, focusSite) {
       cadenceDeltaPct: current.cadSpm / base,
     });
     tips.push({
-      text: "Ogranicz podbiegi (→ 0°)",
-      why: "góra dokłada tej okolicy",
+      text: "Ogranicz podbiegi / sprinty pod górę (→ 0°)",
+      why: siteWhy(focusSite, "uphill"),
       delta: pct(loads[focusSite], current.loads[focusSite]),
+      apply: (s) => ({ ...s, grade: 0 }),
     });
   }
   const slower = Math.max(2.5, current.speedMps - 0.25);
@@ -199,14 +248,24 @@ function recommend(current, estimateFn, focusSite) {
       gradeDeg: current.gradeDeg,
       cadenceDeltaPct: current.cadSpm / base,
     });
+    const paceMin = 1000 / (slower * 60);
     tips.push({
-      text: `Zwolnij do ~${formatPace(1000 / (slower * 60))} /km`,
-      why: "mniej obciążenia na krok",
+      text: `Zwolnij do ~${formatPace(paceMin)} /km`,
+      why: siteWhy(focusSite, "pace"),
       delta: pct(loads[focusSite], current.loads[focusSite]),
+      apply: (s) => ({ ...s, pace: Number(paceMin.toFixed(2)) }),
+    });
+  }
+  if (current.dur > 50) {
+    tips.push({
+      text: `Skróć bieg do ~${Math.max(30, current.dur - 15)} min`,
+      why: "mniejsza dawka na okolicę w jednej sesji",
+      delta: -8,
+      apply: (s) => ({ ...s, dur: Math.max(30, s.dur - 15) }),
     });
   }
   tips.sort((a, b) => a.delta - b.delta);
-  return tips.slice(0, 3);
+  return tips.filter((t) => t.delta < -1).slice(0, 3);
 }
 
 function readYou() {
@@ -290,46 +349,47 @@ function syncLabels() {
   $("easyPaceVal").textContent = formatPace(you.easyPace);
   $("prefCadVal").textContent = String(you.prefCad);
   $("massVal").textContent = String(you.massKg);
-  $("durAVal").textContent = String(you.durA);
-  $("durBVal").textContent = String(you.durB);
-  $("paceAVal").textContent = formatPace(Number($("paceA").value));
-  $("paceBVal").textContent = formatPace(Number($("paceB").value));
-  $("gradeAVal").textContent = `${Number($("gradeA").value).toFixed(1)}°`;
-  $("gradeBVal").textContent = `${Number($("gradeB").value).toFixed(1)}°`;
-  const abs = (delta) => {
-    const n = Number(delta);
-    return `${you.prefCad + n}/min (${n >= 0 ? "+" : ""}${n})`;
-  };
-  $("cadAVal").textContent = abs($("cadA").value);
-  $("cadBVal").textContent = abs($("cadB").value);
   if ($("hardVal")) $("hardVal").textContent = String(you.hard14);
   if ($("strengthVal")) $("strengthVal").textContent = String(you.strength14);
   if ($("restVal")) $("restVal").textContent = String(you.restDays);
+  for (const run of runs) {
+    const paceEl = $(`paceVal-${run.key}`);
+    const gradeEl = $(`gradeVal-${run.key}`);
+    const cadEl = $(`cadVal-${run.key}`);
+    const durEl = $(`durVal-${run.key}`);
+    if (paceEl) paceEl.textContent = formatPace(run.pace);
+    if (gradeEl) gradeEl.textContent = `${Number(run.grade).toFixed(1)}°`;
+    if (cadEl) {
+      const n = Number(run.cad);
+      cadEl.textContent = `${you.prefCad + n}/min (${n >= 0 ? "+" : ""}${n})`;
+    }
+    if (durEl) durEl.textContent = String(run.dur);
+  }
 }
 
-function renderDeltaBoard({ focusSite, aPers, bPers, doseA, doseB }) {
-  const dLoad = pct(bPers[focusSite], aPers[focusSite]);
-  const dDose = pct(doseB, doseA);
-  const loadClass = Math.abs(dLoad) < 3 ? "flat" : dLoad < 0 ? "down" : "up";
-  const doseClass = Math.abs(dDose) < 3 ? "flat" : dDose < 0 ? "down" : "up";
+function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseToday, doseSuggest }) {
+  const vsEasy = pct(todayLoad, easyLoad);
+  const vsSuggest = pct(suggestLoad, todayLoad);
+  const easyClass = Math.abs(vsEasy) < 3 ? "flat" : vsEasy < 0 ? "down" : "up";
+  const sugClass = Math.abs(vsSuggest) < 3 ? "flat" : vsSuggest < 0 ? "down" : "up";
   $("deltaBoard").innerHTML = `
     <div class="delta-col">
-      <span class="delta-label">Twój bieg</span>
-      <strong>${aPers[focusSite].toFixed(2)}</strong>
-      <small>obciążenie · Twój easy = 1,0</small>
+      <span class="delta-label">Easy</span>
+      <strong>${easyLoad.toFixed(2)}</strong>
+      <small>odniesienie = 1,0</small>
     </div>
-    <div class="delta-mid ${loadClass}">
-      <span>${fmtPct(dLoad)}</span>
-      <small>po zmianie</small>
+    <div class="delta-mid ${easyClass}">
+      <span>${fmtPct(vsEasy)}</span>
+      <small>Twój bieg vs easy</small>
     </div>
     <div class="delta-col">
-      <span class="delta-label">Po zmianie</span>
-      <strong>${bPers[focusSite].toFixed(2)}</strong>
-      <small>ta sama okolica</small>
+      <span class="delta-label">Twój bieg</span>
+      <strong>${todayLoad.toFixed(2)}</strong>
+      <small>najcięższy z wrzuconych</small>
     </div>
-    <div class="delta-dose ${doseClass}">
-      <span>Dawka sesji ${fmtPct(dDose)}</span>
-      <small>Twój bieg ${doseA.toFixed(2)} · po zmianie ${doseB.toFixed(2)}</small>
+    <div class="delta-dose ${sugClass}">
+      <span>Po sugestiach ${suggestLoad.toFixed(2)} · ${fmtPct(vsSuggest)}</span>
+      <small>dawka: dziś ${doseToday.toFixed(2)} → po poprawkach ${doseSuggest.toFixed(2)}</small>
     </div>`;
 }
 
@@ -375,7 +435,7 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
         <small>punkty</small>
       </div>
       <div class="fused-col level-${fusedB.level}">
-        <span class="delta-label">Po zmianie</span>
+        <span class="delta-label">Po sugestiach</span>
         <strong>${fusedB.score0_100}</strong>
         <small>${fusedB.levelLabel}</small>
       </div>
@@ -392,7 +452,7 @@ function renderFusedBoard({ fusedA, fusedB, focusSite }) {
         <ul>${reasons.map((r) => `<li>${r}</li>`).join("")}</ul>
       </div>
       <div>
-        <p class="fused-kicker">Na tydzień (po zmianie)</p>
+        <p class="fused-kicker">Na tydzień</p>
         <ul>${actions.map((a) => `<li>${a}</li>`).join("")}</ul>
       </div>
     </div>
@@ -418,7 +478,7 @@ function renderReality({ you, injury }) {
     bits.push("Przy podejrzeniu BSI indeks i słupki są tylko orientacją.");
   }
   if (!bits.length) {
-    box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny — różnica indeksu wynika głównie z tego, co zmieniasz w prawym biegu.</p>`;
+    box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny — różnica indeksu wynika głównie z tego, jak wyglądał Twój bieg vs sugestie.</p>`;
     return;
   }
   box.innerHTML = `<ul>${bits.map((b) => `<li>${b}</li>`).join("")}</ul>`;
@@ -444,8 +504,8 @@ function appendBarRow(parent, site, aLoads, bLoads, maxVal, focused) {
   const info = document.createElement("div");
   info.className = "bar-meta";
   const d = pct(bLoads[site], aLoads[site]);
-  const sense = Math.abs(d) < 3 ? "prawie to samo" : d < 0 ? "lżej po zmianie" : "ciężej po zmianie";
-  info.innerHTML = `<span>Twój bieg ${aLoads[site].toFixed(2)} · po zmianie ${bLoads[site].toFixed(2)}</span><span>${fmtPct(d)} · ${sense}</span>`;
+  const sense = Math.abs(d) < 3 ? "prawie to samo" : d < 0 ? "lżej po sugestiach" : "ciężej";
+  info.innerHTML = `<span>Twój bieg ${aLoads[site].toFixed(2)} · po sugestiach ${bLoads[site].toFixed(2)}</span><span>${fmtPct(d)} · ${sense}</span>`;
   body.append(track, info);
   row.append(label, body);
   parent.append(row);
@@ -461,7 +521,7 @@ function renderBars(aLoads, bLoads, focusSite) {
   const primary = document.createElement("div");
   primary.className = "bar-group primary";
   primary.innerHTML = `<div class="bar-group-head"><h3>Obciążenie okolicy</h3>${evidenceBadge(focusSite)}</div>
-    <p class="bar-key"><i class="key-a"></i> Twój bieg (przygaszony) · <i class="key-b"></i> po zmianie (jasny)</p>`;
+    <p class="bar-key"><i class="key-a"></i> Twój bieg · <i class="key-b"></i> po sugestiach</p>`;
   const maxFocus = Math.max(aLoads[focusSite], bLoads[focusSite], 1.2);
   appendBarRow(primary, focusSite, aLoads, bLoads, maxFocus, true);
   root.append(primary);
@@ -487,10 +547,11 @@ function renderFocusCard(injury, focusSite) {
     return;
   }
   card.innerHTML = `
-    <p class="focus-kicker">Ból → okolica</p>
+    <p class="focus-kicker">Wybrany ból</p>
     <h3>${injury.name} ${evidenceBadge(focusSite, injury)}</h3>
     <p class="map-line">Patrzymy na <strong style="color:${meta.color}">${meta.label}</strong></p>
-    <p>${injury.where}</p>`;
+    <p>${injury.where}</p>
+    <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>`;
 }
 
 function renderBridge(injury, focusSite) {
@@ -498,16 +559,16 @@ function renderBridge(injury, focusSite) {
   const meta = SITE_META[focusSite];
   if (!injury) {
     el.innerHTML =
-      "<p>Wybierz strefę i ból — wynik poniżej czyta tylko tę okolicę.</p>";
+      "<p>Wybierz strefę i ból — wtedy porównamy Twoje biegi z easy właśnie dla tej okolicy.</p>";
     return;
   }
-  const src = evidenceKind(injury);
   el.innerHTML = `
-    <p><strong>${injury.short || injury.name}</strong> → słupek
-    <strong style="color:${meta.color}">${meta.label}</strong>
-    <span class="bridge-src">· ${src}</span></p>
+    <p><strong>${injury.short || injury.name}</strong></p>
     <p class="bridge-where">${injury.where}</p>
-    <button type="button" class="bridge-action" id="bridgeTypical">Podpowiedz zmianę dla tego bólu</button>`;
+    <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>
+    <p class="bridge-where">Wynik czyta słupek
+      <strong style="color:${meta.color}">${meta.label}</strong>
+      <span class="bridge-src">· ${evidenceKind(injury)}</span></p>`;
 }
 
 function evidenceKind(inj) {
@@ -568,7 +629,7 @@ function renderChips(activeId) {
   root.append(wrap);
 }
 
-function renderTips(tips, focusSite, injury) {
+function renderTips(tips, focusSite, injury, vsEasy) {
   const mount = $("tipsMount");
   const label = SITE_META[focusSite]?.label?.toLowerCase() || focusSite;
   const leverItems = tips.length
@@ -576,51 +637,64 @@ function renderTips(tips, focusSite, injury) {
         .map((tip) => {
           const relief =
             tip.delta < -1
-              ? `${fmtPct(tip.delta)} na ${label}`
-              : tip.delta > 1
-                ? `raczej nie ulży (${fmtPct(tip.delta)})`
-                : "efekt mały";
+              ? `ok. ${fmtPct(tip.delta)} na ${label}`
+              : "efekt mały w tej symulacji";
           return `<li><strong>${tip.text}</strong><span>${tip.why} · ${relief}</span></li>`;
         })
         .join("")
-    : "<li><strong>Brak prostej dźwigni</strong><span>W tym zakresie suwaków niewiele się zmienia.</span></li>";
+    : "<li><strong>Trzymaj podobnie jak easy</strong><span>Przy tych biegach nie wychodzi mocna dźwignia — pilnuj objętości.</span></li>";
 
   const practice = injury
-    ? injury.tips
-        .slice(0, 2)
-        .map((t) => `<li>${t}</li>`)
-        .join("")
-    : "<li>Wybierz ból wyżej, żeby dostać wskazówki praktyczne pod objaw.</li>";
+    ? injury.tips.map((t) => `<li>${t}</li>`).join("")
+    : "<li>Wybierz ból wyżej.</li>";
+
+  const easyLine =
+    vsEasy > 8
+      ? `Twój najcięższy bieg był wyraźnie cięższy od easy (${fmtPct(vsEasy)} na ${label}).`
+      : vsEasy < -5
+        ? `Twój bieg był lżejszy lub podobny do easy.`
+        : `Twój bieg był blisko easy.`;
 
   mount.innerHTML = `
     <div class="tip-block">
-      <h3>Co jeszcze zmienić po prawej</h3>
-      <p class="tips-intro">Sugestie z suwaków — od największej ulgi dla ${label}.</p>
-      <ul class="tip-levers">${leverItems}</ul>
+      <h3>Sugestie maszyny (na następny bieg)</h3>
+      <p class="tips-intro">${easyLine} Poniżej gotowe poprawki policzone pod <strong>${label}</strong>.</p>
+      <ul class="suggest-list tip-levers">${leverItems}</ul>
     </div>
     <div class="tip-block">
-      <h3>Na treningu</h3>
+      <h3>Na start przy tym bólu</h3>
       <ul class="tip-practice">${practice}</ul>
+    </div>
+    <div class="tip-block tip-exercises-soon" aria-label="Ćwiczenia — w przygotowaniu">
+      <h3>Proponowane ćwiczenia</h3>
+      <p class="tips-intro">
+        Kolejny krok produktu: krótki zestaw ćwiczeń pod tę okolicę (jak w apkach treningowych) —
+        serie, tempo, kiedy odpuścić. Na razie trzymaj się wskazówek wyżej i fizjo przy bólu.
+      </p>
     </div>`;
 }
 
-function buildVerdict(focusSite, dFocus, injury, dDose) {
+function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
   const name = SITE_META[focusSite]?.label || focusSite;
   let tone = "neutral";
   let lead;
-  if (Math.abs(dFocus) < 3) {
-    lead = `Po zmianie obciążenie (${name}) prawie bez różnicy względem Twojego biegu: ${fmtPct(dFocus)}.`;
-  } else if (dFocus < 0) {
-    tone = "better";
-    lead = `Po zmianie ${name.toLowerCase()} ma ok. ${Math.abs(dFocus).toFixed(0)}% lżej niż w Twoim biegu.`;
-  } else {
+  if (vsEasy > 8) {
     tone = "worse";
-    lead = `Po zmianie ${name.toLowerCase()} ma ok. ${Math.abs(dFocus).toFixed(0)}% ciężej niż w Twoim biegu.`;
+    lead = `Twój bieg obciążył ${name.toLowerCase()} o ok. ${Math.abs(vsEasy).toFixed(0)}% mocniej niż easy.`;
+  } else if (vsEasy < -5) {
+    tone = "better";
+    lead = `Twój bieg był lżejszy niż easy dla ${name.toLowerCase()} (${fmtPct(vsEasy)}).`;
+  } else {
+    lead = `Twój bieg był blisko easy dla ${name.toLowerCase()} (${fmtPct(vsEasy)}).`;
   }
-  if (Number.isFinite(dDose) && Math.abs(dDose - dFocus) > 8) {
-    lead += ` Dawka całej sesji: ${fmtPct(dDose)}.`;
-    if (dDose > 5 && tone !== "worse") tone = "worse";
-    if (dDose < -5 && dFocus < 0) tone = "better";
+  if (vsSuggest < -3) {
+    tone = tone === "worse" ? "better" : tone;
+    lead += ` Po sugestiach maszyna szacuje ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej na tę okolicę.`;
+  } else if (Math.abs(vsSuggest) < 3) {
+    lead += ` Sugestie niewiele zmieniają ten bieg — pilnuj raczej kilometrów i regeneracji.`;
+  }
+  if (injury?.category === "bone") {
+    lead += ` Przy podejrzeniu złamania zmęczeniowego to tylko orientacja — potrzebna diagnostyka.`;
   }
   return { text: lead, tone };
 }
@@ -637,38 +711,114 @@ function populateFocusSelect() {
   sel.value = "pfps";
 }
 
-function applyPreset(p, { keepFocus = false } = {}) {
-  const focusNow = $("focus").value;
-  const set = (paceA, paceB, gradeA, gradeB, cadA, cadB, focus) => {
-    $("paceA").value = paceA;
-    $("paceB").value = paceB;
-    $("gradeA").value = gradeA;
-    $("gradeB").value = gradeB;
-    $("cadA").value = cadA;
-    $("cadB").value = cadB;
-    if (!keepFocus) $("focus").value = focus;
+function runScenario(run) {
+  const base = prefSpm();
+  return {
+    pace: run.pace,
+    gradeDeg: run.grade,
+    cadSpm: run.cad,
+    dur: run.dur,
+    speedMps: paceToMps(run.pace),
+    cadenceDeltaPct: run.cad / base,
   };
-  if (p === "cadence") set(5, 5, 0, 0, 0, 10, keepFocus ? focusNow : "pfps");
-  else if (p === "downhill") set(5, 5, 0, -6, 0, 0, keepFocus ? focusNow : "pfps");
-  else if (p === "uphill") set(5, 5, 0, 6, 0, 0, keepFocus ? focusNow : "achilles_t");
-  else if (p === "bsi") set(5, 4.5, 0, 0, -5, 10, keepFocus ? focusNow : "tibial_bsi");
-  else if (p === "rectus") set(5.3, 4.2, 0, 0, 0, 0, keepFocus ? focusNow : "rectus_prox");
-  else if (p === "hamstring") set(5.2, 4.3, 0, 4, 0, 0, keepFocus ? focusNow : "hamstring_t");
-  else if (p === "iliopsoas") set(5.2, 5.2, 0, 6, 0, 0, keepFocus ? focusNow : "iliopsoas_t");
-  else if (p === "gtps") set(5.2, 5.2, 0, -5, 0, 8, keepFocus ? focusNow : "gtps");
-  else {
-    // reset: match B to A
-    $("paceB").value = $("paceA").value;
-    $("gradeB").value = $("gradeA").value;
-    $("cadB").value = $("cadA").value;
-    $("durB").value = $("durA").value;
-  }
 }
 
-function applyTypicalForCurrentInjury() {
-  const inj = injuryById($("focus").value);
-  const preset = inj?.preset || "cadence";
-  applyPreset(preset, { keepFocus: true });
+function writeLegacyFromRun(run, prefix) {
+  $(prefix === "A" ? "paceA" : "paceB").value = run.pace;
+  $(prefix === "A" ? "gradeA" : "gradeB").value = run.grade;
+  $(prefix === "A" ? "cadA" : "cadB").value = run.cad;
+  $(prefix === "A" ? "durA" : "durB").value = run.dur;
+}
+
+function applyTipsToRun(run, tips) {
+  let state = { pace: run.pace, grade: run.grade, cad: run.cad, dur: run.dur };
+  for (const tip of tips) {
+    if (typeof tip.apply === "function") state = tip.apply(state);
+  }
+  return state;
+}
+
+function runsStructureSignature() {
+  return `${runs.map((r) => r.key).join(",")}|${runs.length}`;
+}
+
+let lastRunsStructure = "";
+
+function syncHeaviestBadges() {
+  const root = $("runsMount");
+  if (!root) return;
+  root.querySelectorAll(".run-card").forEach((card) => {
+    const key = card.dataset.runKey;
+    const isHeavy = key === heaviestRunKey;
+    card.classList.toggle("heaviest", isHeavy);
+    const badge = card.querySelector(".run-badge");
+    if (isHeavy && !badge) {
+      const slot = card.querySelector(".run-card-head > div");
+      if (slot) {
+        const el = document.createElement("div");
+        el.className = "run-badge";
+        el.textContent = "Najcięższy dla wybranej okolicy";
+        slot.append(el);
+      }
+    } else if (!isHeavy && badge) {
+      badge.remove();
+    }
+  });
+}
+
+function renderRuns(force = false) {
+  const root = $("runsMount");
+  if (!root) return;
+  const sig = runsStructureSignature();
+  if (!force && sig === lastRunsStructure && root.children.length === runs.length) {
+    syncHeaviestBadges();
+    if ($("addRun")) {
+      $("addRun").disabled = runs.length >= 3;
+      $("addRun").textContent =
+        runs.length >= 3 ? "Maks. 3 biegi" : "Dodaj kolejny bieg";
+    }
+    return;
+  }
+  lastRunsStructure = sig;
+  root.innerHTML = "";
+  runs.forEach((run) => {
+    const card = document.createElement("div");
+    card.className = `run-card${run.key === heaviestRunKey ? " heaviest" : ""}`;
+    card.dataset.runKey = run.key;
+    const canRemove = runs.length > 1;
+    card.innerHTML = `
+      <div class="run-card-head">
+        <div>
+          <strong>${run.title}</strong>
+          ${run.key === heaviestRunKey ? '<div class="run-badge">Najcięższy dla wybranej okolicy</div>' : ""}
+        </div>
+        ${canRemove ? `<button type="button" class="remove-run" data-remove-run="${run.key}">Usuń</button>` : ""}
+      </div>
+      <div class="control-grid you-grid">
+        <label class="field">
+          <span>Tempo <em id="paceVal-${run.key}">${formatPace(run.pace)}</em> /km</span>
+          <input data-run="${run.key}" data-field="pace" type="range" min="3.3" max="7.0" step="0.05" value="${run.pace}" />
+        </label>
+        <label class="field">
+          <span>Nachylenie <em id="gradeVal-${run.key}">${Number(run.grade).toFixed(1)}°</em></span>
+          <input data-run="${run.key}" data-field="grade" type="range" min="-6" max="6" step="0.5" value="${run.grade}" />
+        </label>
+        <label class="field">
+          <span>Kadencja vs zwykła <em id="cadVal-${run.key}"></em></span>
+          <input data-run="${run.key}" data-field="cad" type="range" min="-10" max="15" step="1" value="${run.cad}" />
+        </label>
+        <label class="field">
+          <span>Czas <em id="durVal-${run.key}">${run.dur}</em> min</span>
+          <input data-run="${run.key}" data-field="dur" type="range" min="20" max="150" step="5" value="${run.dur}" />
+        </label>
+      </div>`;
+    root.append(card);
+  });
+  if ($("addRun")) {
+    $("addRun").disabled = runs.length >= 3;
+    $("addRun").textContent =
+      runs.length >= 3 ? "Maks. 3 biegi" : "Dodaj kolejny bieg";
+  }
 }
 
 function setNum(id, raw) {
@@ -684,14 +834,6 @@ function buildShareParams() {
   const you = readYou();
   const p = new URLSearchParams();
   p.set("f", $("focus").value);
-  p.set("pa", $("paceA").value);
-  p.set("pb", $("paceB").value);
-  p.set("ga", $("gradeA").value);
-  p.set("gb", $("gradeB").value);
-  p.set("ca", $("cadA").value);
-  p.set("cb", $("cadB").value);
-  p.set("da", $("durA").value);
-  p.set("db", $("durB").value);
   p.set("easy", String(you.easyPace));
   p.set("cad", String(you.prefCad));
   p.set("mass", String(you.massKg));
@@ -702,6 +844,13 @@ function buildShareParams() {
   p.set("str", String(you.strength14));
   p.set("sleep", you.sleepBand);
   p.set("rest", String(you.restDays));
+  p.set("n", String(runs.length));
+  runs.forEach((run, i) => {
+    p.set(`p${i}`, String(run.pace));
+    p.set(`g${i}`, String(run.grade));
+    p.set(`c${i}`, String(run.cad));
+    p.set(`d${i}`, String(run.dur));
+  });
   return p;
 }
 
@@ -731,14 +880,6 @@ function applyShareParams(p) {
   if (!p) return false;
   const focus = p.get("f");
   if (focus && injuryById(focus)) $("focus").value = focus;
-  setNum("paceA", p.get("pa"));
-  setNum("paceB", p.get("pb"));
-  setNum("gradeA", p.get("ga"));
-  setNum("gradeB", p.get("gb"));
-  setNum("cadA", p.get("ca"));
-  setNum("cadB", p.get("cb"));
-  setNum("durA", p.get("da"));
-  setNum("durB", p.get("db"));
   setNum("easyPace", p.get("easy"));
   setNum("prefCad", p.get("cad"));
   setNum("massKg", p.get("mass"));
@@ -757,7 +898,73 @@ function applyShareParams(p) {
     $("sleepBand").value = sleep;
   }
   setNum("restDays", p.get("rest"));
+
+  const n = Math.min(3, Math.max(1, Number(p.get("n") || 1)));
+  const nextRuns = [];
+  for (let i = 0; i < n; i++) {
+    const pace = Number(p.get(`p${i}`));
+    const grade = Number(p.get(`g${i}`));
+    const cad = Number(p.get(`c${i}`));
+    const dur = Number(p.get(`d${i}`));
+    nextRuns.push({
+      key: `r${i + 1}`,
+      title: i === 0 ? "Dzisiejszy / ostatni" : `Bieg ${i + 1}`,
+      pace: Number.isFinite(pace) ? pace : 5.0,
+      grade: Number.isFinite(grade) ? grade : 0,
+      cad: Number.isFinite(cad) ? cad : 0,
+      dur: Number.isFinite(dur) ? dur : 45,
+    });
+  }
+  runs = nextRuns;
+  heaviestRunKey = runs[0].key;
+  playManual = false;
+
+  // Optional legacy A/B play overrides
+  if (p.get("pa") != null) setNum("paceA", p.get("pa"));
+  if (p.get("pb") != null) {
+    setNum("paceB", p.get("pb"));
+    playManual = true;
+  }
+  if (p.get("ga") != null) setNum("gradeA", p.get("ga"));
+  if (p.get("gb") != null) setNum("gradeB", p.get("gb"));
+  if (p.get("ca") != null) setNum("cadA", p.get("ca"));
+  if (p.get("cb") != null) setNum("cadB", p.get("cb"));
+  if (p.get("da") != null) setNum("durA", p.get("da"));
+  if (p.get("db") != null) setNum("durB", p.get("db"));
   return true;
+}
+
+function syncPlayLabels() {
+  if ($("paceAVal")) $("paceAVal").textContent = formatPace(Number($("paceA").value));
+  if ($("gradeAVal")) $("gradeAVal").textContent = `${Number($("gradeA").value).toFixed(1)}°`;
+  if ($("cadAVal")) {
+    const n = Number($("cadA").value);
+    $("cadAVal").textContent = `${n >= 0 ? "+" : ""}${n}`;
+  }
+  if ($("durAVal")) $("durAVal").textContent = String($("durA").value);
+  if ($("paceBVal")) $("paceBVal").textContent = formatPace(Number($("paceB").value));
+  if ($("gradeBVal")) $("gradeBVal").textContent = `${Number($("gradeB").value).toFixed(1)}°`;
+  if ($("cadBVal")) {
+    const n = Number($("cadB").value);
+    $("cadBVal").textContent = `${n >= 0 ? "+" : ""}${n}`;
+  }
+  if ($("durBVal")) $("durBVal").textContent = String($("durB").value);
+}
+
+function pickHeaviestRun(estimateRaw, personalRef, focusSite) {
+  let best = runs[0];
+  let bestLoad = -Infinity;
+  for (const run of runs) {
+    const sc = runScenario(run);
+    const loads = normalizeToPersonal(estimateRaw(sc), personalRef);
+    const dose = sessionDose(loads[focusSite], run.dur, Number($("massKg").value), $("surface").value);
+    if (dose > bestLoad) {
+      bestLoad = dose;
+      best = run;
+    }
+  }
+  heaviestRunKey = best.key;
+  return best;
 }
 
 async function copyShareLink() {
@@ -856,76 +1063,99 @@ async function main() {
     syncLabels();
     saveYou();
     const you = readYou();
-    const a = readScenario("A");
-    const b = readScenario("B");
     const personalRef = estimateRaw({
       speedMps: paceToMps(you.easyPace),
       gradeDeg: 0,
       cadenceDeltaPct: 0,
     });
-    const aRaw = estimateRaw(a);
-    const bRaw = estimateRaw(b);
-    const aLoads = normalizeToPersonal(aRaw, personalRef);
-    const bLoads = normalizeToPersonal(bRaw, personalRef);
     const focusValue = $("focus").value;
     const injury = injuryById(focusValue);
-    const focusSite = resolveFocusSite(focusValue, bLoads);
-    const dFocus = pct(bLoads[focusSite], aLoads[focusSite]);
-    const doseA = sessionDose(aLoads[focusSite], you.durA, you.massKg, you.surface);
-    const doseB = sessionDose(bLoads[focusSite], you.durB, you.massKg, you.surface);
-    const dDose = pct(doseB, doseA);
-    const verdict = buildVerdict(focusSite, dFocus, injury, dDose);
+    // Temporary site resolve from easy loads (stable keys)
+    const focusSite = resolveFocusSite(focusValue, normalizeToPersonal(personalRef, personalRef));
+
+    const heaviest = pickHeaviestRun(estimateRaw, personalRef, focusSite);
+    writeLegacyFromRun(heaviest, "A");
+
+    const a = runScenario(heaviest);
+    const aRaw = estimateRaw(a);
+    const aLoads = normalizeToPersonal(aRaw, personalRef);
+
+    const tips = recommend(
+      {
+        speedMps: a.speedMps,
+        gradeDeg: a.gradeDeg,
+        cadSpm: a.cadSpm,
+        loads: aLoads,
+        pace: heaviest.pace,
+        grade: heaviest.grade,
+        cad: heaviest.cad,
+        dur: heaviest.dur,
+      },
+      (args) => normalizeToPersonal(estimateRaw(args), personalRef),
+      focusSite
+    );
+    const suggested = applyTipsToRun(heaviest, tips);
+    lastSuggestedRun = suggested;
+    if (!playManual) writeLegacyFromRun(suggested, "B");
+
+    const b = readScenario("B");
+    b.dur = Number($("durB").value);
+    const bRaw = estimateRaw(b);
+    const bLoads = normalizeToPersonal(bRaw, personalRef);
+    const easyLoad = 1;
+    const todayLoad = aLoads[focusSite];
+    const suggestLoad = bLoads[focusSite];
+    const doseToday = sessionDose(todayLoad, heaviest.dur, you.massKg, you.surface);
+    const doseSuggest = sessionDose(suggestLoad, Number($("durB").value), you.massKg, you.surface);
+    const vsEasy = pct(todayLoad, easyLoad);
+    const vsSuggest = pct(suggestLoad, todayLoad);
+
+    const verdict = buildVerdict({ focusSite, vsEasy, vsSuggest, injury });
     const verdictEl = $("verdict");
     verdictEl.textContent = verdict.text;
     verdictEl.className = `verdict ${verdict.tone === "neutral" ? "" : verdict.tone}`.trim();
     $("compareTitle").textContent = injury
       ? `Obciążenie: ${SITE_META[focusSite].label}`
-      : "Porównanie obciążenia";
+      : "Twój wynik";
+
+    renderRuns();
+    syncLabels();
+    syncPlayLabels();
     renderChips(focusValue);
     renderBridge(injury, focusSite);
     renderFocusCard(injury, focusSite);
     renderDeltaBoard({
       focusSite,
-      aPers: aLoads,
-      bPers: bLoads,
-      doseA,
-      doseB,
+      easyLoad,
+      todayLoad,
+      suggestLoad,
+      doseToday,
+      doseSuggest,
     });
-    const fusedA = fuseRisk(buildFusedArgs(you, a, aLoads[focusSite], focusSite));
-    const fusedB = fuseRisk(buildFusedArgs(you, b, bLoads[focusSite], focusSite));
+    const fusedA = fuseRisk(buildFusedArgs(you, a, todayLoad, focusSite));
+    const fusedB = fuseRisk(
+      buildFusedArgs(
+        you,
+        { ...b, cadenceDeltaPct: b.cadenceDeltaPct, gradeDeg: b.gradeDeg },
+        suggestLoad,
+        focusSite
+      )
+    );
     renderFusedBoard({ fusedA, fusedB, focusSite });
     renderReality({ you, injury });
     renderBars(aLoads, bLoads, focusSite);
     $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
-    const tips = recommend(
-      {
-        speedMps: b.speedMps,
-        gradeDeg: b.gradeDeg,
-        cadSpm: b.cadSpm,
-        loads: bLoads,
-      },
-      (args) => normalizeToPersonal(estimateRaw(args), personalRef),
-      focusSite
-    );
-    renderTips(tips, focusSite, injury);
+    renderTips(tips, focusSite, injury, vsEasy);
     writeShareHash();
   };
 
   for (const id of [
     "backend",
     "focus",
-    "paceA",
-    "paceB",
-    "gradeA",
-    "gradeB",
-    "cadA",
-    "cadB",
     "easyPace",
     "prefCad",
     "massKg",
     "surface",
-    "durA",
-    "durB",
     "kmWeek",
     "painNow",
     "hard14",
@@ -933,15 +1163,50 @@ async function main() {
     "sleepBand",
     "restDays",
   ]) {
-    $(id).addEventListener("input", redraw);
-    $(id).addEventListener("change", redraw);
+    $(id)?.addEventListener("input", () => {
+      playManual = false;
+      redraw();
+    });
+    $(id)?.addEventListener("change", () => {
+      playManual = false;
+      redraw();
+    });
   }
+
+  for (const id of ["paceA", "gradeA", "cadA", "durA"]) {
+    $(id)?.addEventListener("input", () => {
+      // A is driven by heaviest run; keep labels live if user peeks at step 5
+      syncPlayLabels();
+    });
+  }
+
+  for (const id of ["paceB", "gradeB", "cadB", "durB"]) {
+    $(id)?.addEventListener("input", () => {
+      playManual = true;
+      redraw();
+    });
+    $(id)?.addEventListener("change", () => {
+      playManual = true;
+      redraw();
+    });
+  }
+
+  document.body.addEventListener("input", (ev) => {
+    const field = ev.target.closest("[data-run][data-field]");
+    if (!field) return;
+    const run = runs.find((r) => r.key === field.dataset.run);
+    if (!run) return;
+    run[field.dataset.field] = Number(field.value);
+    playManual = false;
+    redraw();
+  });
 
   document.body.addEventListener("click", (ev) => {
     const regionBtn = ev.target.closest("[data-region]");
     if (regionBtn) {
       selectRegion(regionBtn.dataset.region);
       showAllSites = false;
+      playManual = false;
       redraw();
       return;
     }
@@ -949,14 +1214,49 @@ async function main() {
     if (injuryBtn) {
       $("focus").value = injuryBtn.dataset.pickInjury;
       showAllSites = false;
+      playManual = false;
       redraw();
       return;
     }
-    if (ev.target.closest("#bridgeTypical") || ev.target.closest("#applyTypical")) {
-      applyTypicalForCurrentInjury();
-      showAllSites = false;
-      redraw();
+    const removeBtn = ev.target.closest("[data-remove-run]");
+    if (removeBtn) {
+      const key = removeBtn.dataset.removeRun;
+      if (runs.length > 1) {
+        runs = runs.filter((r) => r.key !== key);
+        playManual = false;
+        redraw();
+      }
+      return;
     }
+  });
+
+  $("addRun")?.addEventListener("click", () => {
+    if (runs.length >= 3) return;
+    const n = runs.length + 1;
+    const seed = runs[0];
+    runs.push({
+      key: `r${n}`,
+      title: `Bieg ${n}`,
+      pace: seed.pace,
+      grade: seed.grade,
+      cad: seed.cad,
+      dur: seed.dur,
+    });
+    playManual = false;
+    redraw();
+  });
+
+  $("resetPlayFromSuggest")?.addEventListener("click", () => {
+    if (lastSuggestedRun) writeLegacyFromRun(lastSuggestedRun, "B");
+    playManual = true;
+    redraw();
+  });
+
+  $("copyTodayToPlay")?.addEventListener("click", () => {
+    const heavy = runs.find((r) => r.key === heaviestRunKey) || runs[0];
+    writeLegacyFromRun(heavy, "B");
+    playManual = true;
+    redraw();
   });
 
   $("toggleAll").addEventListener("click", () => {
@@ -964,22 +1264,18 @@ async function main() {
     redraw();
   });
 
-  document.querySelectorAll("[data-preset]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyPreset(btn.dataset.preset);
-      showAllSites = false;
-      redraw();
-    });
-  });
-
   $("copyShare")?.addEventListener("click", () => {
     copyShareLink();
   });
 
   window.addEventListener("hashchange", () => {
-    if (applyShareParams(parseShareParams())) redraw();
+    if (applyShareParams(parseShareParams())) {
+      renderRuns();
+      redraw();
+    }
   });
 
+  renderRuns();
   redraw();
 }
 

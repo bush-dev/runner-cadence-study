@@ -104,6 +104,126 @@ body {
   font-size: 1rem;
 }
 
+.hero-steps {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem 0.75rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(214, 255, 75, 0.06);
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.legacy-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.runs-mount {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.run-card {
+  padding: 0.85rem 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.run-card.heaviest {
+  border-color: rgba(214, 255, 75, 0.4);
+  background: rgba(214, 255, 75, 0.06);
+}
+
+.run-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.run-card-head strong {
+  font-size: 0.95rem;
+}
+
+.run-card-head .run-badge {
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.run-card .remove-run {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.play-panel {
+  cursor: default;
+}
+
+.play-panel > summary.play-summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.play-panel > summary.play-summary::-webkit-details-marker {
+  display: none;
+}
+
+.play-panel > summary.play-summary strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+}
+
+.play-panel[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.tip-exercises-soon {
+  border: 1px dashed rgba(214, 255, 75, 0.35);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  background: rgba(214, 255, 75, 0.04);
+}
+
+.tip-exercises-soon h3::after {
+  content: " · wkrótce";
+  color: var(--muted);
+  font-size: 0.75em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.suggest-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.suggest-list li strong {
+  display: block;
+}
+
 .flow {
   margin-bottom: 1rem;
   padding: 1.05rem 1.15rem 1.2rem;
