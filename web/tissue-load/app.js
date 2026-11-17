@@ -10,15 +10,34 @@ import {
   estimateLiteratureSites,
   loadExtendedModel,
   loadMuscleProxyModel,
-  primarySourceLabel,
+  sourceIdsFor,
 } from "./injuries.js";
 import {
   LEVER_CITE_IDS,
+  assertCitationRegistry,
+  citation,
   citePrimary,
   renderCiteLinks,
 } from "./citations.js";
 import { fuseRisk, mapPainNow } from "./fused.js";
 import { exercisePackFor } from "./exercises.js";
+
+/** Fail fast if any site/injury/tip points at a missing citation id. */
+function validateAllCitations() {
+  assertCitationRegistry();
+  for (const site of Object.keys(SITE_META)) {
+    const ids = SITE_META[site].citeIds;
+    if (!ids?.length) throw new Error(`SITE_META.${site} missing citeIds`);
+    for (const id of ids) citation(id);
+  }
+  for (const inj of INJURIES) {
+    if (!inj.sourceIds?.length) {
+      throw new Error(`INJURIES.${inj.id} missing sourceIds`);
+    }
+    for (const id of inj.sourceIds) citation(id);
+    inj.sources = inj.sourceIds.map((id) => citation(id).short).join(" · ");
+  }
+}
 
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
 const STORAGE_KEY = "tissueload.you.v2";
@@ -135,15 +154,6 @@ function resolveFocusSite(focusValue, loads) {
   const injury = injuryById(focusValue);
   if (injury) return injury.site;
   return focusValue;
-}
-
-function sourceIdsFor(site, injury) {
-  if (injury?.sourceIds?.length) return injury.sourceIds;
-  const ids = SITE_META[site]?.citeIds;
-  if (!ids?.length) {
-    throw new Error(`Missing citeIds for site=${site} injury=${injury?.id || "?"}`);
-  }
-  return ids;
 }
 
 function evidenceBadge(site, injury) {
@@ -889,7 +899,7 @@ function renderBridge(injury, focusSite) {
 }
 
 function evidenceKind(inj) {
-  return primarySourceLabel(inj);
+  return citePrimary(sourceIdsFor(inj.site, inj));
 }
 
 function renderRegionTabs() {
@@ -1375,6 +1385,7 @@ async function copyShareLink() {
 
 async function main() {
   const status = $("status");
+  validateAllCitations();
   let fittedEstimate = null;
   let extendedParams = null;
   let muscleProxyEstimate = null;

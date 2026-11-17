@@ -6,8 +6,6 @@
  * Tier B (literature heuristics): plantar + bone-stress (BSI) — always with concrete sourceIds.
  */
 
-import { assertCitationRegistry, citation, citePrimary } from "./citations.js";
-
 export const MODEL_SITES = ["pfj", "tibia", "achilles"];
 
 export const SOFT_SITES = [
@@ -575,30 +573,19 @@ export function boneInjuries() {
   return INJURIES.filter((x) => x.category === "bone");
 }
 
-assertCitationRegistry();
-
-for (const site of Object.keys(SITE_META)) {
-  const ids = SITE_META[site].citeIds;
-  if (!ids?.length) throw new Error(`SITE_META.${site} missing citeIds`);
-  for (const id of ids) citation(id);
-}
-
-for (const inj of INJURIES) {
-  if (!inj.sourceIds?.length) {
-    throw new Error(`INJURIES.${inj.id} missing sourceIds`);
+/** Resolve sourceIds for an injury object or site key. Used by app citation UI. */
+export function sourceIdsFor(siteOrInjury, injury = null) {
+  if (injury?.sourceIds?.length) return injury.sourceIds;
+  if (siteOrInjury?.sourceIds?.length) return siteOrInjury.sourceIds;
+  const site =
+    typeof siteOrInjury === "string"
+      ? siteOrInjury
+      : siteOrInjury?.site || injury?.site;
+  const ids = site ? SITE_META[site]?.citeIds : null;
+  if (!ids?.length) {
+    throw new Error(
+      `sourceIdsFor: missing citeIds (site=${site || "?"}, injury=${injury?.id || siteOrInjury?.id || "?"})`
+    );
   }
-  for (const id of inj.sourceIds) citation(id);
-  // Keep a readable string for any legacy consumers / debugging.
-  inj.sources = inj.sourceIds.map((id) => citation(id).short).join(" · ");
-}
-
-export function primarySourceLabel(injuryOrSite) {
-  if (injuryOrSite?.sourceIds?.length) return citePrimary(injuryOrSite.sourceIds);
-  if (typeof injuryOrSite === "string" && SITE_META[injuryOrSite]?.citeIds) {
-    return citePrimary(SITE_META[injuryOrSite].citeIds);
-  }
-  if (injuryOrSite?.site && SITE_META[injuryOrSite.site]?.citeIds) {
-    return citePrimary(SITE_META[injuryOrSite.site].citeIds);
-  }
-  throw new Error("primarySourceLabel: no sourceIds");
+  return ids;
 }
