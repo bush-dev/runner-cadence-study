@@ -767,16 +767,18 @@ function renderExercisePack(injury) {
     </div>`;
   }
 
+  const kindLabel = { program: "program", demo: "demo", edu: "edukacja" };
   const items = pack.items
     .map((ex, i) => {
       const link = ex.youtube
-        ? `<a class="ex-yt" href="${ex.youtube}" target="_blank" rel="noopener noreferrer">Film na YouTube${ex.channel ? ` · ${ex.channel}` : ""}</a>`
+        ? `<a class="ex-yt" href="${ex.youtube}" target="_blank" rel="noopener noreferrer">YouTube${ex.channel ? ` · ${ex.channel}` : ""}</a>`
         : `<span class="ex-yt muted">Bez filmu — najpierw specjalista</span>`;
+      const kind = ex.kind && kindLabel[ex.kind] ? `<span class="ex-kind">${kindLabel[ex.kind]}</span>` : "";
       return `<li class="ex-card">
         <span class="recipe-num">${i + 1}</span>
         <div>
           <strong>${ex.name}</strong>
-          <span class="ex-dose">${ex.dose}</span>
+          <div class="ex-meta">${kind}<span class="ex-dose">${ex.dose}</span></div>
           <span>${ex.cue}</span>
           ${ex.evidence ? `<span class="ex-evidence">${ex.evidence}</span>` : ""}
           ${link}

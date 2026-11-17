@@ -518,16 +518,32 @@ body {
   background: rgba(255, 107, 122, 0.07);
 }
 
-.ex-list .ex-card .ex-dose {
+.ex-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.3rem 0 0.2rem;
+}
+
+.ex-list .ex-card .ex-dose,
+.ex-list .ex-card .ex-kind {
   display: inline-block;
-  margin: 0.25rem 0 0.15rem;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--line);
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--accent);
   background: rgba(0, 0, 0, 0.2);
+}
+
+.ex-list .ex-card .ex-dose {
+  color: var(--accent);
+}
+
+.ex-list .ex-card .ex-kind {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .ex-list .ex-card .ex-evidence {
