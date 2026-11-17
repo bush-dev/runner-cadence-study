@@ -11,16 +11,16 @@ import {
   loadExtendedModel,
   loadMuscleProxyModel,
   sourceIdsFor,
-} from "./injuries.js";
+} from "./injuries.js?v=20261117d";
 import {
   LEVER_CITE_IDS,
   assertCitationRegistry,
   citation,
   citePrimary,
   renderCiteLinks,
-} from "./citations.js";
-import { fuseRisk, mapPainNow } from "./fused.js";
-import { exercisePackFor } from "./exercises.js";
+} from "./citations.js?v=20261117d";
+import { fuseRisk, mapPainNow } from "./fused.js?v=20261117d";
+import { exercisePackFor } from "./exercises.js?v=20261117d";
 
 /** Fail fast if any site/injury/tip points at a missing citation id. */
 function validateAllCitations() {
@@ -1383,9 +1383,27 @@ async function copyShareLink() {
   }
 }
 
+function showBootError(err) {
+  const msg = err?.message || String(err);
+  console.error("TissueLoad boot/redraw failed:", err);
+  const status = $("status");
+  if (status) status.textContent = `Błąd JS: ${msg}`;
+  const bridge = $("bridge");
+  if (bridge) {
+    bridge.innerHTML = `<p><strong>Coś się wysypało przy starcie.</strong></p>
+      <p class="bridge-where">${msg}</p>
+      <p class="bridge-where">Zrób twarde odświeżenie (Cmd+Shift+R). Jeśli wraca — otwórz konsolę i przepisz ten komunikat.</p>`;
+  }
+}
+
 async function main() {
   const status = $("status");
-  validateAllCitations();
+  try {
+    validateAllCitations();
+  } catch (err) {
+    showBootError(err);
+    return;
+  }
   let fittedEstimate = null;
   let extendedParams = null;
   let muscleProxyEstimate = null;
@@ -1456,112 +1474,120 @@ async function main() {
   };
 
   const redraw = () => {
-    syncLabels();
-    saveYou();
-    const you = readYou();
-    const personalRef = estimateRaw({
-      speedMps: paceToMps(you.easyPace),
-      gradeDeg: 0,
-      cadenceDeltaPct: 0,
-    });
-    const focusValue = $("focus").value;
-    const injury = injuryById(focusValue);
-    // Temporary site resolve from easy loads (stable keys)
-    const focusSite = resolveFocusSite(focusValue, normalizeToPersonal(personalRef, personalRef));
+    try {
+      syncLabels();
+      saveYou();
+      const you = readYou();
+      const personalRef = estimateRaw({
+        speedMps: paceToMps(you.easyPace),
+        gradeDeg: 0,
+        cadenceDeltaPct: 0,
+      });
+      const focusValue = $("focus").value;
+      const injury = injuryById(focusValue);
+      // Temporary site resolve from easy loads (stable keys)
+      const focusSite = resolveFocusSite(focusValue, normalizeToPersonal(personalRef, personalRef));
 
-    const heaviest = pickHeaviestRun(estimateRaw, personalRef, focusSite);
-    writeLegacyFromRun(heaviest, "A");
+      // Paint the pain picker first so a later tip/model error never leaves "…"
+      renderChips(focusValue);
+      renderBridge(injury, focusSite);
 
-    const a = runScenario(heaviest);
-    const aRaw = estimateRaw(a);
-    const aLoads = normalizeToPersonal(aRaw, personalRef);
+      const heaviest = pickHeaviestRun(estimateRaw, personalRef, focusSite);
+      writeLegacyFromRun(heaviest, "A");
 
-    const tips = recommend(
-      {
-        speedMps: a.speedMps,
-        gradeDeg: a.gradeDeg,
-        cadSpm: a.cadSpm,
-        loads: aLoads,
-        pace: heaviest.pace,
-        grade: heaviest.grade,
-        cad: heaviest.cad,
-        dur: heaviest.dur,
-      },
-      (args) => normalizeToPersonal(estimateRaw(args), personalRef),
-      focusSite,
-      you
-    );
-    const suggested = applyTipsToRun(heaviest, tips);
-    lastSuggestedRun = suggested;
-    if (!playManual) writeLegacyFromRun(suggested, "B");
+      const a = runScenario(heaviest);
+      const aRaw = estimateRaw(a);
+      const aLoads = normalizeToPersonal(aRaw, personalRef);
 
-    const b = readScenario("B");
-    b.dur = Number($("durB").value);
-    const bRaw = estimateRaw(b);
-    const bLoads = normalizeToPersonal(bRaw, personalRef);
-    const easyLoad = 1;
-    const todayLoad = aLoads[focusSite];
-    const suggestLoad = bLoads[focusSite];
-    const doseToday = sessionDose(todayLoad, heaviest.dur, you.massKg, you.surface);
-    const doseSuggest = sessionDose(suggestLoad, Number($("durB").value), you.massKg, you.surface);
-    const vsEasy = pct(todayLoad, easyLoad);
-    const vsSuggest = pct(suggestLoad, todayLoad);
+      const tips = recommend(
+        {
+          speedMps: a.speedMps,
+          gradeDeg: a.gradeDeg,
+          cadSpm: a.cadSpm,
+          loads: aLoads,
+          pace: heaviest.pace,
+          grade: heaviest.grade,
+          cad: heaviest.cad,
+          dur: heaviest.dur,
+        },
+        (args) => normalizeToPersonal(estimateRaw(args), personalRef),
+        focusSite,
+        you
+      );
+      const suggested = applyTipsToRun(heaviest, tips);
+      lastSuggestedRun = suggested;
+      if (!playManual) writeLegacyFromRun(suggested, "B");
 
-    const verdict = buildVerdict({ focusSite, vsEasy, vsSuggest, injury });
-    const verdictEl = $("verdict");
-    if (verdictEl) {
-      verdictEl.textContent = verdict.text;
-      verdictEl.className = `verdict ${verdict.tone === "neutral" ? "" : verdict.tone}`.trim();
-    }
-    $("compareTitle").textContent = injury
-      ? `Wynik dla: ${injury.short || injury.name}`
-      : "Co z tego wynika";
+      const b = readScenario("B");
+      b.dur = Number($("durB").value);
+      const bRaw = estimateRaw(b);
+      const bLoads = normalizeToPersonal(bRaw, personalRef);
+      const easyLoad = 1;
+      const todayLoad = aLoads[focusSite];
+      const suggestLoad = bLoads[focusSite];
+      const doseToday = sessionDose(todayLoad, heaviest.dur, you.massKg, you.surface);
+      const doseSuggest = sessionDose(suggestLoad, Number($("durB").value), you.massKg, you.surface);
+      const vsEasy = pct(todayLoad, easyLoad);
+      const vsSuggest = pct(suggestLoad, todayLoad);
 
-    renderRuns();
-    syncLabels();
-    syncPlayLabels();
-    renderChips(focusValue);
-    renderBridge(injury, focusSite);
-    renderFocusCard(injury, focusSite);
-    renderSnapshot({
-      focusSite,
-      injury,
-      vsEasy,
-      vsSuggest,
-      tipsCount: tips.length || 1,
-    });
-    renderLoadMeter(vsEasy);
-    renderPhysioCallout({ vsEasy, you, injury });
-    renderTips(tips, focusSite, injury, vsEasy);
-    renderDeltaBoard({
-      focusSite,
-      easyLoad,
-      todayLoad,
-      suggestLoad,
-      doseToday,
-      doseSuggest,
-    });
-    const fusedA = fuseRisk(buildFusedArgs(you, a, todayLoad, focusSite));
-    const fusedB = fuseRisk(
-      buildFusedArgs(
-        you,
-        { ...b, cadenceDeltaPct: b.cadenceDeltaPct, gradeDeg: b.gradeDeg },
+      const verdict = buildVerdict({ focusSite, vsEasy, vsSuggest, injury });
+      const verdictEl = $("verdict");
+      if (verdictEl) {
+        verdictEl.textContent = verdict.text;
+        verdictEl.className = `verdict ${verdict.tone === "neutral" ? "" : verdict.tone}`.trim();
+      }
+      if ($("compareTitle")) {
+        $("compareTitle").textContent = injury
+          ? `Wynik dla: ${injury.short || injury.name}`
+          : "Co z tego wynika";
+      }
+
+      renderRuns();
+      syncLabels();
+      syncPlayLabels();
+      renderFocusCard(injury, focusSite);
+      renderSnapshot({
+        focusSite,
+        injury,
+        vsEasy,
+        vsSuggest,
+        tipsCount: tips.length || 1,
+      });
+      renderLoadMeter(vsEasy);
+      renderPhysioCallout({ vsEasy, you, injury });
+      renderTips(tips, focusSite, injury, vsEasy);
+      renderDeltaBoard({
+        focusSite,
+        easyLoad,
+        todayLoad,
         suggestLoad,
-        focusSite
-      )
-    );
-    renderFusedBoard({ fusedA, fusedB, focusSite });
-    renderReality({ you, injury });
-    renderBars(aLoads, bLoads, focusSite);
-    if ($("toggleAll")) {
-      $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
+        doseToday,
+        doseSuggest,
+      });
+      const fusedA = fuseRisk(buildFusedArgs(you, a, todayLoad, focusSite));
+      const fusedB = fuseRisk(
+        buildFusedArgs(
+          you,
+          { ...b, cadenceDeltaPct: b.cadenceDeltaPct, gradeDeg: b.gradeDeg },
+          suggestLoad,
+          focusSite
+        )
+      );
+      renderFusedBoard({ fusedA, fusedB, focusSite });
+      renderReality({ you, injury });
+      renderBars(aLoads, bLoads, focusSite);
+      if ($("toggleAll")) {
+        $("toggleAll").textContent = showAllSites ? "Ukryj inne okolice" : "Pokaż inne okolice";
+      }
+      updateStickyOutcome({
+        injury,
+        vsEasy,
+        tipsCount: tips.length || 1,
+      });
+      writeShareHash();
+    } catch (err) {
+      showBootError(err);
     }
-    updateStickyOutcome({
-      injury,
-      vsEasy,
-      tipsCount: tips.length || 1,
-    });
-    writeShareHash();
   };
 
   for (const id of [
@@ -1757,4 +1783,4 @@ async function main() {
   redraw();
 }
 
-main();
+main().catch(showBootError);
