@@ -10,7 +10,13 @@ import {
   estimateLiteratureSites,
   loadExtendedModel,
   loadMuscleProxyModel,
+  primarySourceLabel,
 } from "./injuries.js";
+import {
+  LEVER_CITE_IDS,
+  citePrimary,
+  renderCiteLinks,
+} from "./citations.js";
 import { fuseRisk, mapPainNow } from "./fused.js";
 import { exercisePackFor } from "./exercises.js";
 
@@ -131,21 +137,36 @@ function resolveFocusSite(focusValue, loads) {
   return focusValue;
 }
 
+function sourceIdsFor(site, injury) {
+  if (injury?.sourceIds?.length) return injury.sourceIds;
+  const ids = SITE_META[site]?.citeIds;
+  if (!ids?.length) {
+    throw new Error(`Missing citeIds for site=${site} injury=${injury?.id || "?"}`);
+  }
+  return ids;
+}
+
 function evidenceBadge(site, injury) {
+  const primary = citePrimary(sourceIdsFor(site, injury));
   if (injury?.evidence === "opensim" || SITE_META[site]?.tier === "opensim") {
-    return `<span class="badge opensim">OpenSim</span>`;
+    return `<span class="badge opensim" title="OpenSim surrogate">OpenSim · ${primary}</span>`;
   }
   if (
     injury?.evidence === "do_proxy" ||
     SITE_META[site]?.tier === "do_proxy" ||
     ["patellar", "rectus", "iliopsoas", "glute_med", "itb", "hamstring"].includes(site)
   ) {
-    return `<span class="badge do_proxy">DO proxy</span>`;
+    return `<span class="badge do_proxy" title="Muscle force DO proxy">DO · ${primary}</span>`;
   }
   if (BONE_SITES.includes(site) || injury?.category === "bone") {
-    return `<span class="badge bone">BSI · literatura</span>`;
+    return `<span class="badge bone" title="Bone stress injury layer">BSI · ${primary}</span>`;
   }
-  return `<span class="badge literature">literatura</span>`;
+  return `<span class="badge literature">${primary}</span>`;
+}
+
+function renderSourcesLine(site, injury) {
+  const ids = sourceIdsFor(site, injury);
+  return `<p class="sources-line"><span class="sources-label">Źródła</span> ${renderCiteLinks(ids)}</p>`;
 }
 
 function siteWhy(focusSite, kind) {
@@ -156,15 +177,14 @@ function siteWhy(focusSite, kind) {
       glute_med: "krótszy krok mniej „zapada” biodro w bok",
       plantar: "miększe, krótsze lądowanie na łuk stopy",
       metatarsal: "mniej szarpania przodem stopy przy każdym kroku",
-      tibia: "niższe tempo lądowania na goleń (Van Hooren)",
-      achilles:
-        "wyższa kadencja obniża obciążenie na krok; skumulowany efekt bywa mieszany (Willy / Van Hooren)",
+      tibia: "niższe tempo lądowania na goleń",
+      achilles: "wyższa kadencja zwykle obniża skumulowane obciążenie Achillesa",
       patellar: "mniej gwałtownego obciążenia ścięgna rzepki",
       rectus: "mniej długiego kroku i „high knees” na ostro",
       iliopsoas: "krótszy krok mniej szarpie zginaczem przy szybkości",
       hamstring: "krótszy krok mniej rozciąga przyczep przy przyspieszeniu",
       femoral_neck: "delikatniejszy krok przy podejrzeniu BSI: tylko jako orientacja",
-      default: "wyższa kadencja zwykle zmniejsza skumulowane obciążenie (Van Hooren)",
+      default: "wyższa kadencja zwykle zmniejsza skumulowane obciążenie",
     },
     downhill: {
       pfj: "zbieg mocno podbija obciążenie przodu kolana",
@@ -176,7 +196,7 @@ function siteWhy(focusSite, kind) {
       default: "zbieg dokłada tej okolicy",
     },
     uphill: {
-      achilles: "podbieg mocno ciągnie Achillesa (Van Hooren)",
+      achilles: "podbieg mocno ciągnie Achillesa",
       tibia: "góra dokłada piszczeli",
       patellar: "podbieg i „power” dokłada ścięgnu rzepki",
       rectus: "góra i wysokie unoszenie kolana dokłada prostemu uda",
@@ -197,13 +217,13 @@ function siteWhy(focusSite, kind) {
     },
     surface: {
       tibia:
-        "miększy teren zwykle obniża peak tibial acceleration (meta 2023); szacunki load bywają mieszane",
-      plantar: "trawa obniża ciśnienie podeszwowe vs asfalt; tarta >25% wiąże się z bólem pięty",
+        "miększy teren zwykle obniża peak tibial acceleration; szacunki tibial load bywają mieszane",
+      plantar: "trawa obniża ciśnienie podeszwowe vs asfalt; dużo tarty wiąże się z bólem pięty",
       metatarsal: "miększy teren mniej szarpie przodem stopy niż asfalt / tarta",
       default: "miększy teren bywa łagodniejszy dla tej okolicy",
     },
     volume: {
-      tibia: "kość reaguje najgorzej na skok objętości i ostre sesje naraz (BSI / Aspetar RTR)",
+      tibia: "kość reaguje najgorzej na skok objętości i ostre sesje naraz",
       metatarsal: "kości śródstopia: najpierw objętość i regeneracja, potem tempo",
       femoral_neck: "przy BSI biodra technika to dodatek; objętość i diagnostyka są pierwsze",
       pfj: "przy PFJ skok km + tempo naraz często wraca ból mimo „lepszego” kroku",
@@ -419,6 +439,9 @@ function recommend(current, estimateFn, focusSite, you = null) {
         why: siteWhy(focusSite, "surface"),
         delta: raw - rankBonus("surface"),
         rawDelta: raw,
+        citeIds: trackPlantar
+          ? ["takahashi2016", "tessutti2012", "mitchell2023"]
+          : LEVER_CITE_IDS.surface,
         apply: null,
       });
     }
@@ -473,7 +496,11 @@ function recommend(current, estimateFn, focusSite, you = null) {
     if (t.rawDelta >= -1 && t.kind !== "volume" && t.kind !== "surface") continue;
     if (seen.has(t.kind)) continue;
     seen.add(t.kind);
-    unique.push(t);
+    const citeIds = t.citeIds || LEVER_CITE_IDS[t.kind];
+    if (!citeIds?.length) {
+      throw new Error(`Tip kind "${t.kind}" has no citeIds`);
+    }
+    unique.push({ ...t, citeIds });
     if (unique.length >= 3) break;
   }
   return unique;
@@ -831,7 +858,8 @@ function renderFocusCard(injury, focusSite) {
   if (!injury) {
     card.innerHTML = `
       <p class="focus-kicker">Okolica</p>
-      <h3>${meta.label} ${evidenceBadge(focusSite)}</h3>`;
+      <h3>${meta.label} ${evidenceBadge(focusSite)}</h3>
+      ${renderSourcesLine(focusSite)}`;
     return;
   }
   card.innerHTML = `
@@ -839,7 +867,8 @@ function renderFocusCard(injury, focusSite) {
     <h3>${injury.name} ${evidenceBadge(focusSite, injury)}</h3>
     <p class="map-line">Patrzymy na <strong style="color:${meta.color}">${meta.label}</strong></p>
     <p>${injury.where}</p>
-    <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>`;
+    <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>
+    ${renderSourcesLine(focusSite, injury)}`;
 }
 
 function renderBridge(injury, focusSite) {
@@ -855,15 +884,12 @@ function renderBridge(injury, focusSite) {
     <p class="bridge-where">${injury.where}</p>
     <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>
     <p class="bridge-where">Przepis i porównanie patrzą na
-      <strong style="color:${meta.color}">${meta.label}</strong>
-      <span class="bridge-src">· źródło: ${evidenceKind(injury)}</span></p>`;
+      <strong style="color:${meta.color}">${meta.label}</strong></p>
+    ${renderSourcesLine(focusSite, injury)}`;
 }
 
 function evidenceKind(inj) {
-  if (inj.category === "bone") return "kość · ostrożnie";
-  if (inj.evidence === "opensim") return "OpenSim";
-  if (inj.evidence === "do_proxy") return "DO proxy";
-  return "literatura";
+  return primarySourceLabel(inj);
 }
 
 function renderRegionTabs() {
@@ -929,11 +955,16 @@ function renderTips(tips, focusSite, injury, vsEasy) {
             shown < -1
               ? `U Ciebie: ok. ${fmtPct(shown)} dla ${forSite}.`
               : "Efekt w tej symulacji mały. Traktuj to jako delikatną korektę.";
+          const citeIds = tip.citeIds || LEVER_CITE_IDS[tip.kind];
+          if (!citeIds?.length) {
+            throw new Error(`renderTips: tip "${tip.kind}" missing citeIds`);
+          }
           return `<li>
             <span class="recipe-num">${i + 1}</span>
             <div>
               <strong>${tip.text}</strong>
               <span>${tip.why} ${relief}</span>
+              <span class="tip-cite">Źródło: ${renderCiteLinks(citeIds)}</span>
             </div>
           </li>`;
         })

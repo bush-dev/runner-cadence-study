@@ -3,8 +3,10 @@
  *
  * Tier A (opensim): Van Hooren tissue stress. PFJ, tibia, Achilles.
  * Tier B2 (do_proxy): DO proxies. patellar/rectus/iliopsoas/glute_med/ITB/hamstring.
- * Tier B (literature): plantar + bone-stress (BSI) (+ soft fallback).
+ * Tier B (literature heuristics): plantar + bone-stress (BSI) — always with concrete sourceIds.
  */
+
+import { assertCitationRegistry, citation, citePrimary } from "./citations.js";
 
 export const MODEL_SITES = ["pfj", "tibia", "achilles"];
 
@@ -38,22 +40,25 @@ export const SITE_META = {
     hint: "przód · PFJ",
     color: "var(--pfj)",
     tier: "opensim",
+    citeIds: ["vanhooren2024"],
   },
   tibia: {
     label: "Goleń / piszczel",
     for: "goleni",
     acc: "goleń",
-    hint: "OpenSim · też BSI low-risk",
+    hint: "OpenSim · Van Hooren 2024",
     color: "var(--tibia)",
     tier: "opensim",
+    citeIds: ["vanhooren2024"],
   },
   achilles: {
     label: "Achilles",
     for: "Achillesa",
     acc: "Achillesa",
-    hint: "ścięgno",
+    hint: "ścięgno · Van Hooren 2024",
     color: "var(--achilles)",
     tier: "opensim",
+    citeIds: ["vanhooren2024"],
   },
   patellar: {
     label: "Ścięgno rzepki",
@@ -62,6 +67,7 @@ export const SITE_META = {
     hint: "pod rzepką · DO quads",
     color: "var(--patellar)",
     tier: "do_proxy",
+    citeIds: ["vanhooren2024"],
   },
   rectus: {
     label: "Prosty uda (przyczep)",
@@ -70,6 +76,7 @@ export const SITE_META = {
     hint: "przód biodra · DO recfem",
     color: "var(--rectus)",
     tier: "do_proxy",
+    citeIds: ["vanhooren2024"],
   },
   iliopsoas: {
     label: "Biodrowo-lędźwiowy",
@@ -78,6 +85,7 @@ export const SITE_META = {
     hint: "głęboki zginacz · DO iliopsoas",
     color: "var(--iliopsoas)",
     tier: "do_proxy",
+    citeIds: ["vanhooren2024"],
   },
   glute_med: {
     label: "Pośladkowy / krętarz",
@@ -86,6 +94,7 @@ export const SITE_META = {
     hint: "bok biodra · DO glmed",
     color: "var(--glute)",
     tier: "do_proxy",
+    citeIds: ["vanhooren2024", "grimaldi2015"],
   },
   itb: {
     label: "Pasmo biodrowo-piszczelowe",
@@ -94,14 +103,16 @@ export const SITE_META = {
     hint: "bok kolana · DO TFL/gmed",
     color: "var(--itb)",
     tier: "do_proxy",
+    citeIds: ["vanhooren2024", "anderson2022"],
   },
   plantar: {
     label: "Rozcięgno podeszwowe",
     for: "rozcięgna podeszwowego",
     acc: "rozcięgno podeszwowe",
-    hint: "pięta / łuk · lit.",
+    hint: "pięta / łuk · Willwacher 2022",
     color: "var(--plantar)",
     tier: "literature",
+    citeIds: ["willwacher2022", "tessutti2012"],
   },
   hamstring: {
     label: "Przyczep kulszowy",
@@ -110,22 +121,25 @@ export const SITE_META = {
     hint: "pod pośladkiem · DO ham",
     color: "var(--hamstring)",
     tier: "do_proxy",
+    citeIds: ["vanhooren2024", "barton2016"],
   },
   metatarsal: {
     label: "Śródstopie (kości)",
     for: "śródstopia",
     acc: "śródstopie",
-    hint: "BSI low-risk · lit.",
+    hint: "BSI low-risk · Wang 2024",
     color: "var(--metatarsal)",
     tier: "literature",
+    citeIds: ["wang2024_mt", "warden2021_bsi"],
   },
   femoral_neck: {
     label: "Szyjka kości udowej",
     for: "szyjki kości udowej",
     acc: "szyjkę kości udowej",
-    hint: "BSI high-risk · lit.",
+    hint: "BSI high-risk · Tenforde 2024",
     color: "var(--femoral)",
     tier: "literature",
+    citeIds: ["tenforde2024", "warden2014"],
   },
 };
 
@@ -293,8 +307,7 @@ export const INJURIES = [
     flares: "Zbiegi, za długi krok, szybki wzrost kilometrów.",
     site: "pfj",
     evidence: "opensim",
-    sources:
-      "Van Hooren 2024 (PFJ); Heiderscheit 2011 / Lenhart 2014 (+~10% kroków → ↓ siła PFJ); Anderson 2022 SR (biomechanika silna, injury evidence ograniczona)",
+    sourceIds: ["vanhooren2024", "heiderscheit2011", "lenhart2014", "anderson2022"],
     tips: [
       "Dodaj ok. +5…+10% kroków/min (nie od razu dużo więcej): krótszy krok, mniej zgięcia kolana.",
       "Ogranicz strome zbiegi albo biegnij je częstszym krokiem.",
@@ -310,7 +323,7 @@ export const INJURIES = [
     flares: "Skok objętości, twarda nawierzchnia, nowe buty / teren.",
     site: "tibia",
     evidence: "opensim",
-    sources: "Van Hooren 2024 (tibial stress); Bertelsen: błąd obciążenia treningowego",
+    sourceIds: ["vanhooren2024", "bertelsen2017"],
     tips: [
       "Hamuj skoki kilometrów; wróć do objętości, którą goleń już znosiła.",
       "Miększy teren zamiast samego asfaltu.",
@@ -328,8 +341,7 @@ export const INJURIES = [
       "Szybki skok kilometrów/intensywności, niska kadencja, ból przy chodzeniu albo w nocy.",
     site: "tibia",
     evidence: "opensim",
-    sources:
-      "Van Hooren 2024 (tibial cumulative stress); Milner meta. mieszane GRF, ↑ tibial stress/shock w części badań; Kliethermes 2021. niska kadencja ↔ wyższe ryzyko BSI; Warden/Davis JOSPT 2014",
+    sourceIds: ["vanhooren2024", "milner2006", "kliethermes2021", "warden2014"],
     tips: [
       "Przy ostrym, punktowym bólu kości: stop biegania i diagnostyka (lekarz/fizjo), nie „przebieganie”.",
       "W symulacji patrz słupek OpenSim „goleń”: tempo, zbieg/podbieg i kadencja zmieniają względne obciążenie.",
@@ -347,10 +359,9 @@ export const INJURIES = [
       "Skok intensywności, twarde podłoże, niska kadencja, u dystansowców częściej II/III kość śródstopia.",
     site: "metatarsal",
     evidence: "literature",
-    sources:
-      "Przegląd metatarsal SF 2024 (II/III w bieganiu długim); Kliethermes 2021 step rate↔BSI; Warden/Davis. forefoot vs long-bone loading",
+    sourceIds: ["wang2024_mt", "kliethermes2021", "warden2021_bsi"],
     tips: [
-      "To warstwa literaturowa, nie OpenSim. Przy podejrzeniu BSI stopy: odciążenie + diagnostyka.",
+      "To warstwa kliniczna (Wang 2024 / Warden 2021), nie OpenSim. Przy podejrzeniu BSI stopy: odciążenie + diagnostyka.",
       "W B podnieś kadencję i/lub zwolnij tempo: słupek „śródstopie” powinien spaść.",
       "Unikaj skoku z spokojnych km od razu w szybkie odcinki na twardym.",
     ],
@@ -366,8 +377,7 @@ export const INJURIES = [
       "Częściej przy niskiej dostępności energii, zaburzeniach miesiączkowania, niskim BMD, nie tylko „złym kroku”.",
     site: "femoral_neck",
     evidence: "literature",
-    sources:
-      "Tenforde 2024: high-risk (szyjka/miednica) vs low-risk (piszczel/śródstopie); Warden/Davis JOSPT; biomechanika suwaków tu słabsza niż zdrowie kości",
+    sourceIds: ["tenforde2024", "warden2014"],
     tips: [
       "High-risk BSI: nie lecz suwakami. Przy podejrzeniu idź do lekarza (ryzyko powikłań).",
       "Słupek w UI jest tylko delikatnym wzorcem tempa/gór; ważniejsze: odżywianie, regeneracja, historia cyklu / energia.",
@@ -383,7 +393,7 @@ export const INJURIES = [
     flares: "Podbiegi, sprinty, skok intensywności u mastersów.",
     site: "achilles",
     evidence: "opensim",
-    sources: "Van Hooren 2024 (Achilles); Bertelsen: hills/speed × pojemność ścięgna",
+    sourceIds: ["vanhooren2024", "bertelsen2017"],
     tips: [
       "Ogranicz strome podbiegi i ostre przebieżki na chwilę.",
       "Wracać do gór przez krótsze odcinki, nie od razu powtórki podbiegowe.",
@@ -399,8 +409,7 @@ export const INJURIES = [
     flares: "Podbiegi, szybkie odcinki, skoki / podbiegi siłowe.",
     site: "patellar",
     evidence: "do_proxy",
-    sources:
-      "Model B2: Van Hooren DO quads force (recfem+vasti) vs easy; nie bezpośredni stress PFJ",
+    sourceIds: ["vanhooren2024"],
     tips: [
       "Zmniejsz szybkie odcinki i strome powtórki podbiegowe.",
       "Patrz na słupek „ścięgno rzepki” (proxy quads DO) oraz kolano PFJ.",
@@ -418,8 +427,7 @@ export const INJURIES = [
       "Sprinty, przyspieszenia, ostre odcinki, strides, czasem zbiegi/podbiegi; też powrót do szybkości po przerwie.",
     site: "rectus",
     evidence: "do_proxy",
-    sources:
-      "Model B2: izolowany DO recfem (Van Hooren). Klinicznie: Dragoni/Bernetti RF tendinopathy; proximal RF reviews (soccer/sprint); Aspetar RF in athletics: mniej danych „tempo×kadencja” niż dla PFJ",
+    sourceIds: ["vanhooren2024", "barton2016"],
     tips: [
       "Na 7–14 dni wytnij lub mocno zredukuj sprinty, strides i ostre przebieżki.",
       "Wróć do szybkości krótkimi odcinkami, nie od razu pełnymi powtórkami.",
@@ -438,8 +446,7 @@ export const INJURIES = [
       "Podbiegi, dużo zgięcia biodra, ostre odcinki, powrót po przerwie; bywa mylone z prostym uda.",
     site: "iliopsoas",
     evidence: "do_proxy",
-    sources:
-      "Model B2: DO iliacus+psoas (Van Hooren). Klinicznie: hip-flexor overload u biegaczy; różnicuj z RF, labrum, BSI szyjki",
+    sourceIds: ["vanhooren2024", "barton2016"],
     tips: [
       "Ogranicz strome podbiegi i ćwiczenia z wysokim unoszeniem kolana na start.",
       "Porównaj ze słupkiem „prosty uda”: to inny mięsień, inna dźwignia.",
@@ -457,8 +464,7 @@ export const INJURIES = [
       "Skok km/intensywności, zbiegi, wąski krok / „zapadanie” biodra, twarde kamienie/krawężniki pod bokiem.",
     site: "glute_med",
     evidence: "do_proxy",
-    sources:
-      "Model B2: izolowany DO gluteus medius. Klinicznie: Grimaldi & Fearon JOSPT gluteal tendinopathy; GT vs OA biomechanics; runner lateral-hip notes",
+    sourceIds: ["vanhooren2024", "grimaldi2015"],
     tips: [
       "Ogranicz strome zbiegi i wąski „skrzyżowany” krok na start.",
       "Porównaj ze słupkiem ITB: ból przy kolanie ≠ ból przy krętarzu.",
@@ -475,8 +481,7 @@ export const INJURIES = [
     flares: "Zbiegi, szybki wzrost kilometrów, długi krok / niska kadencja.",
     site: "itb",
     evidence: "do_proxy",
-    sources:
-      "Model B2: DO TFL + gluteus medius (kompleks ITB). Anderson 2022: ↑ step rate → ↓ peak hip adduction (umiarkowane). Różnicuj z GTPS.",
+    sourceIds: ["vanhooren2024", "anderson2022"],
     tips: [
       "Po prawej: mniej zbiegów + trochę więcej kroków: patrz słupek ITB (proxy DO).",
       "Skróć zbiegi albo biegnij je częstszym krokiem; zmieniaj jedną rzecz naraz.",
@@ -492,12 +497,11 @@ export const INJURIES = [
     flares: "Twarde podłoże, skok objętości, wysokie tempo lądowania.",
     site: "plantar",
     evidence: "literature",
-    sources:
-      "Willwacher 2022: loading rates / PF; Anderson 2022: ↑ step rate obniża m.in. loading rate; DO PF proxy słabe LOSO → UI na literaturze",
+    sourceIds: ["willwacher2022", "anderson2022", "tessutti2012"],
     tips: [
       "Podnieś kadencję (krótsze, miększe lądowanie): to dźwignia obciążenia, nie pełna terapia rozcięgna.",
       "Ogranicz bardzo twarde/szybsze treningi na start powrotu.",
-      "Słupek „rozcięgno” to wzorzec z literatury (nie fitted DO).",
+      "Słupek „rozcięgno” to wzorzec z Willwacher 2022 / Tessutti 2012 (nie fitted DO).",
     ],
   },
   {
@@ -511,8 +515,7 @@ export const INJURIES = [
       "Szybkie odcinki, podbiegi, długie siedzenie, deep squat/lunges, skok kilometrów/intensywności.",
     site: "hamstring",
     evidence: "do_proxy",
-    sources:
-      "Model B2: DO hamstring force (BF+SM/ST). Klinicznie: PHT u dystansowców (Lempainen expert opinion; hip tendinopathy reviews; case reports long-distance)",
+    sourceIds: ["vanhooren2024", "barton2016"],
     tips: [
       "Wytnij lub mocno zredukuj sprinty i strome podbiegi na 1–2 tyg.",
       "Unikaj długiego siedzenia na twardym (poduszka / przerwy wstawania).",
@@ -570,4 +573,32 @@ export function injuriesForSite(site) {
 
 export function boneInjuries() {
   return INJURIES.filter((x) => x.category === "bone");
+}
+
+assertCitationRegistry();
+
+for (const site of Object.keys(SITE_META)) {
+  const ids = SITE_META[site].citeIds;
+  if (!ids?.length) throw new Error(`SITE_META.${site} missing citeIds`);
+  for (const id of ids) citation(id);
+}
+
+for (const inj of INJURIES) {
+  if (!inj.sourceIds?.length) {
+    throw new Error(`INJURIES.${inj.id} missing sourceIds`);
+  }
+  for (const id of inj.sourceIds) citation(id);
+  // Keep a readable string for any legacy consumers / debugging.
+  inj.sources = inj.sourceIds.map((id) => citation(id).short).join(" · ");
+}
+
+export function primarySourceLabel(injuryOrSite) {
+  if (injuryOrSite?.sourceIds?.length) return citePrimary(injuryOrSite.sourceIds);
+  if (typeof injuryOrSite === "string" && SITE_META[injuryOrSite]?.citeIds) {
+    return citePrimary(SITE_META[injuryOrSite].citeIds);
+  }
+  if (injuryOrSite?.site && SITE_META[injuryOrSite.site]?.citeIds) {
+    return citePrimary(SITE_META[injuryOrSite.site].citeIds);
+  }
+  throw new Error("primarySourceLabel: no sourceIds");
 }
