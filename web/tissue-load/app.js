@@ -374,25 +374,33 @@ function statusFromVsEasy(vsEasy) {
   return { key: "ok", label: "Blisko Twojego easy" };
 }
 
+/** Natural Polish: „dla przodu kolana”, not „dla kolano (przód)”. */
+function siteFor(site) {
+  return SITE_META[site]?.for || "tej okolicy";
+}
+
+function siteAcc(site) {
+  return SITE_META[site]?.acc || SITE_META[site]?.label || "tę okolicę";
+}
+
 function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
   const el = $("snapshot");
   if (!el) return;
-  const name = SITE_META[focusSite]?.label || "okolica";
   const status = statusFromVsEasy(vsEasy);
-  const injuryName = injury?.short || injury?.name || name;
+  const injuryName = injury?.short || injury?.name || SITE_META[focusSite]?.label || "okolica";
   let headline;
   if (vsEasy > 8) {
-    headline = `Twój bieg mocniej obciążał ${name.toLowerCase()} niż easy`;
+    headline = `Twój bieg mocniej obciążał ${siteAcc(focusSite)} niż Twój easy`;
   } else if (vsEasy < -5) {
-    headline = `Twój bieg był lżejszy niż easy dla ${name.toLowerCase()}`;
+    headline = `Twój bieg był lżejszy niż easy dla ${siteFor(focusSite)}`;
   } else {
-    headline = `Twój bieg był blisko easy dla ${name.toLowerCase()}`;
+    headline = `Twój bieg był blisko easy dla ${siteFor(focusSite)}`;
   }
   const next =
     tipsCount > 0
       ? vsSuggest < -3
-        ? `Poniżej masz ${tipsCount} konkretne poprawki — po nich okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`
-        : `Poniżej ${tipsCount} poprawki do wypróbowania na następnym treningu.`
+        ? `Poniżej masz ${tipCountLabel(tipsCount)} — po nich ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`
+        : `Poniżej ${tipCountLabel(tipsCount)} do wypróbowania na następnym treningu.`
       : `Trzymaj podobnie jak easy i pilnuj objętości w tygodniu.`;
   el.className = `snapshot status-${status.key}`;
   el.innerHTML = `
@@ -700,13 +708,14 @@ function renderChips(activeId) {
 
 function renderTips(tips, focusSite, injury, vsEasy) {
   const mount = $("tipsMount");
-  const label = SITE_META[focusSite]?.label?.toLowerCase() || focusSite;
+  const forSite = siteFor(focusSite);
+  const accSite = siteAcc(focusSite);
   const leverItems = tips.length
     ? tips
         .map((tip, i) => {
           const relief =
             tip.delta < -1
-              ? `U Ciebie: ok. ${fmtPct(tip.delta)} na ${label}.`
+              ? `U Ciebie: ok. ${fmtPct(tip.delta)} dla ${forSite}.`
               : "Efekt w tej symulacji mały — traktuj jako delikatną korektę.";
           return `<li>
             <span class="recipe-num">${i + 1}</span>
@@ -731,8 +740,8 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} na ${label}). Spróbuj tego na następnym treningu — możesz wziąć wszystko albo tylko nr 1.`
-      : `Okolica jest blisko easy. Poniżej lekkie korektury, jeśli chcesz jeszcze odciążyć ${label}.`;
+      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Spróbuj tego na następnym treningu — możesz wziąć wszystko albo tylko nr 1.`
+      : `Ta okolica jest blisko easy. Poniżej lekkie korektury, jeśli chcesz jeszcze odciążyć ${accSite}.`;
 
   mount.innerHTML = `
     <div class="tip-block recipe-card">
@@ -755,21 +764,20 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 }
 
 function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
-  const name = SITE_META[focusSite]?.label || focusSite;
   let tone = "neutral";
   let lead;
   if (vsEasy > 8) {
     tone = "worse";
-    lead = `Twój bieg obciążył ${name.toLowerCase()} o ok. ${Math.abs(vsEasy).toFixed(0)}% mocniej niż easy.`;
+    lead = `Twój bieg obciążył ${siteAcc(focusSite)} o ok. ${Math.abs(vsEasy).toFixed(0)}% mocniej niż easy.`;
   } else if (vsEasy < -5) {
     tone = "better";
-    lead = `Twój bieg był lżejszy niż easy dla ${name.toLowerCase()} (${fmtPct(vsEasy)}).`;
+    lead = `Twój bieg był lżejszy niż easy dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
   } else {
-    lead = `Twój bieg był blisko easy dla ${name.toLowerCase()} (${fmtPct(vsEasy)}).`;
+    lead = `Twój bieg był blisko easy dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
   }
   if (vsSuggest < -3) {
     tone = tone === "worse" ? "better" : tone;
-    lead += ` Po poprawkach okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`;
+    lead += ` Po poprawkach ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`;
   } else if (Math.abs(vsSuggest) < 3) {
     lead += ` Poprawki niewiele zmieniają ten bieg — pilnuj raczej kilometrów i regeneracji.`;
   }
