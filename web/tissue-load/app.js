@@ -151,122 +151,278 @@ function evidenceBadge(site, injury) {
 function siteWhy(focusSite, kind) {
   const map = {
     cadence: {
-      pfj: "krótszy krok zwykle odciąża przód kolana",
-      itb: "częstszy krok bywa łagodniejszy przy ITB / zbiegu",
-      glute_med: "mniej „zapadania” biodra przy dłuższym kroku",
-      plantar: "miększe lądowanie na stopę",
-      metatarsal: "mniej szarpania przodem stopy",
-      tibia: "niższe tempo lądowania na goleń",
-      achilles: "częstszy krok bywa łagodniejszy dla Achillesa",
+      pfj: "krótszy krok zwykle odciąża przód kolana (PFJ)",
+      itb: "częstszy krok bywa łagodniejszy przy ITB, zwłaszcza na zbiegu",
+      glute_med: "krótszy krok mniej „zapada” biodro w bok",
+      plantar: "miększe, krótsze lądowanie na łuk stopy",
+      metatarsal: "mniej szarpania przodem stopy przy każdym kroku",
+      tibia: "niższe tempo lądowania na goleń (Van Hooren)",
+      achilles: "wyższa kadencja zwykle łagodzi skumulowane obciążenie Achillesa",
       patellar: "mniej gwałtownego obciążenia ścięgna rzepki",
-      default: "krótsze kroki = zwykle mniej szarpania na okolicę",
+      rectus: "mniej długiego kroku i „high knees” na ostro",
+      iliopsoas: "krótszy krok mniej szarpie zginaczem przy szybkości",
+      hamstring: "krótszy krok mniej rozciąga przyczep przy przyspieszeniu",
+      femoral_neck: "delikatniejszy krok przy podejrzeniu BSI: tylko jako orientacja",
+      default: "wyższa kadencja zwykle zmniejsza skumulowane obciążenie (Van Hooren)",
     },
     downhill: {
-      pfj: "zbieg mocno dokłada przodowi kolana",
+      pfj: "zbieg mocno podbija obciążenie przodu kolana",
       itb: "zbieg często zaostrza ból boku kolana",
-      glute_med: "zbieg dokłada bokowi biodra",
-      plantar: "twarde hamowanie na zbiegu obciąża łuk",
+      glute_med: "zbieg dokłada bokowi biodra / krętarzowi",
+      plantar: "hamowanie na zbiegu mocno obciąża łuk",
+      metatarsal: "zbieg i twarde hamowanie dokłada śródstopiu",
+      tibia: "strome zbiegi podbijają skumulowane obciążenie piszczeli",
       default: "zbieg dokłada tej okolicy",
     },
     uphill: {
-      achilles: "podbieg mocno ciągnie Achillesa",
+      achilles: "podbieg mocno ciągnie Achillesa (Van Hooren)",
       tibia: "góra dokłada piszczeli",
-      patellar: "podbieg / power dokłada ścięgnu rzepki",
-      rectus: "góra i „high knees” dokłada prostemu uda",
+      patellar: "podbieg i „power” dokłada ścięgnu rzepki",
+      rectus: "góra i wysokie unoszenie kolana dokłada prostemu uda",
       iliopsoas: "podbieg mocno angażuje biodrowo-lędźwiowy",
       hamstring: "strome podbiegi dokłada przyczepowi kulszowemu",
       femoral_neck: "intensywne góry nie są miejscem na eksperymenty przy BSI",
       default: "podbieg dokłada tej okolicy",
     },
     pace: {
-      default: "wolniejsze tempo = mniej obciążenia na krok",
+      pfj: "szybsze tempo szczególnie podbija skumulowane obciążenie PFJ",
+      achilles: "szybsze odcinki mocno ładują Achillesa",
+      tibia: "wyższa prędkość dokłada goleni na każdym kilometrze",
+      patellar: "tempo i skoki mocy drażnią ścięgno rzepki",
+      default: "wolniejsze tempo = mniej obciążenia na krok i na sesję",
+    },
+    duration: {
+      default: "krótsza sesja = mniejsza dawka na okolicę w jednym biegu",
+    },
+    surface: {
+      tibia: "twardsza nawierzchnia dokłada goleni przy tym samym tempie",
+      plantar: "asfalt i tarta mocniej ładują łuk niż las",
+      metatarsal: "twarde podłoże dokłada kościom śródstopia",
+      default: "miększy teren bywa łagodniejszy dla tej okolicy",
+    },
+    volume: {
+      default: "skok kilometrów lub ostrych treningów często boli bardziej niż sam krok",
     },
   };
-  return map[kind][focusSite] || map[kind].default;
+  return map[kind]?.[focusSite] || map[kind]?.default || "";
 }
 
-function recommend(current, estimateFn, focusSite) {
+/** Which levers matter most for this tissue (Van Hooren + clinical heuristics). */
+function leverPriority(focusSite) {
+  const table = {
+    pfj: ["downhill", "pace", "cadence", "duration", "volume"],
+    itb: ["downhill", "cadence", "pace", "duration", "volume"],
+    glute_med: ["downhill", "cadence", "pace", "duration", "volume"],
+    plantar: ["pace", "surface", "cadence", "downhill", "duration", "volume"],
+    metatarsal: ["pace", "surface", "cadence", "downhill", "duration", "volume"],
+    tibia: ["pace", "uphill", "downhill", "cadence", "surface", "duration", "volume"],
+    achilles: ["uphill", "pace", "cadence", "duration", "volume"],
+    patellar: ["uphill", "pace", "cadence", "duration", "volume"],
+    rectus: ["uphill", "pace", "cadence", "duration", "volume"],
+    iliopsoas: ["uphill", "pace", "cadence", "duration", "volume"],
+    hamstring: ["uphill", "pace", "cadence", "duration", "volume"],
+    femoral_neck: ["volume", "pace", "uphill", "duration", "cadence"],
+  };
+  return table[focusSite] || ["pace", "cadence", "duration", "volume"];
+}
+
+function recommend(current, estimateFn, focusSite, you = null) {
   const tips = [];
   const base = prefSpm();
-  const targetCad = current.cadSpm < 8 ? 10 : current.cadSpm < 12 ? 12 : null;
-  if (targetCad != null) {
-    const loads = estimateFn({
+  const easyPace = you?.easyPace ?? Number($("easyPace")?.value || 5.3);
+  const easyMps = paceToMps(easyPace);
+  const vsEasyPacePct = ((current.speedMps - easyMps) / easyMps) * 100;
+  const priority = leverPriority(focusSite);
+  const rankBonus = (kind) => {
+    const i = priority.indexOf(kind);
+    return i === -1 ? 0 : (priority.length - i) * 0.35;
+  };
+
+  const evalLoad = (args) => estimateFn(args)[focusSite];
+  const curLoad = current.loads[focusSite];
+
+  // 1) Cadence: only if not already high, and ROI is real
+  const cadNow = Number(current.cadSpm) || 0;
+  if (cadNow < 10) {
+    const bump = cadNow < 4 ? 8 : cadNow < 7 ? 10 : 12;
+    const nextCad = Math.min(14, bump);
+    const loads = evalLoad({
       speedMps: current.speedMps,
       gradeDeg: current.gradeDeg,
-      cadenceDeltaPct: targetCad / base,
+      cadenceDeltaPct: nextCad / base,
     });
-    tips.push({
-      text: `Podnieś kadencję o +${targetCad} (do ~${Math.round(base + targetCad)}/min)`,
-      why: siteWhy(focusSite, "cadence"),
-      delta: pct(loads[focusSite], current.loads[focusSite]),
-      apply: (s) => ({ ...s, cad: targetCad }),
-    });
+    const delta = pct(loads, curLoad);
+    if (delta < -1.5) {
+      const absSpm = Math.round(base + nextCad);
+      tips.push({
+        kind: "cadence",
+        text: `Podnieś kadencję o +${nextCad} (do ~${absSpm}/min)`,
+        why: siteWhy(focusSite, "cadence"),
+        delta: delta - rankBonus("cadence"),
+        rawDelta: delta,
+        apply: (s) => ({ ...s, cad: nextCad }),
+      });
+    }
   }
-  if (
-    ["pfj", "itb", "glute_med", "plantar", "metatarsal"].includes(focusSite) &&
-    current.gradeDeg < -1
-  ) {
-    const loads = estimateFn({
+
+  // 2) Downhill: for downhill-sensitive sites, or if already descending
+  const downhillSites = ["pfj", "itb", "glute_med", "plantar", "metatarsal", "tibia"];
+  if (downhillSites.includes(focusSite) && current.gradeDeg < -0.5) {
+    const loads = evalLoad({
       speedMps: current.speedMps,
       gradeDeg: 0,
-      cadenceDeltaPct: current.cadSpm / base,
+      cadenceDeltaPct: cadNow / base,
     });
-    tips.push({
-      text: "Ogranicz zbieg (celuj w płaskie 0°)",
-      why: siteWhy(focusSite, "downhill"),
-      delta: pct(loads[focusSite], current.loads[focusSite]),
-      apply: (s) => ({ ...s, grade: 0 }),
-    });
+    const delta = pct(loads, curLoad);
+    if (delta < -1) {
+      tips.push({
+        kind: "downhill",
+        text:
+          focusSite === "pfj" || focusSite === "itb"
+            ? "Ogranicz zbieg: celuj w płaskie lub łagodne 0°"
+            : "Wybierz bardziej płaską trasę (mniej zbiegu)",
+        why: siteWhy(focusSite, "downhill"),
+        delta: delta - rankBonus("downhill"),
+        rawDelta: delta,
+        apply: (s) => ({ ...s, grade: 0 }),
+      });
+    }
   }
-  if (
-    [
-      "achilles",
-      "tibia",
-      "patellar",
-      "rectus",
-      "iliopsoas",
-      "hamstring",
-      "femoral_neck",
-    ].includes(focusSite) &&
-    current.gradeDeg > 1
-  ) {
-    const loads = estimateFn({
+
+  // 3) Uphill: for uphill-sensitive sites
+  const uphillSites = [
+    "achilles",
+    "tibia",
+    "patellar",
+    "rectus",
+    "iliopsoas",
+    "hamstring",
+    "femoral_neck",
+  ];
+  if (uphillSites.includes(focusSite) && current.gradeDeg > 0.5) {
+    const loads = evalLoad({
       speedMps: current.speedMps,
       gradeDeg: 0,
-      cadenceDeltaPct: current.cadSpm / base,
+      cadenceDeltaPct: cadNow / base,
     });
-    tips.push({
-      text: "Ogranicz podbiegi / sprinty pod górę (→ 0°)",
-      why: siteWhy(focusSite, "uphill"),
-      delta: pct(loads[focusSite], current.loads[focusSite]),
-      apply: (s) => ({ ...s, grade: 0 }),
-    });
+    const delta = pct(loads, curLoad);
+    if (delta < -1) {
+      tips.push({
+        kind: "uphill",
+        text:
+          focusSite === "achilles" || focusSite === "patellar"
+            ? "Ogranicz strome podbiegi i ostre powtórki pod górę"
+            : "Spłaszcz trasę: mniej podbiegów (cel ~0°)",
+        why: siteWhy(focusSite, "uphill"),
+        delta: delta - rankBonus("uphill"),
+        rawDelta: delta,
+        apply: (s) => ({ ...s, grade: 0 }),
+      });
+    }
   }
-  const slower = Math.max(2.5, current.speedMps - 0.25);
-  if (slower < current.speedMps - 1e-9) {
-    const loads = estimateFn({
-      speedMps: slower,
-      gradeDeg: current.gradeDeg,
-      cadenceDeltaPct: current.cadSpm / base,
-    });
-    const paceMin = 1000 / (slower * 60);
-    tips.push({
-      text: `Zwolnij do ~${formatPace(paceMin)} /km`,
-      why: siteWhy(focusSite, "pace"),
-      delta: pct(loads[focusSite], current.loads[focusSite]),
-      apply: (s) => ({ ...s, pace: Number(paceMin.toFixed(2)) }),
-    });
+
+  // 4) Pace relative to easy (not a fixed −0.25 m/s)
+  if (vsEasyPacePct > 4) {
+    // Aim toward easy, but don't jump more than ~0.35 m/s in one tip
+    const targetMps = Math.max(easyMps, current.speedMps - 0.35);
+    if (targetMps < current.speedMps - 0.05) {
+      const loads = evalLoad({
+        speedMps: targetMps,
+        gradeDeg: current.gradeDeg,
+        cadenceDeltaPct: cadNow / base,
+      });
+      const delta = pct(loads, curLoad);
+      if (delta < -1.5) {
+        const paceMin = 1000 / (targetMps * 60);
+        const nearEasy = Math.abs(targetMps - easyMps) < 0.08;
+        tips.push({
+          kind: "pace",
+          text: nearEasy
+            ? `Wróć bliżej easy (~${formatPace(paceMin)} /km)`
+            : `Zwolnij do ~${formatPace(paceMin)} /km (Twój easy: ${formatPace(easyPace)})`,
+          why: siteWhy(focusSite, "pace"),
+          delta: delta - rankBonus("pace"),
+          rawDelta: delta,
+          apply: (s) => ({ ...s, pace: Number(paceMin.toFixed(2)) }),
+        });
+      }
+    }
   }
-  if (current.dur > 50) {
-    tips.push({
-      text: `Skróć bieg do ~${Math.max(30, current.dur - 15)} min`,
-      why: "mniejsza dawka na okolicę w jednej sesji",
-      delta: -8,
-      apply: (s) => ({ ...s, dur: Math.max(30, s.dur - 15) }),
-    });
+
+  // 5) Duration: scale with how long vs a modest session
+  if (current.dur >= 55) {
+    const cut = current.dur >= 90 ? 20 : 15;
+    const nextDur = Math.max(35, current.dur - cut);
+    // Approximate dose effect on session (duration drives dose more than peak load)
+    const doseDelta = ((nextDur / current.dur) - 1) * 100;
+    if (doseDelta < -1) {
+      tips.push({
+        kind: "duration",
+        text: `Skróć bieg do ~${nextDur} min`,
+        why: siteWhy(focusSite, "duration"),
+        delta: doseDelta - rankBonus("duration"),
+        rawDelta: doseDelta,
+        apply: (s) => ({ ...s, dur: nextDur }),
+      });
+    }
   }
+
+  // 6) Surface (context tip: no slider apply, but actionable)
+  const surface = you?.surface || $("surface")?.value;
+  if (
+    surface === "road" ||
+    surface === "track"
+  ) {
+    if (["tibia", "plantar", "metatarsal"].includes(focusSite)) {
+      tips.push({
+        kind: "surface",
+        text: "Przenieś 1–2 biegi na miększy teren (las / ścieżka)",
+        why: siteWhy(focusSite, "surface"),
+        delta: -4.5 - rankBonus("surface"),
+        rawDelta: -4.5,
+        apply: null,
+      });
+    }
+  }
+
+  // 7) Weekly volume / hard sessions (context)
+  if (you) {
+    if (you.kmWeek === "up_20_40" || you.kmWeek === "up_40") {
+      tips.push({
+        kind: "volume",
+        text:
+          you.kmWeek === "up_40"
+            ? "Wstrzymaj skok km: wróć bliżej swojej normy na 7–10 dni"
+            : "Nie dokładaj tempa i czasu naraz przy +20–40% km",
+        why: siteWhy(focusSite, "volume"),
+        delta: (you.kmWeek === "up_40" ? -9 : -6) - rankBonus("volume"),
+        rawDelta: you.kmWeek === "up_40" ? -9 : -6,
+        apply: null,
+      });
+    } else if (you.hard14 >= 3) {
+      tips.push({
+        kind: "volume",
+        text: "Wytnij 1 ostry trening w najbliższych 7–10 dniach (zostaw easy)",
+        why: siteWhy(focusSite, "volume"),
+        delta: -5.5 - rankBonus("volume"),
+        rawDelta: -5.5,
+        apply: null,
+      });
+    }
+  }
+
   tips.sort((a, b) => a.delta - b.delta);
-  return tips.filter((t) => t.delta < -1).slice(0, 3);
+  // Prefer actionable diversity: at most one tip per kind
+  const seen = new Set();
+  const unique = [];
+  for (const t of tips) {
+    if (t.rawDelta >= -1 && t.kind !== "volume" && t.kind !== "surface") continue;
+    if (seen.has(t.kind)) continue;
+    seen.add(t.kind);
+    unique.push(t);
+    if (unique.length >= 3) break;
+  }
+  return unique;
 }
 
 function readYou() {
@@ -714,9 +870,10 @@ function renderTips(tips, focusSite, injury, vsEasy) {
   const leverItems = tips.length
     ? tips
         .map((tip, i) => {
+          const shown = tip.rawDelta != null ? tip.rawDelta : tip.delta;
           const relief =
-            tip.delta < -1
-              ? `U Ciebie: ok. ${fmtPct(tip.delta)} dla ${forSite}.`
+            shown < -1
+              ? `U Ciebie: ok. ${fmtPct(shown)} dla ${forSite}.`
               : "Efekt w tej symulacji mały. Traktuj to jako delikatną korektę.";
           return `<li>
             <span class="recipe-num">${i + 1}</span>
@@ -1235,7 +1392,8 @@ async function main() {
         dur: heaviest.dur,
       },
       (args) => normalizeToPersonal(estimateRaw(args), personalRef),
-      focusSite
+      focusSite,
+      you
     );
     const suggested = applyTipsToRun(heaviest, tips);
     lastSuggestedRun = suggested;
