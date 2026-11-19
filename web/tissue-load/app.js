@@ -11,16 +11,16 @@ import {
   loadExtendedModel,
   loadMuscleProxyModel,
   sourceIdsFor,
-} from "./injuries.js?v=20261117d";
+} from "./injuries.js?v=20261119a";
 import {
   LEVER_CITE_IDS,
   assertCitationRegistry,
   citation,
   citePrimary,
   renderCiteLinks,
-} from "./citations.js?v=20261117d";
-import { fuseRisk, mapPainNow } from "./fused.js?v=20261117d";
-import { exercisePackFor } from "./exercises.js?v=20261117d";
+} from "./citations.js?v=20261119a";
+import { fuseRisk, mapPainNow } from "./fused.js?v=20261119a";
+import { exercisePackFor } from "./exercises.js?v=20261119a";
 
 /** Fail fast if any site/injury/tip points at a missing citation id. */
 function validateAllCitations() {
@@ -54,6 +54,8 @@ let heaviestRunKey = "r1";
 /** When true, step-5 B sliders are user-owned (not overwritten by auto tips). */
 let playManual = false;
 let lastSuggestedRun = null;
+/** Last recipe payload for copy-to-clipboard / WhatsApp. */
+let lastRecipe = null;
 
 function prefSpm() {
   return Number($("prefCad")?.value || 170);
@@ -957,35 +959,41 @@ function renderTips(tips, focusSite, injury, vsEasy) {
   const mount = $("tipsMount");
   const forSite = siteFor(focusSite);
   const accSite = siteAcc(focusSite);
-  const leverItems = tips.length
+  const leverTips = tips.length
     ? tips
-        .map((tip, i) => {
-          const shown = tip.rawDelta != null ? tip.rawDelta : tip.delta;
-          const relief =
-            shown < -1
-              ? `U Ciebie: ok. ${fmtPct(shown)} dla ${forSite}.`
-              : "Efekt w tej symulacji mały. Traktuj to jako delikatną korektę.";
-          const citeIds = tip.citeIds || LEVER_CITE_IDS[tip.kind];
-          if (!citeIds?.length) {
-            throw new Error(`renderTips: tip "${tip.kind}" missing citeIds`);
-          }
-          return `<li>
+    : [
+        {
+          kind: "volume",
+          text: "Zostań blisko easy",
+          why: "Przy tych biegach nie wychodzi mocna dźwignia techniki. Pilnuj raczej kilometrów i regeneracji.",
+          rawDelta: 0,
+          citeIds: LEVER_CITE_IDS.volume,
+        },
+      ];
+
+  const leverItems = leverTips
+    .map((tip, i) => {
+      const shown = tip.rawDelta != null ? tip.rawDelta : tip.delta;
+      const relief =
+        shown < -1
+          ? `U Ciebie: ok. ${fmtPct(shown)} dla ${forSite}.`
+          : tip.kind === "volume" && shown === 0
+            ? ""
+            : "Efekt w tej symulacji mały. Traktuj to jako delikatną korektę.";
+      const citeIds = tip.citeIds || LEVER_CITE_IDS[tip.kind];
+      if (!citeIds?.length) {
+        throw new Error(`renderTips: tip "${tip.kind}" missing citeIds`);
+      }
+      return `<li>
             <span class="recipe-num">${i + 1}</span>
             <div>
               <strong>${tip.text}</strong>
-              <span>${tip.why} ${relief}</span>
+              <span>${tip.why}${relief ? ` ${relief}` : ""}</span>
               <span class="tip-cite">Źródło: ${renderCiteLinks(citeIds)}</span>
             </div>
           </li>`;
-        })
-        .join("")
-    : `<li>
-        <span class="recipe-num">1</span>
-        <div>
-          <strong>Zostań blisko easy</strong>
-          <span>Przy tych biegach nie wychodzi mocna dźwignia techniki. Pilnuj raczej kilometrów i regeneracji.</span>
-        </div>
-      </li>`;
+    })
+    .join("");
 
   const practice = injury
     ? injury.tips.map((t) => `<li>${t}</li>`).join("")
@@ -993,8 +1001,17 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Spróbuj tego na następnym treningu. Możesz wziąć wszystko albo tylko punkt 1.`
+      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Na następny trening weź punkt 1 (albo wszystkie).`
       : `Ta okolica jest blisko easy. Poniżej lekkie korektury, jeśli chcesz jeszcze odciążyć ${accSite}.`;
+
+  lastRecipe = {
+    injuryName: injury?.short || injury?.name || SITE_META[focusSite]?.label || "okolica",
+    focusSite,
+    vsEasy,
+    intro,
+    levers: leverTips.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`),
+    practice: injury?.tips || [],
+  };
 
   mount.innerHTML = `
     <div class="tip-block recipe-card">
@@ -1008,6 +1025,88 @@ function renderTips(tips, focusSite, injury, vsEasy) {
       <ul class="tip-practice">${practice}</ul>
     </div>
     ${renderExercisePack(injury)}`;
+}
+
+function renderBsiRtr(injury) {
+  const el = $("bsiRtr");
+  if (!el) return;
+  if (injury?.category !== "bone") {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const highRisk = injury.site === "femoral_neck";
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="tip-block bsi-card">
+      <h3>Powrót do biegania (orientacja BSI)</h3>
+      <p class="tips-intro">
+        ${
+          highRisk
+            ? "High-risk BSI (szyjka): nie prowadź powrotu sam. Najpierw lekarz / fizjo."
+            : "Low-risk BSI (piszczel / śródstopie): po wyciszeniu bólu wraca się stopniowo. Poniżej typowy schemat edukacyjny (Aspetar RTR), nie plan leczenia."
+        }
+      </p>
+      ${
+        highRisk
+          ? `<ul class="tip-practice">
+              <li>Stop biegania do diagnostyki.</li>
+              <li>Suwaki tempa / gór są tu słabą dźwignią. Ważniejsze: odżywianie, regeneracja, historia energii.</li>
+              <li>Źródło: ${renderCiteLinks(["tenforde2024", "warden2014"])}</li>
+            </ul>`
+          : `<ol class="tip-practice">
+              <li>Start ok. 30–50% poprzedniej objętości, tylko easy, płasko.</li>
+              <li>Najpierw objętość (minuty / km), potem tempo. Jedna zmienna naraz.</li>
+              <li>Ból ≥3/10 w trakcie albo następnego dnia: wróć o 1 krok wstecz.</li>
+              <li>Źródło: ${renderCiteLinks(["aspetar_bsi_rtr", "warden2021_bsi"])}</li>
+            </ol>`
+      }
+    </div>`;
+}
+
+function buildRecipePlainText() {
+  if (!lastRecipe) return "";
+  const lines = [
+    `TissueLoad — przepis (${lastRecipe.injuryName})`,
+    `vs easy: ${fmtPct(lastRecipe.vsEasy)}`,
+    "",
+    lastRecipe.intro,
+    "",
+    "Na następny trening:",
+    ...lastRecipe.levers,
+  ];
+  if (lastRecipe.practice.length) {
+    lines.push("", "Przy tym bólu:", ...lastRecipe.practice.map((t) => `• ${t}`));
+  }
+  lines.push("", "Edukacja, nie diagnoza. bushdev.tech/tissueload");
+  return lines.join("\n");
+}
+
+async function copyRecipeText() {
+  const text = buildRecipePlainText();
+  const status = $("recipeCopyStatus");
+  if (!text) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Najpierw ustaw ból i biegi, żeby powstał przepis.";
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Przepis skopiowany. Możesz wkleić do notatek / fizjo.";
+      window.setTimeout(() => {
+        status.hidden = true;
+      }, 3200);
+    }
+  } catch {
+    if (status) {
+      status.hidden = false;
+      status.textContent = text;
+    }
+  }
 }
 
 function renderExercisePack(injury) {
@@ -1556,6 +1655,7 @@ async function main() {
       renderLoadMeter(vsEasy);
       renderPhysioCallout({ vsEasy, you, injury });
       renderTips(tips, focusSite, injury, vsEasy);
+      renderBsiRtr(injury);
       renderDeltaBoard({
         focusSite,
         easyLoad,
@@ -1756,6 +1856,12 @@ async function main() {
 
   $("copyShare")?.addEventListener("click", () => {
     copyShareLink();
+  });
+  $("copyShareResults")?.addEventListener("click", () => {
+    copyShareLink();
+  });
+  $("copyRecipe")?.addEventListener("click", () => {
+    copyRecipeText();
   });
 
   window.addEventListener(

@@ -388,6 +388,47 @@ body {
   line-height: 1.4;
 }
 
+.recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  margin: 0.85rem 0 0.25rem;
+}
+
+.recipe-actions .share-status {
+  flex: 1 1 100%;
+  margin: 0.15rem 0 0;
+}
+
+.bsi-rtr {
+  margin: 1rem 0 0;
+}
+
+.bsi-card {
+  border: 1px solid color-mix(in oklab, var(--metatarsal) 35%, transparent);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  background: color-mix(in oklab, var(--metatarsal) 8%, transparent);
+}
+
+.bsi-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.bsi-card .tip-practice {
+  margin: 0.55rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.bsi-card .tip-practice li {
+  margin: 0.35rem 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 .sticky-outcome {
   position: fixed;
   left: 50%;
