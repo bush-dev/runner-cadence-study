@@ -749,7 +749,7 @@ function renderPhysioCallout({ vsEasy, you, injury }) {
   el.hidden = false;
   el.innerHTML = bone
     ? `<strong>Warto skonsultować</strong><span> Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Najpierw diagnostyka u specjalisty.</span>`
-    : `<strong>Ból w trakcie biegu</strong><span> Przepis niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjoterapię zamiast „dogryzać” kolejne kilometry.</span>`;
+    : `<strong>Ból w trakcie biegu</strong><span> Plan niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjoterapię zamiast dokładać kolejne kilometry.</span>`;
 }
 
 function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseToday, doseSuggest }) {
@@ -850,7 +850,7 @@ function renderReality({ you, injury }) {
   if (you.kmWeek === "up_40") bits.push("Ten tydzień mocno powyżej normy km, więc indeks obciążenia jest wyżej.");
   else if (you.kmWeek === "up_20_40") bits.push("Km +20–40%: objętość waży mocniej niż sam słupek techniki.");
   else if (you.kmWeek === "up_10_20") bits.push("Lekki wzrost km: unikaj dokładania tempa i czasu naraz.");
-  if (you.painNow === "during") bits.push("Ból w trakcie mocno podbija składową objawów w indeksie.");
+  if (you.painNow === "during") bits.push("Ból w trakcie biegu mocno podnosi wagę objawów w szacunku tygodnia.");
   else if (you.painNow === "after") bits.push("Ból po biegu: nie dokładaj dawki tydzień do tygodnia.");
   else if (you.painNow === "warmup") bits.push("Ból na rozgrzewce: i tak pilnuj skoku dawki.");
   if (you.hard14 >= 3) {
