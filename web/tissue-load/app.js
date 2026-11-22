@@ -61,6 +61,51 @@ let tipChoices = {};
 let tipChoiceScope = "";
 /** Full tip objects from last recommend() for soft re-paint after Wezmę/Pomijam. */
 let lastLeverTips = [];
+/** Anatomical map view: anterior | posterior (CC0 anatomapa / gganatogram). */
+let bodyMapView = "anterior";
+let bodyMapReady = false;
+
+/** Map TissueLoad region (+ optional injury) → anatomapa SVG path ids. */
+const ANAT_REGION_IDS = {
+  anterior: {
+    hip: ["hip-left", "hip-right", "thigh-left", "thigh-right"],
+    knee: ["knee-left", "knee-right", "thigh-left", "thigh-right"],
+    lower: ["lower_leg-left", "lower_leg-right", "ankle-left", "ankle-right", "foot-left", "foot-right", "toe-left", "toe-right"],
+  },
+  posterior: {
+    hip: ["buttocks-left", "buttocks-right", "thigh-left", "thigh-right"],
+    knee: ["knee-left", "knee-right", "thigh-left", "thigh-right"],
+    lower: ["lower_leg-left", "lower_leg-right", "ankle-left", "ankle-right", "foot-left", "foot-right", "toe-left", "toe-right"],
+  },
+};
+
+const ANAT_INJURY_FOCUS = {
+  pfps: { note: "Podświetlenie: staw kolanowy + czworogłowy (udo).", focus: ["knee-left", "knee-right"], soft: ["thigh-left", "thigh-right"] },
+  patellar_t: { note: "Podświetlenie: ścięgno rzepki / biegun rzepki.", focus: ["knee-left", "knee-right"], soft: [] },
+  itbs: { note: "Podświetlenie: ITB — bok kolana i dystalne udo.", focus: ["knee-left", "knee-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  rectus_prox: { note: "Podświetlenie: prosty uda (przyczep bliższy).", focus: ["thigh-left", "thigh-right"], soft: ["hip-left", "hip-right"], preferView: "anterior" },
+  iliopsoas_t: { note: "Podświetlenie: biodrowo-lędźwiowy / przód biodra.", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  gtps: { note: "Podświetlenie: krętarz większy (bok biodra).", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  hamstring_t: { note: "Podświetlenie: przyczep kulszowy / tył uda.", focus: ["buttocks-left", "buttocks-right", "thigh-left", "thigh-right"], soft: [], preferView: "posterior" },
+  femoral_bsi: { note: "Podświetlenie: szyjka kości udowej (orientacja).", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  mtss: { note: "Podświetlenie: przyśrodkowa piszczel (shin splints).", focus: ["lower_leg-left", "lower_leg-right"], soft: [] },
+  tibial_bsi: { note: "Podświetlenie: kość piszczelowa (BSI).", focus: ["lower_leg-left", "lower_leg-right"], soft: [] },
+  achilles_t: { note: "Podświetlenie: ścięgno Achillesa / dystalna łydka.", focus: ["ankle-left", "ankle-right", "lower_leg-left", "lower_leg-right"], soft: [] },
+  plantar_f: { note: "Podświetlenie: rozcięgno podeszwowe / pięta.", focus: ["foot-left", "foot-right", "toe-left", "toe-right"], soft: ["ankle-left", "ankle-right"] },
+  metatarsal_bsi: { note: "Podświetlenie: kości śródstopia (BSI).", focus: ["foot-left", "foot-right", "toe-left", "toe-right"], soft: [] },
+};
+
+function anatIdsForRegion(region, view = bodyMapView) {
+  return ANAT_REGION_IDS[view]?.[region] || [];
+}
+
+function anatRegionFromPathId(pathId) {
+  const base = String(pathId || "").replace(/-(left|right)$/, "");
+  if (["hip", "buttocks", "thigh"].includes(base)) return "hip";
+  if (base === "knee") return "knee";
+  if (["lower_leg", "ankle", "foot", "toe"].includes(base)) return "lower";
+  return null;
+}
 
 function prefSpm() {
   return Number($("prefCad")?.value || 170);
@@ -947,11 +992,113 @@ function syncBodyMap() {
   const map = $("bodyMap");
   if (!map) return;
   map.dataset.activeRegion = activeRegion;
-  map.querySelectorAll("[data-body-region]").forEach((btn) => {
+  map.dataset.bodyView = bodyMapView;
+  map.querySelectorAll(".body-legend-btn[data-body-region]").forEach((btn) => {
     const on = btn.dataset.bodyRegion === activeRegion;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  map.querySelectorAll(".body-view-btn[data-body-view]").forEach((btn) => {
+    const on = btn.dataset.bodyView === bodyMapView;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  paintAnatHighlights();
+}
+
+function paintAnatHighlights() {
+  const figure = $("bodyFigure");
+  const note = $("bodyTissueNote");
+  if (!figure) return;
+  const injury = injuryById($("focus")?.value);
+  const focusCfg = injury ? ANAT_INJURY_FOCUS[injury.id] : null;
+  if (focusCfg?.preferView && focusCfg.preferView !== bodyMapView && bodyMapReady) {
+    // Soft hint in note only; user controls Przód/Tył unless we auto-flip once
+  }
+  const soft = new Set(focusCfg?.soft || []);
+  const focus = new Set(focusCfg?.focus || []);
+  const regionIds = anatIdsForRegion(activeRegion);
+  regionIds.forEach((id) => soft.add(id));
+  // When injury focus present, prefer those as lit
+  const lit = focus.size ? focus : new Set(regionIds);
+  figure.querySelectorAll("svg.anat-body .region").forEach((path) => {
+    const id = path.id;
+    path.classList.toggle("is-lit", lit.has(id));
+    path.classList.toggle("is-soft", !lit.has(id) && soft.has(id));
+  });
+  if (note) {
+    note.textContent =
+      focusCfg?.note ||
+      (activeRegion === "hip"
+        ? "Podświetlenie: biodro / udo (mięśnie i przyczepy)."
+        : activeRegion === "knee"
+          ? "Podświetlenie: kolano + dystalne udo."
+          : "Podświetlenie: goleń, Achilles, stopa.");
+  }
+}
+
+async function loadAnatBodyMap(view = bodyMapView) {
+  const figure = $("bodyFigure");
+  if (!figure) return;
+  bodyMapView = view === "posterior" ? "posterior" : "anterior";
+  figure.innerHTML = `<p class="body-figure-loading">Ładuję mapę anatomiczną…</p>`;
+  try {
+    const res = await fetch(`./assets/body_male_${bodyMapView}.svg`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const svgText = await res.text();
+    const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    const svg = doc.querySelector("svg");
+    if (!svg || doc.querySelector("parsererror")) throw new Error("SVG parse failed");
+    svg.classList.add("anat-body");
+    svg.setAttribute("role", "img");
+    svg.setAttribute(
+      "aria-label",
+      bodyMapView === "posterior" ? "Ciało — widok z tyłu" : "Ciało — widok z przodu"
+    );
+    svg.querySelectorAll(".region").forEach((path) => {
+      const region = anatRegionFromPathId(path.id);
+      if (!region) {
+        path.style.pointerEvents = "none";
+        return;
+      }
+      path.dataset.bodyRegion = region;
+      path.setAttribute("tabindex", "0");
+      path.setAttribute("role", "button");
+      path.setAttribute("aria-label", `Strefa: ${region}`);
+    });
+    figure.innerHTML = "";
+    figure.append(svg);
+    bodyMapReady = true;
+    syncBodyMap();
+  } catch (err) {
+    bodyMapReady = false;
+    figure.innerHTML = `<p class="body-figure-loading">Nie udało się załadować mapy. Użyj listy po prawej.</p>`;
+    console.error(err);
+  }
+}
+
+async function setBodyMapView(view, { auto = false } = {}) {
+  if (view !== "anterior" && view !== "posterior") return;
+  if (view === bodyMapView && bodyMapReady) {
+    syncBodyMap();
+    return;
+  }
+  await loadAnatBodyMap(view);
+  if (!auto) syncBodyMap();
+}
+
+let lastAnatInjuryId = "";
+function maybeAutoFlipBodyView(injury) {
+  const cfg = injury ? ANAT_INJURY_FOCUS[injury.id] : null;
+  if (!cfg?.preferView) {
+    lastAnatInjuryId = injury?.id || "";
+    return;
+  }
+  if (injury.id === lastAnatInjuryId) return;
+  lastAnatInjuryId = injury.id;
+  if (cfg.preferView !== bodyMapView) {
+    setBodyMapView(cfg.preferView, { auto: true });
+  }
 }
 
 function ensureTipChoiceScope(focusSite, injury) {
@@ -968,6 +1115,7 @@ function renderChips(activeId) {
   const injury = injuryById(activeId);
   if (injury?.region) activeRegion = injury.region;
   renderRegionTabs();
+  maybeAutoFlipBodyView(injury);
   syncBodyMap();
   const list = injuriesInRegion(activeRegion);
   const head = document.createElement("p");
@@ -1837,6 +1985,11 @@ async function main() {
   });
 
   document.body.addEventListener("click", (ev) => {
+    const viewBtn = ev.target.closest("[data-body-view]");
+    if (viewBtn && viewBtn.classList.contains("body-view-btn")) {
+      setBodyMapView(viewBtn.dataset.bodyView);
+      return;
+    }
     const bodyRegionBtn = ev.target.closest("[data-body-region]");
     if (bodyRegionBtn) {
       selectRegion(bodyRegionBtn.dataset.bodyRegion);
@@ -2024,8 +2177,19 @@ async function main() {
     }
   });
 
+  document.body.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    const path = ev.target.closest?.("svg.anat-body .region[data-body-region]");
+    if (!path) return;
+    ev.preventDefault();
+    selectRegion(path.dataset.bodyRegion);
+    showAllSites = false;
+    playManual = false;
+    redraw();
+  });
+
   initFlowProgressSpy();
-  syncBodyMap();
+  loadAnatBodyMap(bodyMapView);
   renderRuns(true);
   redraw();
 }

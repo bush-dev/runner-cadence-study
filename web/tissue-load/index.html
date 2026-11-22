@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261122a" />
+    <link rel="stylesheet" href="./styles.css?v=20261122c" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
@@ -54,40 +54,50 @@
         <div class="step-label">1 · Gdzie boli</div>
         <h2>Wskaż okolicę</h2>
         <p class="step-help">
-          Dotknij strefę na sylwetce albo wybierz z listy. Reszta narzędzia patrzy
-          <strong>tylko tu</strong>. Im precyzyjniej, tym trafniejszy przepis.
+          Dotknij okolicę na mapie anatomicznej (mięśnie / ścięgna / kość) albo wybierz z listy.
+          Reszta narzędzia patrzy <strong>tylko tu</strong>.
         </p>
         <div class="pain-picker">
-          <div class="body-map" id="bodyMap" aria-label="Mapa ciała: wybierz strefę">
-            <svg viewBox="0 0 200 420" role="img" aria-hidden="true">
-              <defs>
-                <linearGradient id="bodyFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="rgba(238,243,238,0.16)" />
-                  <stop offset="100%" stop-color="rgba(238,243,238,0.05)" />
-                </linearGradient>
-              </defs>
-              <!-- simplified runner silhouette -->
-              <ellipse cx="100" cy="42" rx="22" ry="26" fill="url(#bodyFill)" stroke="rgba(238,243,238,0.22)" />
-              <path
-                d="M78 72 C78 62 122 62 122 72 L128 150 C130 168 124 178 118 190 L112 250 L120 340 L108 400 L92 400 L84 340 L92 250 L86 190 C80 178 74 168 76 150 Z"
-                fill="url(#bodyFill)"
-                stroke="rgba(238,243,238,0.22)"
-              />
-              <path d="M78 90 L52 170 L62 176 L86 110 Z" fill="url(#bodyFill)" stroke="rgba(238,243,238,0.18)" />
-              <path d="M122 90 L148 170 L138 176 L114 110 Z" fill="url(#bodyFill)" stroke="rgba(238,243,238,0.18)" />
-            </svg>
-            <button type="button" class="body-hotspot hotspot-hip" data-body-region="hip" aria-pressed="false">
-              Biodro / udo
-            </button>
-            <button type="button" class="body-hotspot hotspot-knee" data-body-region="knee" aria-pressed="true">
-              Kolano
-            </button>
-            <button type="button" class="body-hotspot hotspot-lower" data-body-region="lower" aria-pressed="false">
-              Goleń / stopa
-            </button>
+          <div class="body-map" id="bodyMap" data-active-region="knee" data-body-view="anterior" aria-label="Mapa anatomiczna">
+            <div class="body-figure-wrap">
+              <div class="body-view-toggle" role="group" aria-label="Widok ciała">
+                <button type="button" class="body-view-btn active" data-body-view="anterior" aria-pressed="true">Przód</button>
+                <button type="button" class="body-view-btn" data-body-view="posterior" aria-pressed="false">Tył</button>
+              </div>
+              <div class="body-figure" id="bodyFigure" aria-hidden="false">
+                <p class="body-figure-loading">Ładuję mapę anatomiczną…</p>
+              </div>
+              <p class="body-map-credit">
+                Mapa CC0 (gganatogram / anatomapa) — edukacja, nie atlas kliniczny.
+              </p>
+            </div>
+            <div class="body-legend" role="group" aria-label="Strefa ciała">
+              <button type="button" class="body-legend-btn" data-body-region="hip" aria-pressed="false">
+                <span class="body-legend-mark" aria-hidden="true"></span>
+                <span class="body-legend-copy">
+                  <strong>Biodro / udo</strong>
+                  <em>pośladki, biodro-lędźwiowy, prosty uda, kulsz, krętarz</em>
+                </span>
+              </button>
+              <button type="button" class="body-legend-btn" data-body-region="knee" aria-pressed="true">
+                <span class="body-legend-mark" aria-hidden="true"></span>
+                <span class="body-legend-copy">
+                  <strong>Kolano</strong>
+                  <em>rzepka, ścięgno rzepki, ITB, czworogłowy</em>
+                </span>
+              </button>
+              <button type="button" class="body-legend-btn" data-body-region="lower" aria-pressed="false">
+                <span class="body-legend-mark" aria-hidden="true"></span>
+                <span class="body-legend-copy">
+                  <strong>Goleń / stopa</strong>
+                  <em>piszczel, Achilles, łydka, rozcięgno, śródstopie</em>
+                </span>
+              </button>
+              <p class="body-tissue-note" id="bodyTissueNote">Podświetlenie: kolano + dystalne udo.</p>
+            </div>
           </div>
           <div class="pain-picker-list">
-            <div class="region-tabs" id="regionTabs" role="tablist" aria-label="Strefa ciała"></div>
+            <div class="region-tabs" id="regionTabs" hidden role="tablist" aria-label="Strefa ciała"></div>
             <div class="pain-atlas" id="painChips" role="listbox" aria-label="Typowe bóle"></div>
           </div>
         </div>
@@ -383,6 +393,6 @@
         <p class="status" id="status">Ładowanie…</p>
       </footer>
     </main>
-    <script type="module" src="./app.js?v=20261122a"></script>
+    <script type="module" src="./app.js?v=20261122c"></script>
   </body>
 </html>
