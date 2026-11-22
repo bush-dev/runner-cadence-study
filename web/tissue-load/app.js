@@ -11,7 +11,7 @@ import {
   loadExtendedModel,
   loadMuscleProxyModel,
   sourceIdsFor,
-} from "./injuries.js?v=20261119a";
+} from "./injuries.js?v=20261122e";
 import {
   LEVER_CITE_IDS,
   assertCitationRegistry,
@@ -80,19 +80,19 @@ const ANAT_REGION_IDS = {
 };
 
 const ANAT_INJURY_FOCUS = {
-  pfps: { note: "Podświetlenie: staw kolanowy + czworogłowy (udo).", focus: ["knee-left", "knee-right"], soft: ["thigh-left", "thigh-right"] },
-  patellar_t: { note: "Podświetlenie: ścięgno rzepki / biegun rzepki.", focus: ["knee-left", "knee-right"], soft: [] },
-  itbs: { note: "Podświetlenie: ITB — bok kolana i dystalne udo.", focus: ["knee-left", "knee-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
-  rectus_prox: { note: "Podświetlenie: prosty uda (przyczep bliższy).", focus: ["thigh-left", "thigh-right"], soft: ["hip-left", "hip-right"], preferView: "anterior" },
-  iliopsoas_t: { note: "Podświetlenie: biodrowo-lędźwiowy / przód biodra.", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
-  gtps: { note: "Podświetlenie: krętarz większy (bok biodra).", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
-  hamstring_t: { note: "Podświetlenie: przyczep kulszowy / tył uda.", focus: ["buttocks-left", "buttocks-right", "thigh-left", "thigh-right"], soft: [], preferView: "posterior" },
-  femoral_bsi: { note: "Podświetlenie: szyjka kości udowej (orientacja).", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
-  mtss: { note: "Podświetlenie: przyśrodkowa piszczel (shin splints).", focus: ["lower_leg-left", "lower_leg-right"], soft: [] },
-  tibial_bsi: { note: "Podświetlenie: kość piszczelowa (BSI).", focus: ["lower_leg-left", "lower_leg-right"], soft: [] },
-  achilles_t: { note: "Podświetlenie: ścięgno Achillesa / dystalna łydka.", focus: ["ankle-left", "ankle-right", "lower_leg-left", "lower_leg-right"], soft: [] },
-  plantar_f: { note: "Podświetlenie: rozcięgno podeszwowe / pięta.", focus: ["foot-left", "foot-right", "toe-left", "toe-right"], soft: ["ankle-left", "ankle-right"] },
-  metatarsal_bsi: { note: "Podświetlenie: kości śródstopia (BSI).", focus: ["foot-left", "foot-right", "toe-left", "toe-right"], soft: [] },
+  pfps: { note: "Podświetlone: kolano i przednia część uda.", focus: ["knee-left", "knee-right"], soft: ["thigh-left", "thigh-right"] },
+  patellar_t: { note: "Podświetlone: okolica ścięgna pod rzepką.", focus: ["knee-left", "knee-right"], soft: [] },
+  itbs: { note: "Podświetlone: bok kolana i dolna część uda.", focus: ["knee-left", "knee-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  rectus_prox: { note: "Podświetlone: przednia część uda przy biodrze.", focus: ["thigh-left", "thigh-right"], soft: ["hip-left", "hip-right"], preferView: "anterior" },
+  iliopsoas_t: { note: "Podświetlone: przód biodra (głęboki zginacz).", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  gtps: { note: "Podświetlone: bok biodra.", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  hamstring_t: { note: "Podświetlone: tył uda i okolica pod pośladkiem.", focus: ["buttocks-left", "buttocks-right", "thigh-left", "thigh-right"], soft: [], preferView: "posterior" },
+  femoral_bsi: { note: "Podświetlone: okolica biodra (podejrzenie złamania zmęczeniowego — tylko orientacja).", focus: ["hip-left", "hip-right"], soft: ["thigh-left", "thigh-right"], preferView: "anterior" },
+  mtss: { note: "Podświetlone: wewnętrzna strona goleni.", focus: ["lower_leg-left", "lower_leg-right"], soft: [] },
+  tibial_bsi: { note: "Podświetlone: piszczel (podejrzenie złamania zmęczeniowego).", focus: ["lower_leg-left", "lower_leg-right"], soft: [] },
+  achilles_t: { note: "Podświetlone: ścięgno Achillesa i dolna część łydki.", focus: ["ankle-left", "ankle-right", "lower_leg-left", "lower_leg-right"], soft: [] },
+  plantar_f: { note: "Podświetlone: pięta i łuk stopy.", focus: ["foot-left", "foot-right", "toe-left", "toe-right"], soft: ["ankle-left", "ankle-right"] },
+  metatarsal_bsi: { note: "Podświetlone: śródstopie (podejrzenie złamania zmęczeniowego).", focus: ["foot-left", "foot-right", "toe-left", "toe-right"], soft: [] },
 };
 
 function anatIdsForRegion(region, view = bodyMapView) {
@@ -211,17 +211,17 @@ function resolveFocusSite(focusValue, loads) {
 function evidenceBadge(site, injury) {
   const primary = citePrimary(sourceIdsFor(site, injury));
   if (injury?.evidence === "opensim" || SITE_META[site]?.tier === "opensim") {
-    return `<span class="badge opensim" title="OpenSim surrogate">OpenSim · ${primary}</span>`;
+    return `<span class="badge opensim" title="Model z badań biomechanicznych">Badania · ${primary}</span>`;
   }
   if (
     injury?.evidence === "do_proxy" ||
     SITE_META[site]?.tier === "do_proxy" ||
     ["patellar", "rectus", "iliopsoas", "glute_med", "itb", "hamstring"].includes(site)
   ) {
-    return `<span class="badge do_proxy" title="Muscle force DO proxy">DO · ${primary}</span>`;
+    return `<span class="badge do_proxy" title="Szacunek na podstawie sił mięśniowych">Szacunek · ${primary}</span>`;
   }
   if (BONE_SITES.includes(site) || injury?.category === "bone") {
-    return `<span class="badge bone" title="Bone stress injury layer">BSI · ${primary}</span>`;
+    return `<span class="badge bone" title="Warstwa edukacyjna o złamaniach zmęczeniowych">Kość · ${primary}</span>`;
   }
   return `<span class="badge literature">${primary}</span>`;
 }
@@ -234,8 +234,8 @@ function renderSourcesLine(site, injury) {
 function siteWhy(focusSite, kind) {
   const map = {
     cadence: {
-      pfj: "krótszy krok zwykle odciąża przód kolana (PFJ)",
-      itb: "częstszy krok bywa łagodniejszy przy ITB, zwłaszcza na zbiegu",
+      pfj: "krótszy krok zwykle odciąża przód kolana",
+      itb: "częstszy krok bywa łagodniejszy przy bólu boku kolana, zwłaszcza na zbiegu",
       glute_med: "krótszy krok mniej „zapada” biodro w bok",
       plantar: "miększe, krótsze lądowanie na łuk stopy",
       metatarsal: "mniej szarpania przodem stopy przy każdym kroku",
@@ -245,13 +245,13 @@ function siteWhy(focusSite, kind) {
       rectus: "mniej długiego kroku i „high knees” na ostro",
       iliopsoas: "krótszy krok mniej szarpie zginaczem przy szybkości",
       hamstring: "krótszy krok mniej rozciąga przyczep przy przyspieszeniu",
-      femoral_neck: "delikatniejszy krok przy podejrzeniu BSI: tylko jako orientacja",
-      default: "wyższa kadencja zwykle zmniejsza skumulowane obciążenie",
+      femoral_neck: "delikatniejszy krok przy podejrzeniu złamania zmęczeniowego: tylko jako orientacja",
+      default: "wyższa liczba kroków na minutę zwykle zmniejsza skumulowane obciążenie",
     },
     downhill: {
       pfj: "zbieg mocno podbija obciążenie przodu kolana",
       itb: "zbieg często zaostrza ból boku kolana",
-      glute_med: "zbieg dokłada bokowi biodra / krętarzowi",
+      glute_med: "zbieg mocniej obciąża bok biodra",
       plantar: "hamowanie na zbiegu mocno obciąża łuk",
       metatarsal: "zbieg i twarde hamowanie dokłada śródstopiu",
       tibia: "strome zbiegi podbijają skumulowane obciążenie piszczeli",
@@ -260,37 +260,37 @@ function siteWhy(focusSite, kind) {
     uphill: {
       achilles: "podbieg mocno ciągnie Achillesa",
       tibia: "góra dokłada piszczeli",
-      patellar: "podbieg i „power” dokłada ścięgnu rzepki",
-      rectus: "góra i wysokie unoszenie kolana dokłada prostemu uda",
-      iliopsoas: "podbieg mocno angażuje biodrowo-lędźwiowy",
-      hamstring: "strome podbiegi dokłada przyczepowi kulszowemu",
-      femoral_neck: "intensywne góry nie są miejscem na eksperymenty przy BSI",
+      patellar: "podbieg i mocne odcinki mocniej obciążają ścięgno rzepki",
+      rectus: "góra i wysokie unoszenie kolana mocniej obciążają przednią część uda",
+      iliopsoas: "podbieg mocno angażuje głęboki zginacz biodra",
+      hamstring: "strome podbiegi mocniej obciążają tył uda pod pośladkiem",
+      femoral_neck: "intensywne góry nie są miejscem na eksperymenty przy podejrzeniu złamania zmęczeniowego",
       default: "podbieg dokłada tej okolicy",
     },
     pace: {
-      pfj: "szybsze tempo szczególnie podbija skumulowane obciążenie PFJ",
-      achilles: "szybsze odcinki mocno ładują Achillesa",
+      pfj: "szybsze tempo szczególnie podbija skumulowane obciążenie przodu kolana",
+      achilles: "szybsze odcinki mocno obciążają ścięgno Achillesa",
       tibia: "wyższa prędkość dokłada goleni na każdym kilometrze",
       patellar: "tempo i skoki mocy drażnią ścięgno rzepki",
-      default: "wolniejsze tempo = mniej obciążenia na krok i na sesję",
+      default: "wolniejsze tempo oznacza mniej obciążenia na krok i na cały bieg",
     },
     duration: {
-      default: "krótsza sesja = mniejsza dawka na okolicę w jednym biegu",
+      default: "krótszy bieg oznacza mniejsze obciążenie okolicy w jednej sesji",
     },
     surface: {
       tibia:
-        "miększy teren zwykle obniża peak tibial acceleration; szacunki tibial load bywają mieszane",
-      plantar: "trawa obniża ciśnienie podeszwowe vs asfalt; dużo tarty wiąże się z bólem pięty",
-      metatarsal: "miększy teren mniej szarpie przodem stopy niż asfalt / tarta",
+        "miększy teren zwykle łagodzi wstrząsy na goleń; dokładne szacunki bywają mieszane",
+      plantar: "trawa bywa łagodniejsza dla pięty niż asfalt; dużo twardej tarty bywa problematyczne",
+      metatarsal: "miększy teren mniej szarpie przodem stopy niż asfalt albo tarta",
       default: "miększy teren bywa łagodniejszy dla tej okolicy",
     },
     volume: {
-      tibia: "kość reaguje najgorzej na skok objętości i ostre sesje naraz",
+      tibia: "kość reaguje najgorzej na skok objętości i ostre treningi naraz",
       metatarsal: "kości śródstopia: najpierw objętość i regeneracja, potem tempo",
-      femoral_neck: "przy BSI biodra technika to dodatek; objętość i diagnostyka są pierwsze",
-      pfj: "przy PFJ skok km + tempo naraz często wraca ból mimo „lepszego” kroku",
-      achilles: "ścięgno lubi stopniowaną ekspozycję: jedna zmienna naraz (czas / tempo / góry)",
-      default: "skok kilometrów lub ostrych treningów często boli bardziej niż sam krok",
+      femoral_neck: "przy podejrzeniu złamania zmęczeniowego biodra technika to dodatek; najpierw objętość i diagnostyka",
+      pfj: "przy bólu przodu kolana skok kilometrów i tempo naraz często wraca ból mimo „lepszego” kroku",
+      achilles: "ścięgno lubi stopniowanie: jedna zmienna naraz (czas, tempo albo góry)",
+      default: "skok kilometrów lub ostrych treningów często boli bardziej niż sam sposób biegu",
     },
   };
   return map[kind]?.[focusSite] || map[kind]?.default || "";
@@ -668,10 +668,10 @@ function syncLabels() {
 }
 
 function statusFromVsEasy(vsEasy) {
-  if (vsEasy > 12) return { key: "heavy", label: "Wyraźnie ciężej niż easy" };
-  if (vsEasy > 5) return { key: "watch", label: "Trochę powyżej easy" };
-  if (vsEasy < -5) return { key: "ok", label: "Lżej lub blisko easy" };
-  return { key: "ok", label: "Blisko Twojego easy" };
+  if (vsEasy > 12) return { key: "heavy", label: "Wyraźnie ciężej niż spokojny bieg" };
+  if (vsEasy > 5) return { key: "watch", label: "Trochę powyżej spokojnego tempa" };
+  if (vsEasy < -5) return { key: "ok", label: "Lżej lub blisko spokojnego tempa" };
+  return { key: "ok", label: "Blisko Twojego spokojnego tempa" };
 }
 
 /** Natural Polish: „dla przodu kolana”, not „dla kolano (przód)”. */
@@ -690,24 +690,24 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
   const injuryName = injury?.short || injury?.name || SITE_META[focusSite]?.label || "okolica";
   let headline;
   if (vsEasy > 8) {
-    headline = `Twój bieg mocniej obciążał ${siteAcc(focusSite)} niż Twój easy`;
+    headline = `Twój bieg mocniej obciążał ${siteAcc(focusSite)} niż spokojny bieg`;
   } else if (vsEasy < -5) {
-    headline = `Twój bieg był lżejszy niż easy dla ${siteFor(focusSite)}`;
+    headline = `Twój bieg był lżejszy niż spokojne tempo dla ${siteFor(focusSite)}`;
   } else {
-    headline = `Twój bieg był blisko easy dla ${siteFor(focusSite)}`;
+    headline = `Twój bieg był blisko spokojnego tempa dla ${siteFor(focusSite)}`;
   }
   const takenCount = Object.values(tipChoices).filter((c) => c === "take").length;
   let next;
   if (tipsCount > 0) {
     if (takenCount > 0) {
-      next = `Na jutro oznaczyłeś ${takenCount} ${takenCount === 1 ? "rzecz" : "rzeczy"}. Reszta tipów: Wezmę albo Pomijam — poniżej.`;
+      next = `Na jutro wybrałeś ${takenCount} ${takenCount === 1 ? "zmianę" : "zmiany"}. Resztę możesz przyjąć albo pominąć poniżej.`;
     } else if (vsSuggest < -3) {
-      next = `Poniżej masz ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej. Oznacz Wezmę przy tym, co bierzesz.`;
+      next = `Poniżej masz ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej. Oznacz, co chcesz wypróbować.`;
     } else {
-      next = `Poniżej ${tipCountLabel(tipsCount)}. Oznacz Wezmę / Pomijam — wtedy powstanie plan „na jutro”.`;
+      next = `Poniżej ${tipCountLabel(tipsCount)}. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`;
     }
   } else {
-    next = `Trzymaj podobnie jak easy i pilnuj objętości w tygodniu.`;
+    next = `Trzymaj podobnie jak spokojny bieg i uważaj na skok kilometrów w tygodniu.`;
   }
   el.className = `snapshot status-${status.key}`;
   el.innerHTML = `
@@ -716,8 +716,8 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
     <p>${next}</p>
     <div class="snapshot-meta">
       <span class="snapshot-chip">${injuryName}</span>
-      <span class="snapshot-chip">vs easy ${fmtPct(vsEasy)}</span>
-      <span class="snapshot-chip">po poprawkach ${fmtPct(vsSuggest)}</span>
+      <span class="snapshot-chip">względem easy ${fmtPct(vsEasy)}</span>
+      <span class="snapshot-chip">po zmianach ${fmtPct(vsSuggest)}</span>
       ${takenCount ? `<span class="snapshot-chip">biorę ${takenCount}</span>` : ""}
     </div>`;
 }
@@ -728,7 +728,7 @@ function renderLoadMeter(vsEasy) {
   // Map roughly -20%..+40% onto 8%..92% of the bar
   const pos = clamp(((vsEasy + 20) / 60) * 100, 8, 92);
   el.innerHTML = `
-    <div class="load-meter-labels"><span>Lżej niż easy</span><span>Ciężej niż easy</span></div>
+    <div class="load-meter-labels"><span>Lżej niż spokojny bieg</span><span>Ciężej niż spokojny bieg</span></div>
     <div class="load-meter-scale" role="img" aria-label="Obciążenie względem easy: ${fmtPct(vsEasy)}">
       <span class="load-meter-mark" style="left:${pos}%"></span>
     </div>
@@ -759,13 +759,13 @@ function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseTod
   const sugClass = Math.abs(vsSuggest) < 3 ? "flat" : vsSuggest < 0 ? "down" : "up";
   $("deltaBoard").innerHTML = `
     <div class="delta-col">
-      <span class="delta-label">Easy</span>
+      <span class="delta-label">Spokojny bieg</span>
       <strong>${easyLoad.toFixed(2)}</strong>
-      <small>Twój spokojny bieg = 1,0</small>
+      <small>Twoje easy = 1,0</small>
     </div>
     <div class="delta-mid ${easyClass}">
       <span>${fmtPct(vsEasy)}</span>
-      <small>ostatni / najcięższy vs easy</small>
+      <small>najmocniejszy wpisany względem easy</small>
     </div>
     <div class="delta-col">
       <span class="delta-label">Twój bieg</span>
@@ -860,7 +860,7 @@ function renderReality({ you, injury }) {
     bits.push("Bez ćwiczeń siłowych organizm ma mniejszy bufor na obciążenie.");
   }
   if (injury?.category === "bone" && you.painNow !== "none") {
-    bits.push("Przy podejrzeniu BSI indeks i słupki są tylko orientacją.");
+    bits.push("Przy podejrzeniu złamania zmęczeniowego liczby poniżej są tylko orientacją.");
   }
   if (!bits.length) {
     box.innerHTML = `<p class="reality-note">Kontekst tygodnia spokojny. Różnica indeksu wynika głównie z tego, jak wyglądał Twój bieg względem sugestii.</p>`;
@@ -946,14 +946,14 @@ function renderBridge(injury, focusSite) {
   const meta = SITE_META[focusSite];
   if (!injury) {
     el.innerHTML =
-      "<p>Wybierz strefę i ból. Potem porównamy Twoje biegi z easy właśnie dla tej okolicy i damy przepis na następny trening.</p>";
+      "<p>Wybierz okolicę i typ bólu. Potem porównamy Twoje biegi ze spokojnym tempem właśnie dla tego miejsca i damy plan na następny trening.</p>";
     return;
   }
   el.innerHTML = `
     <p><strong>${injury.short || injury.name}</strong>: na tym skupiamy wynik</p>
     <p class="bridge-where">${injury.where}</p>
     <p class="bridge-where"><strong>Co zwykle zaostrza:</strong> ${injury.flares}</p>
-    <p class="bridge-where">Przepis i porównanie patrzą na
+    <p class="bridge-where">Plan i porównanie dotyczą
       <strong style="color:${meta.color}">${meta.label}</strong></p>
     ${renderSourcesLine(focusSite, injury)}`;
 }
@@ -1026,14 +1026,14 @@ function paintAnatHighlights() {
     path.classList.toggle("is-lit", lit.has(id));
     path.classList.toggle("is-soft", !lit.has(id) && soft.has(id));
   });
-  if (note) {
+      if (note) {
     note.textContent =
       focusCfg?.note ||
       (activeRegion === "hip"
-        ? "Podświetlenie: biodro / udo (mięśnie i przyczepy)."
+        ? "Podświetlone: biodro i udo."
         : activeRegion === "knee"
-          ? "Podświetlenie: kolano + dystalne udo."
-          : "Podświetlenie: goleń, Achilles, stopa.");
+          ? "Podświetlone: kolano i dolna część uda."
+          : "Podświetlone: goleń, ścięgno Achillesa i stopa.");
   }
 }
 
@@ -1147,8 +1147,8 @@ function renderTips(tips, focusSite, injury, vsEasy) {
     : [
         {
           kind: "volume",
-          text: "Zostań blisko easy",
-          why: "Przy tych biegach nie wychodzi mocna dźwignia techniki. Pilnuj raczej kilometrów i regeneracji.",
+          text: "Zostań blisko spokojnego tempa",
+          why: "Przy tych biegach sama zmiana techniki niewiele daje. Pilnuj raczej kilometrów i regeneracji.",
           rawDelta: 0,
           citeIds: LEVER_CITE_IDS.volume,
         },
@@ -1159,10 +1159,10 @@ function renderTips(tips, focusSite, injury, vsEasy) {
       const shown = tip.rawDelta != null ? tip.rawDelta : tip.delta;
       const relief =
         shown < -1
-          ? `U Ciebie: ok. ${fmtPct(shown)} dla ${forSite}.`
+          ? `U Ciebie: około ${fmtPct(shown)} dla ${forSite}.`
           : tip.kind === "volume" && shown === 0
             ? ""
-            : "Efekt w tej symulacji mały. Traktuj to jako delikatną korektę.";
+            : "W tym porównaniu efekt jest mały. Traktuj to jako delikatną korektę.";
       const citeIds = tip.citeIds || LEVER_CITE_IDS[tip.kind];
       if (!citeIds?.length) {
         throw new Error(`renderTips: tip "${tip.kind}" missing citeIds`);
@@ -1177,8 +1177,8 @@ function renderTips(tips, focusSite, injury, vsEasy) {
               <span>${tip.why}${relief ? ` ${relief}` : ""}</span>
               <span class="tip-cite">Źródło: ${renderCiteLinks(citeIds)}</span>
               <div class="tip-decide" role="group" aria-label="Decyzja: ${tip.text}">
-                <button type="button" class="tip-decide-btn take" data-tip-choice="take" data-tip-kind="${tip.kind}" aria-pressed="${choice === "take" ? "true" : "false"}">Wezmę</button>
-                <button type="button" class="tip-decide-btn skip" data-tip-choice="skip" data-tip-kind="${tip.kind}" aria-pressed="${choice === "skip" ? "true" : "false"}">Pomijam</button>
+                <button type="button" class="tip-decide-btn take" data-tip-choice="take" data-tip-kind="${tip.kind}" aria-pressed="${choice === "take" ? "true" : "false"}">Biorę to</button>
+                <button type="button" class="tip-decide-btn skip" data-tip-choice="skip" data-tip-kind="${tip.kind}" aria-pressed="${choice === "skip" ? "true" : "false"}">Pominę</button>
               </div>
             </div>
           </li>`;
@@ -1191,8 +1191,8 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Oznacz Wezmę / Pomijam przy punktach poniżej.`
-      : `Ta okolica jest blisko easy. Oznacz Wezmę przy korekturach, które chcesz wypróbować, żeby odciążyć ${accSite}.`;
+      ? `Twój najmocniejszy bieg był wyraźnie powyżej spokojnego tempa (${fmtPct(vsEasy)} dla ${forSite}). Przy punktach poniżej oznacz, co bierzesz, a co pomijasz.`
+      : `Ta okolica jest blisko spokojnego tempa. Oznacz „Biorę to” przy zmianach, które chcesz wypróbować, żeby odciążyć ${accSite}.`;
 
   lastLeverTips = leverTips;
   lastRecipe = {
@@ -1207,10 +1207,10 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   mount.innerHTML = `
     <div class="tip-block recipe-card">
-      <h3>Przepis na następny bieg</h3>
+      <h3>Plan na następny bieg</h3>
       <p class="tips-intro">${intro}</p>
       <ul class="recipe-list">${leverItems}</ul>
-      <p class="trust-line">Propozycje, nie rozkaz. Wezmę i Pomijam są równie OK — wybór jest Twój (shared decision-making).</p>
+      <p class="trust-line">To propozycje, nie rozkaz. Możesz przyjąć albo pominąć każdą zmianę — decyzja należy do Ciebie.</p>
     </div>
     <div class="tip-block">
       <h3>Przy tym bólu warto wiedzieć</h3>
@@ -1233,13 +1233,13 @@ function renderTomorrowStrip() {
   const skipped = lastRecipe.leverObjs.filter((t) => tipChoices[t.kind] === "skip");
   const decided = Object.keys(tipChoices).length;
   if (!decided) {
-    el.innerHTML = `<p class="tomorrow-empty">Oznacz tipy: <strong>Wezmę</strong> albo <strong>Pomijam</strong> — wtedy tu zobaczysz jutrzejszy plan do skopiowania.</p>`;
+    el.innerHTML = `<p class="tomorrow-empty">Oznacz zmiany: <strong>Biorę to</strong> albo <strong>Pominę</strong> — wtedy tu zobaczysz plan na jutro do skopiowania.</p>`;
     return;
   }
   if (!taken.length) {
     el.innerHTML = `
-      <h4>Na jutro: bez nowych dźwigni</h4>
-      <p>Wszystkie tipy pominięte. Zostań blisko easy albo wróć i oznacz Wezmę przy jednej rzeczy.</p>
+      <h4>Na jutro: bez nowych zmian</h4>
+      <p>Wszystkie propozycje pominięte. Zostań blisko spokojnego tempa albo wróć i oznacz „Biorę to” przy jednej rzeczy.</p>
       ${
         skipped.length
           ? `<p class="tomorrow-skipped">Pominięte: ${skipped.map((t) => t.text).join(" · ")}</p>`
@@ -1269,25 +1269,25 @@ function renderBsiRtr(injury) {
   el.hidden = false;
   el.innerHTML = `
     <div class="tip-block bsi-card">
-      <h3>Powrót do biegania (orientacja BSI)</h3>
+      <h3>Powrót do biegania przy podejrzeniu złamania zmęczeniowego</h3>
       <p class="tips-intro">
         ${
           highRisk
-            ? "High-risk BSI (szyjka): nie prowadź powrotu sam. Najpierw lekarz / fizjo."
-            : "Low-risk BSI (piszczel / śródstopie): po wyciszeniu bólu wraca się stopniowo. Poniżej typowy schemat edukacyjny (Aspetar RTR), nie plan leczenia."
+            ? "Szyjka kości udowej: nie prowadź powrotu sam. Najpierw lekarz albo fizjoterapeuta."
+            : "Piszczel albo śródstopie: po wyciszeniu bólu wraca się stopniowo. Poniżej typowy schemat edukacyjny, nie plan leczenia."
         }
       </p>
       ${
         highRisk
           ? `<ul class="tip-practice">
               <li>Stop biegania do diagnostyki.</li>
-              <li>Suwaki tempa / gór są tu słabą dźwignią. Ważniejsze: odżywianie, regeneracja, historia energii.</li>
+              <li>Zmiana tempa albo gór tu niewiele pomaga. Ważniejsze: odżywianie, regeneracja i historia energii.</li>
               <li>Źródło: ${renderCiteLinks(["tenforde2024", "warden2014"])}</li>
             </ul>`
           : `<ol class="tip-practice">
-              <li>Start ok. 30–50% poprzedniej objętości, tylko easy, płasko.</li>
-              <li>Najpierw objętość (minuty / km), potem tempo. Jedna zmienna naraz.</li>
-              <li>Ból ≥3/10 w trakcie albo następnego dnia: wróć o 1 krok wstecz.</li>
+              <li>Start od około 30–50% poprzedniej objętości, tylko spokojne tempo, płasko.</li>
+              <li>Najpierw objętość (minuty albo kilometry), potem tempo. Jedna zmienna naraz.</li>
+              <li>Ból 3/10 lub więcej w trakcie albo następnego dnia: wróć o jeden krok wstecz.</li>
               <li>Źródło: ${renderCiteLinks(["aspetar_bsi_rtr", "warden2021_bsi"])}</li>
             </ol>`
       }
@@ -1303,11 +1303,11 @@ function buildRecipePlainText() {
   const leverLines = decided
     ? taken.length
       ? taken.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`)
-      : ["(brak — wszystkie tipy pominięte; zostań blisko easy)"]
+      : ["(brak — wszystkie propozycje pominięte; zostań blisko spokojnego tempa)"]
     : lastRecipe.levers;
   const lines = [
-    `TissueLoad — przepis (${lastRecipe.injuryName})`,
-    `vs easy: ${fmtPct(lastRecipe.vsEasy)}`,
+    `TissueLoad — plan (${lastRecipe.injuryName})`,
+    `względem spokojnego tempa: ${fmtPct(lastRecipe.vsEasy)}`,
     "",
     lastRecipe.intro,
     "",
@@ -1320,7 +1320,7 @@ function buildRecipePlainText() {
   if (lastRecipe.practice.length) {
     lines.push("", "Przy tym bólu:", ...lastRecipe.practice.map((t) => `• ${t}`));
   }
-  lines.push("", "Edukacja, nie diagnoza. bushdev.tech/tissueload");
+  lines.push("", "To edukacja, nie diagnoza. bushdev.tech/tissueload");
   return lines.join("\n");
 }
 
@@ -1330,7 +1330,7 @@ async function copyRecipeText() {
   if (!text) {
     if (status) {
       status.hidden = false;
-      status.textContent = "Najpierw ustaw ból i biegi, żeby powstał przepis.";
+      status.textContent = "Najpierw ustaw ból i biegi, żeby powstał plan.";
     }
     return;
   }
@@ -1338,7 +1338,7 @@ async function copyRecipeText() {
     await navigator.clipboard.writeText(text);
     if (status) {
       status.hidden = false;
-      status.textContent = "Przepis skopiowany. Możesz wkleić do notatek / fizjo.";
+      status.textContent = "Plan skopiowany. Możesz wkleić do notatek albo wysłać fizjoterapeucie.";
       window.setTimeout(() => {
         status.hidden = true;
       }, 3200);
@@ -1360,7 +1360,7 @@ function renderExercisePack(injury) {
     </div>`;
   }
 
-  const kindLabel = { program: "program", demo: "demo", edu: "edukacja" };
+  const kindLabel = { program: "program", demo: "film", edu: "edukacja" };
   const items = pack.items
     .map((ex, i) => {
       const link = ex.youtube
@@ -1398,18 +1398,18 @@ function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
   let lead;
   if (vsEasy > 8) {
     tone = "worse";
-    lead = `Twój bieg obciążył ${siteAcc(focusSite)} o ok. ${Math.abs(vsEasy).toFixed(0)}% mocniej niż easy.`;
+    lead = `Twój bieg obciążył ${siteAcc(focusSite)} o około ${Math.abs(vsEasy).toFixed(0)}% mocniej niż spokojne tempo.`;
   } else if (vsEasy < -5) {
     tone = "better";
-    lead = `Twój bieg był lżejszy niż easy dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
+    lead = `Twój bieg był lżejszy niż spokojne tempo dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
   } else {
-    lead = `Twój bieg był blisko easy dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
+    lead = `Twój bieg był blisko spokojnego tempa dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
   }
   if (vsSuggest < -3) {
     tone = tone === "worse" ? "better" : tone;
-    lead += ` Po poprawkach ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`;
+    lead += ` Po zmianach ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej.`;
   } else if (Math.abs(vsSuggest) < 3) {
-    lead += ` Poprawki niewiele zmieniają ten bieg. Pilnuj raczej kilometrów i regeneracji.`;
+    lead += ` Proponowane zmiany niewiele zmieniają ten bieg. Pilnuj raczej kilometrów i regeneracji.`;
   }
   if (injury?.category === "bone") {
     lead += ` Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Potrzebna jest diagnostyka.`;
@@ -1418,9 +1418,9 @@ function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
 }
 
 function tipCountLabel(n) {
-  if (n === 1) return "1 poprawka";
-  if (n >= 2 && n <= 4) return `${n} poprawki`;
-  return `${n} poprawek`;
+  if (n === 1) return "1 zmiana";
+  if (n >= 2 && n <= 4) return `${n} zmiany`;
+  return `${n} zmian`;
 }
 
 function updateStickyOutcome({ injury, vsEasy, tipsCount }) {
@@ -1428,7 +1428,7 @@ function updateStickyOutcome({ injury, vsEasy, tipsCount }) {
   const link = $("stickyOutcomeLink");
   if (!bar || !link) return;
   const label = injury?.short || injury?.name || "okolica";
-  link.textContent = `Wynik: ${label} ${fmtPct(vsEasy)} vs easy · ${tipCountLabel(tipsCount)} ↓`;
+  link.textContent = `Wynik: ${label} ${fmtPct(vsEasy)} względem easy · ${tipCountLabel(tipsCount)} ↓`;
   const results = $("results");
   if (!results) return;
   const nearResults = results.getBoundingClientRect().top < window.innerHeight * 0.55;
@@ -1493,7 +1493,7 @@ function syncHeaviestBadges() {
       if (slot) {
         const el = document.createElement("div");
         el.className = "run-badge";
-        el.textContent = "Najcięższy dla wybranej okolicy";
+        el.textContent = "Najmocniejszy dla wybranej okolicy";
         slot.append(el);
       }
     } else if (!isHeavy && badge) {
@@ -1526,7 +1526,7 @@ function renderRuns(force = false) {
       <div class="run-card-head">
         <div>
           <strong>${run.title}</strong>
-          ${run.key === heaviestRunKey ? '<div class="run-badge">Najcięższy dla wybranej okolicy</div>' : ""}
+          ${run.key === heaviestRunKey ? '<div class="run-badge">Najmocniejszy dla wybranej okolicy</div>' : ""}
         </div>
         ${canRemove ? `<button type="button" class="remove-run" data-remove-run="${run.key}">Usuń</button>` : ""}
       </div>
@@ -2044,8 +2044,8 @@ async function main() {
           if (p) {
             p.textContent =
               takenCount > 0
-                ? `Na jutro oznaczyłeś ${takenCount} ${takenCount === 1 ? "rzecz" : "rzeczy"}. Reszta tipów: Wezmę albo Pomijam — poniżej.`
-                : `Poniżej tipy. Oznacz Wezmę / Pomijam — wtedy powstanie plan „na jutro”.`;
+                ? `Na jutro wybrałeś ${takenCount} ${takenCount === 1 ? "zmianę" : "zmiany"}. Resztę możesz przyjąć albo pominąć poniżej.`
+                : `Poniżej propozycje. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`;
           }
         }
       }

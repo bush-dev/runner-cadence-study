@@ -533,17 +533,17 @@ export const REGIONS = [
 const INJURY_UX = {
   pfps: { region: "knee", short: "Przód kolana", preset: "downhill" },
   patellar_t: { region: "knee", short: "Ścięgno rzepki", preset: "uphill" },
-  itbs: { region: "knee", short: "ITB (bok kolana)", preset: "downhill" },
-  rectus_prox: { region: "hip", short: "Prosty uda", preset: "rectus" },
-  iliopsoas_t: { region: "hip", short: "Biodrowo-lędźwiowy", preset: "iliopsoas" },
-  gtps: { region: "hip", short: "Krętarz (bok biodra)", preset: "gtps" },
-  hamstring_t: { region: "hip", short: "Przyczep kulszowy", preset: "hamstring" },
-  femoral_bsi: { region: "hip", short: "BSI szyjki udowej", preset: "bsi" },
-  mtss: { region: "lower", short: "Shin splints", preset: "cadence" },
-  tibial_bsi: { region: "lower", short: "BSI piszczeli", preset: "bsi" },
-  achilles_t: { region: "lower", short: "Achilles", preset: "uphill" },
-  plantar_f: { region: "lower", short: "Rozcięgno / pięta", preset: "cadence" },
-  metatarsal_bsi: { region: "lower", short: "BSI śródstopia", preset: "bsi" },
+  itbs: { region: "knee", short: "Bok kolana (pasmo biodrowo-piszczelowe)", preset: "downhill" },
+  rectus_prox: { region: "hip", short: "Przód uda przy biodrze", preset: "rectus" },
+  iliopsoas_t: { region: "hip", short: "Głęboki zginacz biodra", preset: "iliopsoas" },
+  gtps: { region: "hip", short: "Bok biodra", preset: "gtps" },
+  hamstring_t: { region: "hip", short: "Tył uda pod pośladkiem", preset: "hamstring" },
+  femoral_bsi: { region: "hip", short: "Złamanie zmęczeniowe biodra", preset: "bsi" },
+  mtss: { region: "lower", short: "Ból goleni", preset: "cadence" },
+  tibial_bsi: { region: "lower", short: "Złamanie zmęczeniowe piszczeli", preset: "bsi" },
+  achilles_t: { region: "lower", short: "Ścięgno Achillesa", preset: "uphill" },
+  plantar_f: { region: "lower", short: "Pięta / łuk stopy", preset: "cadence" },
+  metatarsal_bsi: { region: "lower", short: "Złamanie zmęczeniowe śródstopia", preset: "bsi" },
 };
 
 for (const inj of INJURIES) {
