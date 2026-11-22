@@ -56,6 +56,11 @@ let playManual = false;
 let lastSuggestedRun = null;
 /** Last recipe payload for copy-to-clipboard / WhatsApp. */
 let lastRecipe = null;
+/** tip.kind → "take" | "skip"; reset when focus/injury changes. */
+let tipChoices = {};
+let tipChoiceScope = "";
+/** Full tip objects from last recommend() for soft re-paint after Wezmę/Pomijam. */
+let lastLeverTips = [];
 
 function prefSpm() {
   return Number($("prefCad")?.value || 170);
@@ -646,12 +651,19 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
   } else {
     headline = `Twój bieg był blisko easy dla ${siteFor(focusSite)}`;
   }
-  const next =
-    tipsCount > 0
-      ? vsSuggest < -3
-        ? `Poniżej masz ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej.`
-        : `Poniżej ${tipCountLabel(tipsCount)} do wypróbowania na następnym treningu.`
-      : `Trzymaj podobnie jak easy i pilnuj objętości w tygodniu.`;
+  const takenCount = Object.values(tipChoices).filter((c) => c === "take").length;
+  let next;
+  if (tipsCount > 0) {
+    if (takenCount > 0) {
+      next = `Na jutro oznaczyłeś ${takenCount} ${takenCount === 1 ? "rzecz" : "rzeczy"}. Reszta tipów: Wezmę albo Pomijam — poniżej.`;
+    } else if (vsSuggest < -3) {
+      next = `Poniżej masz ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi ok. ${Math.abs(vsSuggest).toFixed(0)}% lżej. Oznacz Wezmę przy tym, co bierzesz.`;
+    } else {
+      next = `Poniżej ${tipCountLabel(tipsCount)}. Oznacz Wezmę / Pomijam — wtedy powstanie plan „na jutro”.`;
+    }
+  } else {
+    next = `Trzymaj podobnie jak easy i pilnuj objętości w tygodniu.`;
+  }
   el.className = `snapshot status-${status.key}`;
   el.innerHTML = `
     <p class="snapshot-kicker">${status.label}</p>
@@ -661,6 +673,7 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
       <span class="snapshot-chip">${injuryName}</span>
       <span class="snapshot-chip">vs easy ${fmtPct(vsEasy)}</span>
       <span class="snapshot-chip">po poprawkach ${fmtPct(vsSuggest)}</span>
+      ${takenCount ? `<span class="snapshot-chip">biorę ${takenCount}</span>` : ""}
     </div>`;
 }
 
@@ -927,6 +940,26 @@ function selectRegion(regionId) {
   if (!list.some((inj) => inj.id === current) && list[0]) {
     $("focus").value = list[0].id;
   }
+  syncBodyMap();
+}
+
+function syncBodyMap() {
+  const map = $("bodyMap");
+  if (!map) return;
+  map.dataset.activeRegion = activeRegion;
+  map.querySelectorAll("[data-body-region]").forEach((btn) => {
+    const on = btn.dataset.bodyRegion === activeRegion;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function ensureTipChoiceScope(focusSite, injury) {
+  const next = `${focusSite}:${injury?.id || ""}`;
+  if (next !== tipChoiceScope) {
+    tipChoiceScope = next;
+    tipChoices = {};
+  }
 }
 
 function renderChips(activeId) {
@@ -935,6 +968,7 @@ function renderChips(activeId) {
   const injury = injuryById(activeId);
   if (injury?.region) activeRegion = injury.region;
   renderRegionTabs();
+  syncBodyMap();
   const list = injuriesInRegion(activeRegion);
   const head = document.createElement("p");
   head.className = "atlas-count";
@@ -959,6 +993,7 @@ function renderTips(tips, focusSite, injury, vsEasy) {
   const mount = $("tipsMount");
   const forSite = siteFor(focusSite);
   const accSite = siteAcc(focusSite);
+  ensureTipChoiceScope(focusSite, injury);
   const leverTips = tips.length
     ? tips
     : [
@@ -984,12 +1019,19 @@ function renderTips(tips, focusSite, injury, vsEasy) {
       if (!citeIds?.length) {
         throw new Error(`renderTips: tip "${tip.kind}" missing citeIds`);
       }
-      return `<li>
+      const choice = tipChoices[tip.kind];
+      const liClass =
+        choice === "take" ? " tip-taken" : choice === "skip" ? " tip-skipped" : "";
+      return `<li class="${liClass.trim()}" data-tip-kind="${tip.kind}">
             <span class="recipe-num">${i + 1}</span>
             <div>
               <strong>${tip.text}</strong>
               <span>${tip.why}${relief ? ` ${relief}` : ""}</span>
               <span class="tip-cite">Źródło: ${renderCiteLinks(citeIds)}</span>
+              <div class="tip-decide" role="group" aria-label="Decyzja: ${tip.text}">
+                <button type="button" class="tip-decide-btn take" data-tip-choice="take" data-tip-kind="${tip.kind}" aria-pressed="${choice === "take" ? "true" : "false"}">Wezmę</button>
+                <button type="button" class="tip-decide-btn skip" data-tip-choice="skip" data-tip-kind="${tip.kind}" aria-pressed="${choice === "skip" ? "true" : "false"}">Pomijam</button>
+              </div>
             </div>
           </li>`;
     })
@@ -1001,14 +1043,16 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Na następny trening weź punkt 1 (albo wszystkie).`
-      : `Ta okolica jest blisko easy. Poniżej lekkie korektury, jeśli chcesz jeszcze odciążyć ${accSite}.`;
+      ? `Twój najcięższy bieg był wyraźnie powyżej easy (${fmtPct(vsEasy)} dla ${forSite}). Oznacz Wezmę / Pomijam przy punktach poniżej.`
+      : `Ta okolica jest blisko easy. Oznacz Wezmę przy korekturach, które chcesz wypróbować, żeby odciążyć ${accSite}.`;
 
+  lastLeverTips = leverTips;
   lastRecipe = {
     injuryName: injury?.short || injury?.name || SITE_META[focusSite]?.label || "okolica",
     focusSite,
     vsEasy,
     intro,
+    leverObjs: leverTips.map((t) => ({ kind: t.kind, text: t.text, why: t.why })),
     levers: leverTips.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`),
     practice: injury?.tips || [],
   };
@@ -1018,13 +1062,51 @@ function renderTips(tips, focusSite, injury, vsEasy) {
       <h3>Przepis na następny bieg</h3>
       <p class="tips-intro">${intro}</p>
       <ul class="recipe-list">${leverItems}</ul>
-      <p class="trust-line">To propozycje dźwigni (tempo / teren / kroki / czas), nie plan leczenia. Możesz wybrać 1 rzecz i zobaczyć, jak się czujesz.</p>
+      <p class="trust-line">Propozycje, nie rozkaz. Wezmę i Pomijam są równie OK — wybór jest Twój (shared decision-making).</p>
     </div>
     <div class="tip-block">
       <h3>Przy tym bólu warto wiedzieć</h3>
       <ul class="tip-practice">${practice}</ul>
     </div>
     ${renderExercisePack(injury)}`;
+  renderTomorrowStrip();
+}
+
+function renderTomorrowStrip() {
+  const el = $("tomorrowStrip");
+  if (!el) return;
+  if (!lastRecipe?.leverObjs?.length) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  el.hidden = false;
+  const taken = lastRecipe.leverObjs.filter((t) => tipChoices[t.kind] === "take");
+  const skipped = lastRecipe.leverObjs.filter((t) => tipChoices[t.kind] === "skip");
+  const decided = Object.keys(tipChoices).length;
+  if (!decided) {
+    el.innerHTML = `<p class="tomorrow-empty">Oznacz tipy: <strong>Wezmę</strong> albo <strong>Pomijam</strong> — wtedy tu zobaczysz jutrzejszy plan do skopiowania.</p>`;
+    return;
+  }
+  if (!taken.length) {
+    el.innerHTML = `
+      <h4>Na jutro: bez nowych dźwigni</h4>
+      <p>Wszystkie tipy pominięte. Zostań blisko easy albo wróć i oznacz Wezmę przy jednej rzeczy.</p>
+      ${
+        skipped.length
+          ? `<p class="tomorrow-skipped">Pominięte: ${skipped.map((t) => t.text).join(" · ")}</p>`
+          : ""
+      }`;
+    return;
+  }
+  el.innerHTML = `
+    <h4>Na jutro biorę</h4>
+    <ol>${taken.map((t) => `<li><strong>${t.text}</strong></li>`).join("")}</ol>
+    ${
+      skipped.length
+        ? `<p class="tomorrow-skipped">Pomijam: ${skipped.map((t) => t.text).join(" · ")}</p>`
+        : ""
+    }`;
 }
 
 function renderBsiRtr(injury) {
@@ -1066,15 +1148,27 @@ function renderBsiRtr(injury) {
 
 function buildRecipePlainText() {
   if (!lastRecipe) return "";
+  const levers = lastRecipe.leverObjs || [];
+  const taken = levers.filter((t) => tipChoices[t.kind] === "take");
+  const skipped = levers.filter((t) => tipChoices[t.kind] === "skip");
+  const decided = Object.keys(tipChoices).length;
+  const leverLines = decided
+    ? taken.length
+      ? taken.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`)
+      : ["(brak — wszystkie tipy pominięte; zostań blisko easy)"]
+    : lastRecipe.levers;
   const lines = [
     `TissueLoad — przepis (${lastRecipe.injuryName})`,
     `vs easy: ${fmtPct(lastRecipe.vsEasy)}`,
     "",
     lastRecipe.intro,
     "",
-    "Na następny trening:",
-    ...lastRecipe.levers,
+    decided ? "Na jutro biorę:" : "Na następny trening:",
+    ...leverLines,
   ];
+  if (decided && skipped.length) {
+    lines.push("", "Pomijam:", ...skipped.map((t) => `• ${t.text}`));
+  }
   if (lastRecipe.practice.length) {
     lines.push("", "Przy tym bólu:", ...lastRecipe.practice.map((t) => `• ${t}`));
   }
@@ -1743,6 +1837,14 @@ async function main() {
   });
 
   document.body.addEventListener("click", (ev) => {
+    const bodyRegionBtn = ev.target.closest("[data-body-region]");
+    if (bodyRegionBtn) {
+      selectRegion(bodyRegionBtn.dataset.bodyRegion);
+      showAllSites = false;
+      playManual = false;
+      redraw();
+      return;
+    }
     const regionBtn = ev.target.closest("[data-region]");
     if (regionBtn) {
       selectRegion(regionBtn.dataset.region);
@@ -1757,6 +1859,43 @@ async function main() {
       showAllSites = false;
       playManual = false;
       redraw();
+      return;
+    }
+    const tipChoiceBtn = ev.target.closest("[data-tip-choice][data-tip-kind]");
+    if (tipChoiceBtn) {
+      const kind = tipChoiceBtn.dataset.tipKind;
+      const choice = tipChoiceBtn.dataset.tipChoice;
+      if (tipChoices[kind] === choice) delete tipChoices[kind];
+      else tipChoices[kind] = choice;
+      if (lastRecipe && lastLeverTips.length) {
+        renderTips(
+          lastLeverTips,
+          lastRecipe.focusSite,
+          injuryById($("focus").value),
+          lastRecipe.vsEasy
+        );
+        const snap = $("snapshot");
+        if (snap) {
+          const takenCount = Object.values(tipChoices).filter((c) => c === "take").length;
+          const meta = snap.querySelector(".snapshot-meta");
+          if (meta) {
+            meta.querySelectorAll(".snapshot-chip.tip-live").forEach((n) => n.remove());
+            if (takenCount) {
+              const chip = document.createElement("span");
+              chip.className = "snapshot-chip tip-live";
+              chip.textContent = `biorę ${takenCount}`;
+              meta.append(chip);
+            }
+          }
+          const p = snap.querySelector("h3 + p");
+          if (p) {
+            p.textContent =
+              takenCount > 0
+                ? `Na jutro oznaczyłeś ${takenCount} ${takenCount === 1 ? "rzecz" : "rzeczy"}. Reszta tipów: Wezmę albo Pomijam — poniżej.`
+                : `Poniżej tipy. Oznacz Wezmę / Pomijam — wtedy powstanie plan „na jutro”.`;
+          }
+        }
+      }
       return;
     }
     const removeBtn = ev.target.closest("[data-remove-run]");
@@ -1885,8 +2024,36 @@ async function main() {
     }
   });
 
+  initFlowProgressSpy();
+  syncBodyMap();
   renderRuns(true);
   redraw();
+}
+
+function initFlowProgressSpy() {
+  const nav = $("flowProgress");
+  if (!nav || typeof IntersectionObserver !== "function") return;
+  const links = [...nav.querySelectorAll("a[href^='#']")];
+  if (!links.length) return;
+  const sections = links
+    .map((a) => document.getElementById(a.getAttribute("href").slice(1)))
+    .filter(Boolean);
+  const setActive = (id) => {
+    links.forEach((a) => {
+      a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+    });
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible[0]) setActive(visible[0].target.id);
+    },
+    { rootMargin: "-18% 0px -52% 0px", threshold: [0.12, 0.35, 0.6] }
+  );
+  sections.forEach((s) => io.observe(s));
+  setActive(sections[0]?.id || "step-pain");
 }
 
 main().catch(showBootError);
