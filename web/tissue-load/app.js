@@ -928,7 +928,7 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
       <span class="snapshot-chip">${injuryName}</span>
       <span class="snapshot-chip">względem easy ${fmtPct(vsEasy)}</span>
       <span class="snapshot-chip">po zmianach ${fmtPct(vsSuggest)}</span>
-      ${takenCount ? `<span class="snapshot-chip">biorę ${takenCount}</span>` : ""}
+      ${takenCount ? `<span class="snapshot-chip">w planie ${takenCount}</span>` : ""}
     </div>`;
 }
 
