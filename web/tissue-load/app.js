@@ -40,7 +40,8 @@ function validateAllCitations() {
 }
 
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
-const STORAGE_KEY = "tissueload.you.v2";
+const STORAGE_KEY = "tissueload.session.v3";
+const STORAGE_KEY_LEGACY = "tissueload.you.v2";
 const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 const $ = (id) => document.getElementById(id);
 
@@ -51,6 +52,10 @@ let runs = [
   { key: "r1", title: "Dzisiejszy / ostatni", pace: 5.0, grade: 0, cad: 0, dur: 45 },
 ];
 let heaviestRunKey = "r1";
+/** Plain-language reason the heaviest run was selected. */
+let lastHeaviestWhy = "";
+/** Snapshot for physio export (set each redraw). */
+let lastExportCtx = null;
 /** When true, step-5 B sliders are user-owned (not overwritten by auto tips). */
 let playManual = false;
 let lastSuggestedRun = null;
@@ -64,6 +69,8 @@ let lastLeverTips = [];
 /** Anatomical map view: anterior | posterior (CC0 anatomapa / gganatogram). */
 let bodyMapView = "anterior";
 let bodyMapReady = false;
+/** Suppress session banner after user dismisses or clears. */
+let sessionBannerDismissed = false;
 
 /** Map TissueLoad region (+ optional injury) → anatomapa SVG path ids. */
 const ANAT_REGION_IDS = {
@@ -585,35 +592,232 @@ function readYou() {
   };
 }
 
-function saveYou() {
+function applyYouFields(y) {
+  if (!y || typeof y !== "object") return;
+  if (y.easyPace) $("easyPace").value = y.easyPace;
+  if (y.prefCad) $("prefCad").value = y.prefCad;
+  if (y.massKg) $("massKg").value = y.massKg;
+  if (y.surface) $("surface").value = y.surface;
+  if (y.durA) $("durA").value = y.durA;
+  if (y.durB) $("durB").value = y.durB;
+  if (y.kmWeek) $("kmWeek").value = y.kmWeek;
+  if (y.painNow) $("painNow").value = y.painNow;
+  if (y.hard14 != null) $("hard14").value = y.hard14;
+  if (y.strength14 != null) $("strength14").value = y.strength14;
+  if (y.sleepBand) $("sleepBand").value = y.sleepBand;
+  if (y.restDays != null) $("restDays").value = y.restDays;
+}
+
+function sanitizeRuns(rawRuns) {
+  if (!Array.isArray(rawRuns) || !rawRuns.length) return null;
+  const next = rawRuns.slice(0, 3).map((r, i) => ({
+    key: `r${i + 1}`,
+    title:
+      typeof r?.title === "string" && r.title.trim()
+        ? r.title.trim().slice(0, 48)
+        : i === 0
+          ? "Dzisiejszy / ostatni"
+          : `Bieg ${i + 1}`,
+    pace: Number.isFinite(Number(r?.pace)) ? clamp(Number(r.pace), 3.3, 7.0) : 5.0,
+    grade: Number.isFinite(Number(r?.grade)) ? clamp(Number(r.grade), -6, 6) : 0,
+    cad: Number.isFinite(Number(r?.cad)) ? clamp(Number(r.cad), -10, 15) : 0,
+    dur: Number.isFinite(Number(r?.dur)) ? clamp(Number(r.dur), 20, 150) : 45,
+  }));
+  return next.length ? next : null;
+}
+
+function saveSession() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(readYou()));
+    const payload = {
+      version: 3,
+      savedAt: Date.now(),
+      you: readYou(),
+      focus: $("focus")?.value || "",
+      runs,
+      tipChoices,
+      tipChoiceScope,
+      bodyMapView,
+      activeRegion,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
     /* ignore */
   }
 }
 
-function loadYou() {
+/** @deprecated name kept as alias — redraw still calls saveYou() */
+function saveYou() {
+  saveSession();
+}
+
+/**
+ * Load v3 session or legacy you-only blob.
+ * @returns {{ restored: boolean, fromLegacy: boolean, savedAt: number|null }}
+ */
+function loadSession() {
   try {
-    const raw =
-      localStorage.getItem(STORAGE_KEY) || localStorage.getItem("tissueload.you.v1");
-    if (!raw) return;
-    const y = JSON.parse(raw);
-    if (y.easyPace) $("easyPace").value = y.easyPace;
-    if (y.prefCad) $("prefCad").value = y.prefCad;
-    if (y.massKg) $("massKg").value = y.massKg;
-    if (y.surface) $("surface").value = y.surface;
-    if (y.durA) $("durA").value = y.durA;
-    if (y.durB) $("durB").value = y.durB;
-    if (y.kmWeek) $("kmWeek").value = y.kmWeek;
-    if (y.painNow) $("painNow").value = y.painNow;
-    if (y.hard14 != null) $("hard14").value = y.hard14;
-    if (y.strength14 != null) $("strength14").value = y.strength14;
-    if (y.sleepBand) $("sleepBand").value = y.sleepBand;
-    if (y.restDays != null) $("restDays").value = y.restDays;
+    const v3raw = localStorage.getItem(STORAGE_KEY);
+    if (v3raw) {
+      const data = JSON.parse(v3raw);
+      applyYouFields(data.you);
+      if (data.focus && injuryById(data.focus)) $("focus").value = data.focus;
+      const nextRuns = sanitizeRuns(data.runs);
+      if (nextRuns) {
+        runs = nextRuns;
+        heaviestRunKey = runs[0].key;
+      }
+      if (data.tipChoices && typeof data.tipChoices === "object") {
+        tipChoices = { ...data.tipChoices };
+      }
+      if (typeof data.tipChoiceScope === "string") tipChoiceScope = data.tipChoiceScope;
+      if (data.bodyMapView === "posterior" || data.bodyMapView === "anterior") {
+        bodyMapView = data.bodyMapView;
+      }
+      if (data.activeRegion && REGIONS.some((r) => r.id === data.activeRegion)) {
+        activeRegion = data.activeRegion;
+      }
+      return {
+        restored: true,
+        fromLegacy: false,
+        savedAt: Number(data.savedAt) || null,
+      };
+    }
+    const legacy =
+      localStorage.getItem(STORAGE_KEY_LEGACY) || localStorage.getItem("tissueload.you.v1");
+    if (!legacy) return { restored: false, fromLegacy: false, savedAt: null };
+    applyYouFields(JSON.parse(legacy));
+    return { restored: true, fromLegacy: true, savedAt: null };
+  } catch {
+    return { restored: false, fromLegacy: false, savedAt: null };
+  }
+}
+
+function loadYou() {
+  return loadSession();
+}
+
+function clearSessionStorage() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY_LEGACY);
+    localStorage.removeItem("tissueload.you.v1");
   } catch {
     /* ignore */
   }
+}
+
+function formatSessionAge(savedAt) {
+  if (!savedAt) return "";
+  const mins = Math.round((Date.now() - savedAt) / 60000);
+  if (mins < 2) return "przed chwilą";
+  if (mins < 60) return `${mins} min temu`;
+  const hours = Math.round(mins / 60);
+  if (hours < 36) return `${hours} godz. temu`;
+  const days = Math.round(hours / 24);
+  return `${days} dni temu`;
+}
+
+function showSessionBanner(meta) {
+  const banner = $("sessionBanner");
+  const text = $("sessionBannerText");
+  if (!banner || !text || sessionBannerDismissed) return;
+  const age = formatSessionAge(meta.savedAt);
+  text.textContent = meta.fromLegacy
+    ? "Przywrócono Twoje spokojne tempo i ustawienia z poprzedniej wizyty."
+    : age
+      ? `Przywrócono poprzednią sesję (${age}): ból, biegi i oznaczone zmiany.`
+      : "Przywrócono poprzednią sesję: ból, biegi i oznaczone zmiany.";
+  banner.hidden = false;
+}
+
+function hideSessionBanner() {
+  const banner = $("sessionBanner");
+  if (banner) banner.hidden = true;
+  sessionBannerDismissed = true;
+}
+
+function resetToDefaults() {
+  clearSessionStorage();
+  tipChoices = {};
+  tipChoiceScope = "";
+  playManual = false;
+  lastRecipe = null;
+  lastExportCtx = null;
+  lastHeaviestWhy = "";
+  lastSuggestedRun = null;
+  bodyMapView = "anterior";
+  activeRegion = "knee";
+  runs = [{ key: "r1", title: "Dzisiejszy / ostatni", pace: 5.0, grade: 0, cad: 0, dur: 45 }];
+  heaviestRunKey = "r1";
+  lastRunsStructure = "";
+  if ($("focus")) $("focus").value = "pfps";
+  if ($("easyPace")) $("easyPace").value = "5.2";
+  if ($("prefCad")) $("prefCad").value = "170";
+  if ($("massKg")) $("massKg").value = "70";
+  if ($("surface")) $("surface").value = "road";
+  if ($("kmWeek")) $("kmWeek").value = "similar";
+  if ($("painNow")) $("painNow").value = "none";
+  if ($("hard14")) $("hard14").value = "1";
+  if ($("strength14")) $("strength14").value = "1";
+  if ($("sleepBand")) $("sleepBand").value = "7_8";
+  if ($("restDays")) $("restDays").value = "2";
+}
+
+function applyExampleScenario() {
+  hideSessionBanner();
+  tipChoices = {};
+  tipChoiceScope = "";
+  playManual = false;
+  lastRecipe = null;
+  activeRegion = "knee";
+  bodyMapView = "anterior";
+  if ($("focus")) $("focus").value = "pfps";
+  if ($("easyPace")) $("easyPace").value = "5.3";
+  if ($("prefCad")) $("prefCad").value = "168";
+  if ($("massKg")) $("massKg").value = "72";
+  if ($("surface")) $("surface").value = "road";
+  if ($("kmWeek")) $("kmWeek").value = "up_10_20";
+  if ($("painNow")) $("painNow").value = "during";
+  if ($("hard14")) $("hard14").value = "2";
+  if ($("strength14")) $("strength14").value = "0";
+  if ($("sleepBand")) $("sleepBand").value = "6_7";
+  if ($("restDays")) $("restDays").value = "1";
+  runs = [
+    {
+      key: "r1",
+      title: "Wczorajszy zbieg",
+      pace: 4.7,
+      grade: -2.5,
+      cad: -2,
+      dur: 48,
+    },
+    {
+      key: "r2",
+      title: "Spokojny w tygodniu",
+      pace: 5.4,
+      grade: 0,
+      cad: 0,
+      dur: 40,
+    },
+  ];
+  heaviestRunKey = "r1";
+  lastRunsStructure = "";
+}
+
+function explainHeaviestRun(run, you) {
+  if (!run || !you) return "Wybrany jako najmocniejszy spośród wpisanych biegów.";
+  const bits = [];
+  if (run.pace <= you.easyPace - 0.2) {
+    bits.push(`szybsze tempo (${formatPace(run.pace)} vs spokojne ${formatPace(you.easyPace)})`);
+  }
+  if (run.grade <= -1.5) bits.push(`zbieg ${Number(run.grade).toFixed(1)}°`);
+  else if (run.grade >= 1.5) bits.push(`podbieg ${Number(run.grade).toFixed(1)}°`);
+  if (run.dur >= 70) bits.push(`dłuższy czas (${run.dur} min)`);
+  if (run.cad <= -3) bits.push("niższa kadencja niż zwykle");
+  if (!bits.length) {
+    return "Najwyższe oszacowane obciążenie spośród wpisanych biegów (przy tej okolicy).";
+  }
+  return `Dlaczego ten: ${bits.join(", ")}.`;
 }
 
 function readScenario(prefix) {
@@ -1351,6 +1555,120 @@ async function copyRecipeText() {
   }
 }
 
+function buildPhysioPlainText() {
+  const ctx = lastExportCtx;
+  const recipe = lastRecipe;
+  if (!ctx && !recipe) return "";
+  const you = ctx?.you || readYou();
+  const injury = ctx?.injury || (recipe ? injuryById($("focus")?.value) : null);
+  const heavy = ctx?.heaviest || runs.find((r) => r.key === heaviestRunKey) || runs[0];
+  const vsEasy = ctx?.vsEasy ?? recipe?.vsEasy ?? 0;
+  const levers = recipe?.leverObjs || [];
+  const taken = levers.filter((t) => tipChoices[t.kind] === "take");
+  const skipped = levers.filter((t) => tipChoices[t.kind] === "skip");
+  const pack = exercisePackFor(injury?.id);
+  const sourceLine =
+    injury?.sources ||
+    (injury?.sourceIds?.length
+      ? injury.sourceIds.map((id) => citation(id).short).join(" · ")
+      : "");
+
+  const painLabels = {
+    none: "bez bólu w trakcie",
+    warmup: "ból na rozgrzewce, potem lżej",
+    during: "ból w trakcie biegu",
+    after: "ból głównie po biegu",
+  };
+  const kmLabels = {
+    down: "mniej km niż zwykle",
+    similar: "podobna objętość",
+    up_10_20: "lekki wzrost km (+10–20%)",
+    up_20_40: "większy wzrost km (+20–40%)",
+    up_40: "duży skok km (+40%+)",
+  };
+
+  const lines = [
+    "TissueLoad — notatka dla fizjoterapeuty",
+    "(edukacja / porównanie obciążenia, nie diagnoza)",
+    "",
+    `Okolica / wzorzec: ${injury?.name || injury?.short || "—"}`,
+    `Względem spokojnego tempa (easy): ${fmtPct(vsEasy)}`,
+    lastHeaviestWhy ? `Najmocniejszy bieg: ${lastHeaviestWhy}` : "",
+    "",
+    "Profil:",
+    `• Spokojne tempo: ${formatPace(you.easyPace)} /km`,
+    `• Kadencja zwykła: ${you.prefCad} kroków/min`,
+    `• Masa: ${you.massKg} kg · nawierzchnia: ${you.surface}`,
+    `• Objętość vs tydzień wcześniej: ${kmLabels[you.kmWeek] || you.kmWeek}`,
+    `• Ból teraz: ${painLabels[you.painNow] || you.painNow}`,
+    `• Treningi ostre / siła (14 dni): ${you.hard14} / ${you.strength14}`,
+    `• Sen: ${you.sleepBand} · dni odpoczynku/tyg.: ${you.restDays}`,
+    "",
+    "Wpisywane biegi:",
+    ...runs.map((r) => {
+      const mark = r.key === (heavy?.key || heaviestRunKey) ? " ★ najmocniejszy" : "";
+      return `• ${r.title}: ${formatPace(r.pace)} /km, ${Number(r.grade).toFixed(1)}°, kadencja ${r.cad >= 0 ? "+" : ""}${r.cad} vs zwykła, ${r.dur} min${mark}`;
+    }),
+  ].filter(Boolean);
+
+  if (levers.length) {
+    lines.push("", "Propozycje zmian z narzędzia:");
+    if (Object.keys(tipChoices).length) {
+      if (taken.length) {
+        lines.push("Biorę:", ...taken.map((t) => `• ${t.text} (${t.why})`));
+      }
+      if (skipped.length) {
+        lines.push("Pomijam:", ...skipped.map((t) => `• ${t.text}`));
+      }
+      if (!taken.length && !skipped.length) {
+        lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`));
+      }
+    } else {
+      lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`));
+    }
+  }
+
+  if (pack?.items?.length) {
+    lines.push("", `Ćwiczenia (pakiet: ${pack.title || injury?.id}):`);
+    pack.items.forEach((ex, i) => {
+      lines.push(`${i + 1}. ${ex.name} — ${ex.dose}. ${ex.cue}`);
+    });
+  }
+
+  if (sourceLine) {
+    lines.push("", `Źródła (skróty): ${sourceLine}`);
+  }
+  lines.push("", "Wygenerowano w TissueLoad · bushdev.tech/tissueload");
+  return lines.join("\n");
+}
+
+async function copyPhysioText() {
+  const text = buildPhysioPlainText();
+  const status = $("recipeCopyStatus");
+  if (!text) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Najpierw ustaw ból i biegi.";
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Notatka dla fizjoterapeuty skopiowana.";
+      window.setTimeout(() => {
+        status.hidden = true;
+      }, 3200);
+    }
+  } catch {
+    if (status) {
+      status.hidden = false;
+      status.textContent = text;
+    }
+  }
+}
+
 function renderExercisePack(injury) {
   const pack = exercisePackFor(injury?.id);
   if (!pack) {
@@ -1435,8 +1753,9 @@ function updateStickyOutcome({ injury, vsEasy, tipsCount }) {
   bar.hidden = nearResults;
 }
 
-function populateFocusSelect() {
+function populateFocusSelect(preferredId) {
   const sel = $("focus");
+  const keep = preferredId || sel.value || "pfps";
   sel.innerHTML = "";
   for (const inj of INJURIES) {
     const o = document.createElement("option");
@@ -1444,7 +1763,7 @@ function populateFocusSelect() {
     o.textContent = inj.name;
     sel.append(o);
   }
-  sel.value = "pfps";
+  sel.value = injuryById(keep) ? keep : "pfps";
 }
 
 function runScenario(run) {
@@ -1487,17 +1806,27 @@ function syncHeaviestBadges() {
     const key = card.dataset.runKey;
     const isHeavy = key === heaviestRunKey;
     card.classList.toggle("heaviest", isHeavy);
-    const badge = card.querySelector(".run-badge");
-    if (isHeavy && !badge) {
-      const slot = card.querySelector(".run-card-head > div");
-      if (slot) {
-        const el = document.createElement("div");
-        el.className = "run-badge";
-        el.textContent = "Najmocniejszy dla wybranej okolicy";
-        slot.append(el);
+    const slot = card.querySelector(".run-card-head > div");
+    let badge = card.querySelector(".run-badge");
+    let why = card.querySelector(".run-why");
+    if (isHeavy) {
+      if (!badge && slot) {
+        badge = document.createElement("div");
+        badge.className = "run-badge";
+        badge.textContent = "Najmocniejszy dla wybranej okolicy";
+        slot.append(badge);
       }
-    } else if (!isHeavy && badge) {
-      badge.remove();
+      if (lastHeaviestWhy) {
+        if (!why && slot) {
+          why = document.createElement("p");
+          why.className = "run-why";
+          slot.append(why);
+        }
+        if (why) why.textContent = lastHeaviestWhy;
+      }
+    } else {
+      badge?.remove();
+      why?.remove();
     }
   });
 }
@@ -1522,11 +1851,16 @@ function renderRuns(force = false) {
     card.className = `run-card${run.key === heaviestRunKey ? " heaviest" : ""}`;
     card.dataset.runKey = run.key;
     const canRemove = runs.length > 1;
+    const whyHtml =
+      run.key === heaviestRunKey && lastHeaviestWhy
+        ? `<p class="run-why">${lastHeaviestWhy}</p>`
+        : "";
     card.innerHTML = `
       <div class="run-card-head">
         <div>
           <strong>${run.title}</strong>
           ${run.key === heaviestRunKey ? '<div class="run-badge">Najmocniejszy dla wybranej okolicy</div>' : ""}
+          ${whyHtml}
         </div>
         ${canRemove ? `<button type="button" class="remove-run" data-remove-run="${run.key}">Usuń</button>` : ""}
       </div>
@@ -1772,9 +2106,14 @@ async function main() {
   }
   status.textContent = bits.join(" · ");
 
-  loadYou();
   populateFocusSelect();
-  applyShareParams(parseShareParams());
+  const shared = applyShareParams(parseShareParams());
+  let sessionMeta = { restored: false, fromLegacy: false, savedAt: null };
+  if (!shared) {
+    sessionMeta = loadSession();
+  }
+  // Re-fill options without wiping focus restored from share/session.
+  populateFocusSelect($("focus")?.value);
 
   const estimateRaw = (scenario) => {
     const backend = $("backend").value;
@@ -1834,6 +2173,7 @@ async function main() {
       renderBridge(injury, focusSite);
 
       const heaviest = pickHeaviestRun(estimateRaw, personalRef, focusSite);
+      lastHeaviestWhy = explainHeaviestRun(heaviest, you);
       writeLegacyFromRun(heaviest, "A");
 
       const a = runScenario(heaviest);
@@ -1926,6 +2266,7 @@ async function main() {
         vsEasy,
         tipsCount: tips.length || 1,
       });
+      lastExportCtx = { you, injury, heaviest, vsEasy, focusSite };
       writeShareHash();
     } catch (err) {
       showBootError(err);
@@ -2155,6 +2496,29 @@ async function main() {
   $("copyRecipe")?.addEventListener("click", () => {
     copyRecipeText();
   });
+  $("copyPhysio")?.addEventListener("click", () => {
+    copyPhysioText();
+  });
+  $("loadExample")?.addEventListener("click", () => {
+    applyExampleScenario();
+    populateFocusSelect("pfps");
+    loadAnatBodyMap(bodyMapView);
+    renderRuns(true);
+    redraw();
+    $("results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("sessionKeep")?.addEventListener("click", () => {
+    hideSessionBanner();
+  });
+  $("sessionClear")?.addEventListener("click", () => {
+    resetToDefaults();
+    hideSessionBanner();
+    populateFocusSelect("pfps");
+    loadAnatBodyMap(bodyMapView);
+    renderRuns(true);
+    redraw();
+    $("step-pain")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   window.addEventListener(
     "scroll",
@@ -2192,6 +2556,9 @@ async function main() {
   loadAnatBodyMap(bodyMapView);
   renderRuns(true);
   redraw();
+  if (sessionMeta.restored && !shared) {
+    showSessionBanner(sessionMeta);
+  }
 }
 
 function initFlowProgressSpy() {

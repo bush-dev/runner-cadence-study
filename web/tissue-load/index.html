@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261122e" />
+    <link rel="stylesheet" href="./styles.css?v=20261123a" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
@@ -41,7 +41,20 @@
             <span>tekst dla siebie albo fizjoterapeuty</span>
           </div>
         </div>
+        <div class="hero-actions">
+          <button type="button" id="loadExample" class="recipe-btn recipe-btn-ghost">
+            Pokaż przykład (ból przodu kolana)
+          </button>
+        </div>
       </header>
+
+      <div class="session-banner" id="sessionBanner" hidden>
+        <p id="sessionBannerText">Przywrócono Twoją poprzednią sesję.</p>
+        <div class="session-banner-actions">
+          <button type="button" id="sessionKeep" class="recipe-btn recipe-btn-primary">Zostaw</button>
+          <button type="button" id="sessionClear" class="recipe-btn recipe-btn-ghost">Zacznij od nowa</button>
+        </div>
+      </div>
 
       <nav class="flow-progress" id="flowProgress" aria-label="Postęp">
         <a href="#step-pain">1. Ból</a>
@@ -262,6 +275,9 @@
               </span>
               Kopiuj link
             </button>
+            <button type="button" id="copyPhysio" class="recipe-btn recipe-btn-ghost">
+              Kopiuj dla fizjoterapeuty
+            </button>
             <p class="share-status" id="recipeCopyStatus" hidden></p>
           </div>
         </aside>
@@ -406,6 +422,6 @@
         <p class="status" id="status">Ładowanie…</p>
       </footer>
     </main>
-    <script type="module" src="./app.js?v=20261122e"></script>
+    <script type="module" src="./app.js?v=20261123a"></script>
   </body>
 </html>
