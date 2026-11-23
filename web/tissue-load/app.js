@@ -904,11 +904,17 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
   let next;
   if (tipsCount > 0) {
     if (takenCount > 0) {
-      next = `Na jutro wybrałeś ${takenCount} ${takenCount === 1 ? "zmianę" : "zmiany"}. Resztę możesz przyjąć albo pominąć poniżej.`;
+      next = `Na jutro wybrałeś ${takenCount === 1 ? "1 zmianę" : tipCountLabel(takenCount)}. Resztę możesz przyjąć albo pominąć poniżej.`;
     } else if (vsSuggest < -3) {
-      next = `Poniżej masz ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej. Oznacz, co chcesz wypróbować.`;
+      next =
+        tipsCount === 1
+          ? `Poniżej jedna zmiana. Po niej ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — oznacz, czy bierzesz.`
+          : `Poniżej ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — oznacz, co bierzesz.`;
     } else {
-      next = `Poniżej ${tipCountLabel(tipsCount)}. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`;
+      next =
+        tipsCount === 1
+          ? `Poniżej jedna zmiana. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`
+          : `Poniżej ${tipCountLabel(tipsCount)}. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`;
     }
   } else {
     next = `Trzymaj podobnie jak spokojny bieg i uważaj na skok kilometrów w tygodniu.`;
@@ -1414,7 +1420,6 @@ function renderTips(tips, focusSite, injury, vsEasy) {
       <h3>Plan na następny bieg</h3>
       <p class="tips-intro">${intro}</p>
       <ul class="recipe-list">${leverItems}</ul>
-      <p class="trust-line">To propozycje, nie rozkaz. Możesz przyjąć albo pominąć każdą zmianę — decyzja należy do Ciebie.</p>
     </div>
     <div class="tip-block">
       <h3>Przy tym bólu warto wiedzieć</h3>
