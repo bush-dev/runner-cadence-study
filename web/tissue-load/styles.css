@@ -138,6 +138,118 @@ body {
   margin: 0.95rem 0 0;
 }
 
+.tomorrow-workout {
+  margin: 0.85rem 0 1.1rem;
+  padding: 1rem 1.05rem 1.1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(214, 255, 75, 0.42);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(214, 255, 75, 0.16), transparent 55%),
+    rgba(8, 12, 8, 0.55);
+}
+
+.tomorrow-workout[hidden] {
+  display: none;
+}
+
+.tomorrow-workout .tw-kicker {
+  margin: 0;
+  color: #d6ff4b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tomorrow-workout h3 {
+  margin: 0.25rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.tomorrow-workout .tw-lead {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.tw-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+@media (min-width: 640px) {
+  .tw-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tw-metric {
+  padding: 0.65rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(238, 243, 238, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tw-metric span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.7rem;
+  margin-bottom: 0.2rem;
+}
+
+.tw-metric strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.tw-metric em {
+  display: block;
+  margin-top: 0.2rem;
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.tw-metric.is-changed {
+  border-color: rgba(214, 255, 75, 0.4);
+  background: rgba(214, 255, 75, 0.08);
+}
+
+.tw-delta {
+  margin: 0.85rem 0 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.tw-changes {
+  margin: 0.55rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.tw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.95rem;
+}
+
 .session-banner {
   display: grid;
   gap: 0.65rem;

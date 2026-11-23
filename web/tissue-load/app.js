@@ -56,6 +56,8 @@ let heaviestRunKey = "r1";
 let lastHeaviestWhy = "";
 /** Snapshot for physio export (set each redraw). */
 let lastExportCtx = null;
+/** Last heaviest vs suggested pair for the tomorrow-workout card / share. */
+let lastWorkoutCtx = null;
 /** When true, step-5 B sliders are user-owned (not overwritten by auto tips). */
 let playManual = false;
 let lastSuggestedRun = null;
@@ -904,17 +906,11 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
   let next;
   if (tipsCount > 0) {
     if (takenCount > 0) {
-      next = `W planie na jutro: ${takenCount === 1 ? "1 zmiana" : tipCountLabel(takenCount)}. Skopiujesz go poniżej przyciskiem „Kopiuj plan”.`;
+      next = `W wiadomości zaznaczyłeś ${takenCount === 1 ? "1 zmianę" : tipCountLabel(takenCount)}. Trening na jutro jest poniżej — wyślij go sobie na telefon.`;
     } else if (vsSuggest < -3) {
-      next =
-        tipsCount === 1
-          ? `Poniżej jedna propozycja. Po niej ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — dodaj do planu albo odpuść.`
-          : `Poniżej ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — dodaj do planu to, co chcesz wypróbować.`;
+      next = `Niżej masz gotowy trening na jutro. Po zmianach ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej niż Twój najmocniejszy bieg.`;
     } else {
-      next =
-        tipsCount === 1
-          ? `Poniżej jedna propozycja. Dodaj ją do planu na jutro albo odpuść — wtedy możesz skopiować decyzję.`
-          : `Poniżej ${tipCountLabel(tipsCount)}. Dodaj do planu to, co chcesz wypróbować — potem skopiuj.`;
+      next = `Niżej masz gotowy trening na jutro (tempo, teren, kroki, czas). Wyślij go sobie — nie musisz nic kopiować ręcznie.`;
     }
   } else {
     next = `Trzymaj podobnie jak spokojny bieg i uważaj na skok kilometrów w tygodniu.`;
@@ -1408,8 +1404,8 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Twój najmocniejszy bieg był wyraźnie powyżej spokojnego tempa (${fmtPct(vsEasy)} dla ${forSite}).`
-      : `Ta okolica jest blisko spokojnego tempa. Propozycje poniżej mogą delikatnie odciążyć ${accSite}.`;
+      ? `Te zmiany układają trening powyżej. Najmocniejszy bieg był wyraźnie powyżej spokojnego tempa (${fmtPct(vsEasy)} dla ${forSite}).`
+      : `Te zmiany układają trening powyżej. Okolica blisko spokojnego tempa — korekta ma odciążyć ${accSite}.`;
 
   lastLeverTips = leverTips;
   lastRecipe = {
@@ -1424,9 +1420,9 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   mount.innerHTML = `
     <div class="tip-block recipe-card">
-      <h3>Propozycje na następny bieg</h3>
+      <h3>Skąd wzięły się te liczby</h3>
       <p class="tips-intro">${intro}</p>
-      <p class="tips-how">Przy każdej pozycji wybierz: <strong>Do planu na jutro</strong> albo <strong>Nie biorę</strong>. Od razu zbierze się lista do skopiowania. To nie przelicza ocen powyżej — tylko układa Twój checklist.</p>
+      <p class="tips-how">Trening „Jutro biegaj tak” już jest policzony. Tu tylko wyjaśnienie. Opcjonalnie zaznacz, co chcesz mieć w wiadomości do siebie.</p>
       <ul class="recipe-list">${leverItems}</ul>
     </div>
     <div class="tip-block">
@@ -1440,27 +1436,205 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
 function syncCopyRecipeLabel() {
   const btn = $("copyRecipe");
-  if (!btn) return;
-  const taken = Object.values(tipChoices).filter((c) => c === "take").length;
-  const label = btn.querySelector(".recipe-btn-label") || btn;
-  if (btn.querySelector(".recipe-btn-label")) {
-    btn.querySelector(".recipe-btn-label").textContent = taken
-      ? "Kopiuj mój plan"
-      : "Kopiuj plan";
-  } else {
-    // Keep icon; rewrite trailing text node if present
-    const nodes = [...btn.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE);
-    if (nodes.length) {
-      nodes[nodes.length - 1].textContent = taken ? " Kopiuj mój plan" : " Kopiuj plan";
+  const label = btn?.querySelector(".recipe-btn-label");
+  if (!label) return;
+  label.textContent = "Kopiuj tekst";
+}
+
+function gradeLabel(grade) {
+  const g = Number(grade);
+  if (g <= -1.5) return `zbieg ${g.toFixed(1)}°`;
+  if (g >= 1.5) return `podbieg ${g.toFixed(1)}°`;
+  return `płasko ${g.toFixed(1)}°`;
+}
+
+function cadLabel(cad) {
+  const c = Number(cad);
+  if (c === 0) return "jak zwykle";
+  return c > 0 ? `+${c} vs zwykle` : `${c} vs zwykle`;
+}
+
+function describeRunDiffs(from, to) {
+  if (!from || !to) return [];
+  const out = [];
+  if (Math.abs(to.pace - from.pace) >= 0.08) {
+    out.push(
+      to.pace > from.pace
+        ? `Wolniej: ${formatPace(to.pace)} /km (było ${formatPace(from.pace)})`
+        : `Szybciej: ${formatPace(to.pace)} /km (było ${formatPace(from.pace)})`
+    );
+  }
+  if (Math.abs(to.grade - from.grade) >= 0.5) {
+    out.push(`Teren: ${gradeLabel(to.grade)} (było ${gradeLabel(from.grade)})`);
+  }
+  if (Math.abs(to.cad - from.cad) >= 1) {
+    out.push(`Kadencja: ${cadLabel(to.cad)} (było ${cadLabel(from.cad)})`);
+  }
+  if (Math.abs(to.dur - from.dur) >= 5) {
+    out.push(
+      to.dur < from.dur
+        ? `Krócej: ${to.dur} min (było ${from.dur})`
+        : `Dłużej: ${to.dur} min (było ${from.dur})`
+    );
+  }
+  return out;
+}
+
+function renderTomorrowWorkout({ heaviest, suggested, tips, vsSuggest, injury, focusSite }) {
+  const el = $("tomorrowWorkout");
+  if (!el) return;
+  if (!suggested || !heaviest) {
+    el.hidden = true;
+    el.innerHTML = "";
+    lastWorkoutCtx = null;
+    return;
+  }
+  el.hidden = false;
+  const diffs = describeRunDiffs(heaviest, suggested);
+  const tipLines = (tips || []).slice(0, 3).map((t) => t.text);
+  const relief =
+    vsSuggest < -3
+      ? `Dla ${siteFor(focusSite)}: około ${Math.abs(vsSuggest).toFixed(0)}% lżej niż Twój najmocniejszy bieg.`
+      : `Blisko Twojego najmocniejszego biegu — to delikatna korekta, nie nowy plan treningowy.`;
+  const changed = {
+    pace: Math.abs(suggested.pace - heaviest.pace) >= 0.08,
+    grade: Math.abs(suggested.grade - heaviest.grade) >= 0.5,
+    cad: Math.abs(suggested.cad - heaviest.cad) >= 1,
+    dur: Math.abs(suggested.dur - heaviest.dur) >= 5,
+  };
+  lastWorkoutCtx = {
+    heaviest,
+    suggested,
+    tips: tipLines,
+    vsSuggest,
+    injuryName: injury?.short || injury?.name || "okolica",
+    focusSite,
+    relief,
+    diffs,
+  };
+
+  el.innerHTML = `
+    <p class="tw-kicker">Twój output</p>
+    <h3>Jutro biegaj tak</h3>
+    <p class="tw-lead">Gotowy trening pod ${injury?.short || injury?.name || "wybraną okolicę"} — nie checklista do zgadywania.</p>
+    <div class="tw-metrics">
+      <div class="tw-metric${changed.pace ? " is-changed" : ""}">
+        <span>Tempo</span>
+        <strong>${formatPace(suggested.pace)} /km</strong>
+        <em>${changed.pace ? `było ${formatPace(heaviest.pace)}` : "bez zmiany"}</em>
+      </div>
+      <div class="tw-metric${changed.grade ? " is-changed" : ""}">
+        <span>Teren</span>
+        <strong>${gradeLabel(suggested.grade)}</strong>
+        <em>${changed.grade ? `było ${gradeLabel(heaviest.grade)}` : "bez zmiany"}</em>
+      </div>
+      <div class="tw-metric${changed.cad ? " is-changed" : ""}">
+        <span>Kadencja</span>
+        <strong>${cadLabel(suggested.cad)}</strong>
+        <em>${changed.cad ? `było ${cadLabel(heaviest.cad)}` : "bez zmiany"}</em>
+      </div>
+      <div class="tw-metric${changed.dur ? " is-changed" : ""}">
+        <span>Czas</span>
+        <strong>${suggested.dur} min</strong>
+        <em>${changed.dur ? `było ${heaviest.dur} min` : "bez zmiany"}</em>
+      </div>
+    </div>
+    <p class="tw-delta">${relief}</p>
+    ${
+      diffs.length
+        ? `<ul class="tw-changes">${diffs.map((d) => `<li>${d}</li>`).join("")}</ul>`
+        : `<ul class="tw-changes"><li>Parametry jak w najmocniejszym biegu — pilnuj raczej objętości tygodnia.</li></ul>`
+    }
+    <div class="tw-actions">
+      <button type="button" class="recipe-btn recipe-btn-primary" data-share-tomorrow>Wyślij sobie plan</button>
+      <button type="button" class="recipe-btn recipe-btn-ghost" data-share-whatsapp>WhatsApp</button>
+    </div>`;
+}
+
+function buildTomorrowShareText() {
+  const ctx = lastWorkoutCtx;
+  if (!ctx?.suggested) return "";
+  const s = ctx.suggested;
+  const lines = [
+    `TissueLoad — trening na jutro (${ctx.injuryName})`,
+    `Tempo ${formatPace(s.pace)} /km · ${gradeLabel(s.grade)} · kadencja ${cadLabel(s.cad)} · ${s.dur} min`,
+    ctx.relief,
+  ];
+  if (ctx.diffs?.length) {
+    lines.push("", "Zmiany vs Twój najmocniejszy bieg:", ...ctx.diffs.map((d) => `• ${d}`));
+  }
+  if (ctx.tips?.length) {
+    lines.push("", "Skąd te liczby:", ...ctx.tips.map((t, i) => `${i + 1}. ${t}`));
+  }
+  const link = typeof location !== "undefined" ? `${location.origin}${location.pathname}${location.search}${location.hash}` : "";
+  if (link) lines.push("", link);
+  lines.push("", "Edukacja, nie diagnoza.");
+  return lines.join("\n");
+}
+
+async function shareTomorrowPlan({ whatsapp = false } = {}) {
+  const text = buildTomorrowShareText();
+  const status = $("recipeCopyStatus");
+  if (!text) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Najpierw ustaw ból i biegi — wtedy powstanie trening na jutro.";
+    }
+    return;
+  }
+  if (whatsapp) {
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Otwieram WhatsApp z gotową wiadomością.";
+      window.setTimeout(() => {
+        status.hidden = true;
+      }, 2800);
+    }
+    return;
+  }
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({
+        title: "TissueLoad — trening na jutro",
+        text,
+      });
+      if (status) {
+        status.hidden = false;
+        status.textContent = "Wysłane.";
+        window.setTimeout(() => {
+          status.hidden = true;
+        }, 2400);
+      }
+      return;
+    } catch (err) {
+      if (err?.name === "AbortError") return;
     }
   }
-  void label;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status) {
+      status.hidden = false;
+      status.textContent = "Brak systemowego udostępniania — skopiowałem plan. Wklej do SMS / Notatek.";
+      window.setTimeout(() => {
+        status.hidden = true;
+      }, 3600);
+    }
+  } catch {
+    if (status) {
+      status.hidden = false;
+      status.textContent = text;
+    }
+  }
 }
 
 function renderTomorrowStrip() {
   const el = $("tomorrowStrip");
   if (!el) return;
-  if (!lastRecipe?.leverObjs?.length) {
+  // Primary climax is #tomorrowWorkout; this strip only appears after optional tip picks.
+  const decided = Object.keys(tipChoices).length;
+  if (!lastRecipe?.leverObjs?.length || !decided) {
     el.hidden = true;
     el.innerHTML = "";
     return;
@@ -1468,35 +1642,25 @@ function renderTomorrowStrip() {
   el.hidden = false;
   const taken = lastRecipe.leverObjs.filter((t) => tipChoices[t.kind] === "take");
   const skipped = lastRecipe.leverObjs.filter((t) => tipChoices[t.kind] === "skip");
-  const decided = Object.keys(tipChoices).length;
-  if (!decided) {
-    el.innerHTML = `
-      <h4>Twój plan na jutro</h4>
-      <p class="tomorrow-empty">Jeszcze pusty. Przy propozycjach wyżej kliknij <strong>Do planu na jutro</strong> albo <strong>Nie biorę</strong> — ta lista zaktualizuje się od razu, potem możesz ją skopiować.</p>`;
-    return;
-  }
   if (!taken.length) {
     el.innerHTML = `
-      <h4>Twój plan na jutro</h4>
-      <p>Nic nie dodałeś — zostajesz przy spokojnym tempie / bez tych zmian.</p>
+      <h4>W wiadomości</h4>
+      <p>Nic nie zaznaczyłeś jako „do planu” — w share pójdzie sam trening z liczbami.</p>
       ${
         skipped.length
           ? `<p class="tomorrow-skipped">Odpuściłeś: ${skipped.map((t) => t.text).join(" · ")}</p>`
           : ""
-      }
-      <p class="tomorrow-action">Możesz wrócić i dodać jedną rzecz, albo skopiować tę decyzję poniżej.</p>`;
+      }`;
     return;
   }
   el.innerHTML = `
-    <h4>Twój plan na jutro</h4>
-    <p>To zrobisz następnym razem (do skopiowania / notatek):</p>
+    <h4>Dodatkowo w wiadomości</h4>
     <ol>${taken.map((t) => `<li><strong>${t.text}</strong></li>`).join("")}</ol>
     ${
       skipped.length
-        ? `<p class="tomorrow-skipped">Nie bierzesz: ${skipped.map((t) => t.text).join(" · ")}</p>`
+        ? `<p class="tomorrow-skipped">Bez: ${skipped.map((t) => t.text).join(" · ")}</p>`
         : ""
-    }
-    <p class="tomorrow-action">Dalej: przycisk <strong>Kopiuj mój plan</strong> albo <strong>Kopiuj dla fizjoterapeuty</strong>.</p>`;
+    }`;
 }
 
 function renderBsiRtr(injury) {
@@ -1537,32 +1701,23 @@ function renderBsiRtr(injury) {
 }
 
 function buildRecipePlainText() {
+  const workout = buildTomorrowShareText();
+  if (workout) return workout;
   if (!lastRecipe) return "";
   const levers = lastRecipe.leverObjs || [];
-  const taken = levers.filter((t) => tipChoices[t.kind] === "take");
-  const skipped = levers.filter((t) => tipChoices[t.kind] === "skip");
-  const decided = Object.keys(tipChoices).length;
-  const leverLines = decided
-    ? taken.length
-      ? taken.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`)
-      : ["(brak — nic nie dodałeś do planu; zostań blisko spokojnego tempa)"]
-    : lastRecipe.levers;
   const lines = [
     `TissueLoad — plan (${lastRecipe.injuryName})`,
     `względem spokojnego tempa: ${fmtPct(lastRecipe.vsEasy)}`,
     "",
     lastRecipe.intro,
     "",
-    decided ? "Plan na jutro:" : "Propozycje na następny trening:",
-    ...leverLines,
+    "Propozycje:",
+    ...lastRecipe.levers,
   ];
-  if (decided && skipped.length) {
-    lines.push("", "Nie biorę:", ...skipped.map((t) => `• ${t.text}`));
-  }
   if (lastRecipe.practice.length) {
     lines.push("", "Przy tym bólu:", ...lastRecipe.practice.map((t) => `• ${t}`));
   }
-  lines.push("", "To edukacja, nie diagnoza. bushdev.tech/tissueload");
+  lines.push("", "To edukacja, nie diagnoza.");
   return lines.join("\n");
 }
 
@@ -2274,6 +2429,21 @@ async function main() {
       });
       renderLoadMeter(vsEasy);
       renderPhysioCallout({ vsEasy, you, injury });
+      renderTomorrowWorkout({
+        heaviest,
+        suggested: playManual
+          ? {
+              pace: Number($("paceB").value),
+              grade: Number($("gradeB").value),
+              cad: Number($("cadB").value),
+              dur: Number($("durB").value),
+            }
+          : suggested,
+        tips,
+        vsSuggest,
+        injury,
+        focusSite,
+      });
       renderTips(tips, focusSite, injury, vsEasy);
       renderBsiRtr(injury);
       renderDeltaBoard({
@@ -2423,11 +2593,10 @@ async function main() {
           if (p) {
             p.textContent =
               takenCount > 0
-                ? `W planie na jutro: ${takenCount === 1 ? "1 zmiana" : tipCountLabel(takenCount)}. Skopiujesz go poniżej.`
-                : `Poniżej propozycje. Dodaj do planu albo odpuść — wtedy zbierze się lista do skopiowania.`;
+                ? `W wiadomości: ${takenCount === 1 ? "1 zmiana" : tipCountLabel(takenCount)}. Trening na jutro jest powyżej — wyślij go sobie.`
+                : `Trening na jutro jest gotowy powyżej. Tu tylko zaznaczasz, co ma wejść do wiadomości.`;
           }
         }
-        $("tomorrowStrip")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
       return;
     }
@@ -2535,8 +2704,23 @@ async function main() {
   $("copyRecipe")?.addEventListener("click", () => {
     copyRecipeText();
   });
+  $("shareTomorrow")?.addEventListener("click", () => {
+    shareTomorrowPlan();
+  });
+  $("shareWhatsApp")?.addEventListener("click", () => {
+    shareTomorrowPlan({ whatsapp: true });
+  });
   $("copyPhysio")?.addEventListener("click", () => {
     copyPhysioText();
+  });
+  document.body.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-share-tomorrow]")) {
+      shareTomorrowPlan();
+      return;
+    }
+    if (ev.target.closest("[data-share-whatsapp]")) {
+      shareTomorrowPlan({ whatsapp: true });
+    }
   });
   $("loadExample")?.addEventListener("click", () => {
     applyExampleScenario();
