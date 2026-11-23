@@ -904,17 +904,17 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
   let next;
   if (tipsCount > 0) {
     if (takenCount > 0) {
-      next = `Na jutro wybrałeś ${takenCount === 1 ? "1 zmianę" : tipCountLabel(takenCount)}. Resztę możesz przyjąć albo pominąć poniżej.`;
+      next = `W planie na jutro: ${takenCount === 1 ? "1 zmiana" : tipCountLabel(takenCount)}. Skopiujesz go poniżej przyciskiem „Kopiuj plan”.`;
     } else if (vsSuggest < -3) {
       next =
         tipsCount === 1
-          ? `Poniżej jedna zmiana. Po niej ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — oznacz, czy bierzesz.`
-          : `Poniżej ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — oznacz, co bierzesz.`;
+          ? `Poniżej jedna propozycja. Po niej ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — dodaj do planu albo odpuść.`
+          : `Poniżej ${tipCountLabel(tipsCount)}. Po nich ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej — dodaj do planu to, co chcesz wypróbować.`;
     } else {
       next =
         tipsCount === 1
-          ? `Poniżej jedna zmiana. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`
-          : `Poniżej ${tipCountLabel(tipsCount)}. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`;
+          ? `Poniżej jedna propozycja. Dodaj ją do planu na jutro albo odpuść — wtedy możesz skopiować decyzję.`
+          : `Poniżej ${tipCountLabel(tipsCount)}. Dodaj do planu to, co chcesz wypróbować — potem skopiuj.`;
     }
   } else {
     next = `Trzymaj podobnie jak spokojny bieg i uważaj na skok kilometrów w tygodniu.`;
@@ -1380,16 +1380,23 @@ function renderTips(tips, focusSite, injury, vsEasy) {
       const choice = tipChoices[tip.kind];
       const liClass =
         choice === "take" ? " tip-taken" : choice === "skip" ? " tip-skipped" : "";
+      const status =
+        choice === "take"
+          ? `<p class="tip-choice-status is-take">W planie na jutro. Skopiujesz całość poniżej.</p>`
+          : choice === "skip"
+            ? `<p class="tip-choice-status is-skip">Poza planem — nie trafi do skopiowanej listy.</p>`
+            : `<p class="tip-choice-status">Co z tym zrobisz następnym razem?</p>`;
       return `<li class="${liClass.trim()}" data-tip-kind="${tip.kind}">
             <span class="recipe-num">${i + 1}</span>
             <div>
               <strong>${tip.text}</strong>
               <span>${tip.why}${relief ? ` ${relief}` : ""}</span>
               <span class="tip-cite">Źródło: ${renderCiteLinks(citeIds)}</span>
-              <div class="tip-decide" role="group" aria-label="Decyzja: ${tip.text}">
-                <button type="button" class="tip-decide-btn take" data-tip-choice="take" data-tip-kind="${tip.kind}" aria-pressed="${choice === "take" ? "true" : "false"}">Biorę to</button>
-                <button type="button" class="tip-decide-btn skip" data-tip-choice="skip" data-tip-kind="${tip.kind}" aria-pressed="${choice === "skip" ? "true" : "false"}">Pominę</button>
+              <div class="tip-decide" role="group" aria-label="Do planu: ${tip.text}">
+                <button type="button" class="tip-decide-btn take" data-tip-choice="take" data-tip-kind="${tip.kind}" aria-pressed="${choice === "take" ? "true" : "false"}">Do planu na jutro</button>
+                <button type="button" class="tip-decide-btn skip" data-tip-choice="skip" data-tip-kind="${tip.kind}" aria-pressed="${choice === "skip" ? "true" : "false"}">Nie biorę</button>
               </div>
+              ${status}
             </div>
           </li>`;
     })
@@ -1401,8 +1408,8 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Twój najmocniejszy bieg był wyraźnie powyżej spokojnego tempa (${fmtPct(vsEasy)} dla ${forSite}). Przy punktach poniżej oznacz, co bierzesz, a co pomijasz.`
-      : `Ta okolica jest blisko spokojnego tempa. Oznacz „Biorę to” przy zmianach, które chcesz wypróbować, żeby odciążyć ${accSite}.`;
+      ? `Twój najmocniejszy bieg był wyraźnie powyżej spokojnego tempa (${fmtPct(vsEasy)} dla ${forSite}).`
+      : `Ta okolica jest blisko spokojnego tempa. Propozycje poniżej mogą delikatnie odciążyć ${accSite}.`;
 
   lastLeverTips = leverTips;
   lastRecipe = {
@@ -1417,8 +1424,9 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   mount.innerHTML = `
     <div class="tip-block recipe-card">
-      <h3>Plan na następny bieg</h3>
+      <h3>Propozycje na następny bieg</h3>
       <p class="tips-intro">${intro}</p>
+      <p class="tips-how">Przy każdej pozycji wybierz: <strong>Do planu na jutro</strong> albo <strong>Nie biorę</strong>. Od razu zbierze się lista do skopiowania. To nie przelicza ocen powyżej — tylko układa Twój checklist.</p>
       <ul class="recipe-list">${leverItems}</ul>
     </div>
     <div class="tip-block">
@@ -1427,6 +1435,26 @@ function renderTips(tips, focusSite, injury, vsEasy) {
     </div>
     ${renderExercisePack(injury)}`;
   renderTomorrowStrip();
+  syncCopyRecipeLabel();
+}
+
+function syncCopyRecipeLabel() {
+  const btn = $("copyRecipe");
+  if (!btn) return;
+  const taken = Object.values(tipChoices).filter((c) => c === "take").length;
+  const label = btn.querySelector(".recipe-btn-label") || btn;
+  if (btn.querySelector(".recipe-btn-label")) {
+    btn.querySelector(".recipe-btn-label").textContent = taken
+      ? "Kopiuj mój plan"
+      : "Kopiuj plan";
+  } else {
+    // Keep icon; rewrite trailing text node if present
+    const nodes = [...btn.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE);
+    if (nodes.length) {
+      nodes[nodes.length - 1].textContent = taken ? " Kopiuj mój plan" : " Kopiuj plan";
+    }
+  }
+  void label;
 }
 
 function renderTomorrowStrip() {
@@ -1442,28 +1470,33 @@ function renderTomorrowStrip() {
   const skipped = lastRecipe.leverObjs.filter((t) => tipChoices[t.kind] === "skip");
   const decided = Object.keys(tipChoices).length;
   if (!decided) {
-    el.innerHTML = `<p class="tomorrow-empty">Oznacz zmiany: <strong>Biorę to</strong> albo <strong>Pominę</strong> — wtedy tu zobaczysz plan na jutro do skopiowania.</p>`;
+    el.innerHTML = `
+      <h4>Twój plan na jutro</h4>
+      <p class="tomorrow-empty">Jeszcze pusty. Przy propozycjach wyżej kliknij <strong>Do planu na jutro</strong> albo <strong>Nie biorę</strong> — ta lista zaktualizuje się od razu, potem możesz ją skopiować.</p>`;
     return;
   }
   if (!taken.length) {
     el.innerHTML = `
-      <h4>Na jutro: bez nowych zmian</h4>
-      <p>Wszystkie propozycje pominięte. Zostań blisko spokojnego tempa albo wróć i oznacz „Biorę to” przy jednej rzeczy.</p>
+      <h4>Twój plan na jutro</h4>
+      <p>Nic nie dodałeś — zostajesz przy spokojnym tempie / bez tych zmian.</p>
       ${
         skipped.length
-          ? `<p class="tomorrow-skipped">Pominięte: ${skipped.map((t) => t.text).join(" · ")}</p>`
+          ? `<p class="tomorrow-skipped">Odpuściłeś: ${skipped.map((t) => t.text).join(" · ")}</p>`
           : ""
-      }`;
+      }
+      <p class="tomorrow-action">Możesz wrócić i dodać jedną rzecz, albo skopiować tę decyzję poniżej.</p>`;
     return;
   }
   el.innerHTML = `
-    <h4>Na jutro biorę</h4>
+    <h4>Twój plan na jutro</h4>
+    <p>To zrobisz następnym razem (do skopiowania / notatek):</p>
     <ol>${taken.map((t) => `<li><strong>${t.text}</strong></li>`).join("")}</ol>
     ${
       skipped.length
-        ? `<p class="tomorrow-skipped">Pomijam: ${skipped.map((t) => t.text).join(" · ")}</p>`
+        ? `<p class="tomorrow-skipped">Nie bierzesz: ${skipped.map((t) => t.text).join(" · ")}</p>`
         : ""
-    }`;
+    }
+    <p class="tomorrow-action">Dalej: przycisk <strong>Kopiuj mój plan</strong> albo <strong>Kopiuj dla fizjoterapeuty</strong>.</p>`;
 }
 
 function renderBsiRtr(injury) {
@@ -1512,7 +1545,7 @@ function buildRecipePlainText() {
   const leverLines = decided
     ? taken.length
       ? taken.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`)
-      : ["(brak — wszystkie propozycje pominięte; zostań blisko spokojnego tempa)"]
+      : ["(brak — nic nie dodałeś do planu; zostań blisko spokojnego tempa)"]
     : lastRecipe.levers;
   const lines = [
     `TissueLoad — plan (${lastRecipe.injuryName})`,
@@ -1520,11 +1553,11 @@ function buildRecipePlainText() {
     "",
     lastRecipe.intro,
     "",
-    decided ? "Na jutro biorę:" : "Na następny trening:",
+    decided ? "Plan na jutro:" : "Propozycje na następny trening:",
     ...leverLines,
   ];
   if (decided && skipped.length) {
-    lines.push("", "Pomijam:", ...skipped.map((t) => `• ${t.text}`));
+    lines.push("", "Nie biorę:", ...skipped.map((t) => `• ${t.text}`));
   }
   if (lastRecipe.practice.length) {
     lines.push("", "Przy tym bólu:", ...lastRecipe.practice.map((t) => `• ${t}`));
@@ -1547,7 +1580,7 @@ async function copyRecipeText() {
     await navigator.clipboard.writeText(text);
     if (status) {
       status.hidden = false;
-      status.textContent = "Plan skopiowany. Możesz wkleić do notatek albo wysłać fizjoterapeucie.";
+      status.textContent = "Plan skopiowany. Wklej do notatek albo wyślij sobie / fizjo.";
       window.setTimeout(() => {
         status.hidden = true;
       }, 3200);
@@ -1620,10 +1653,10 @@ function buildPhysioPlainText() {
     lines.push("", "Propozycje zmian z narzędzia:");
     if (Object.keys(tipChoices).length) {
       if (taken.length) {
-        lines.push("Biorę:", ...taken.map((t) => `• ${t.text} (${t.why})`));
+        lines.push("Plan na jutro:", ...taken.map((t) => `• ${t.text} (${t.why})`));
       }
       if (skipped.length) {
-        lines.push("Pomijam:", ...skipped.map((t) => `• ${t.text}`));
+        lines.push("Nie bierze:", ...skipped.map((t) => `• ${t.text}`));
       }
       if (!taken.length && !skipped.length) {
         lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`));
@@ -2382,7 +2415,7 @@ async function main() {
             if (takenCount) {
               const chip = document.createElement("span");
               chip.className = "snapshot-chip tip-live";
-              chip.textContent = `biorę ${takenCount}`;
+              chip.textContent = `w planie ${takenCount}`;
               meta.append(chip);
             }
           }
@@ -2390,10 +2423,11 @@ async function main() {
           if (p) {
             p.textContent =
               takenCount > 0
-                ? `Na jutro wybrałeś ${takenCount} ${takenCount === 1 ? "zmianę" : "zmiany"}. Resztę możesz przyjąć albo pominąć poniżej.`
-                : `Poniżej propozycje. Oznacz „Biorę to” albo „Pominę” — wtedy powstanie plan na jutro.`;
+                ? `W planie na jutro: ${takenCount === 1 ? "1 zmiana" : tipCountLabel(takenCount)}. Skopiujesz go poniżej.`
+                : `Poniżej propozycje. Dodaj do planu albo odpuść — wtedy zbierze się lista do skopiowania.`;
           }
         }
+        $("tomorrowStrip")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
       return;
     }

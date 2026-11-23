@@ -443,11 +443,42 @@ body {
   text-decoration-thickness: 1px;
 }
 
+.tips-how {
+  margin: 0.55rem 0 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(238, 243, 238, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.tips-how strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
 .tip-decide {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   margin-top: 0.55rem;
+}
+
+.tip-choice-status {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.tip-choice-status.is-take {
+  color: #d6ff4b;
+}
+
+.tip-choice-status.is-skip {
+  color: var(--muted);
 }
 
 .tip-decide-btn {
@@ -522,6 +553,13 @@ body {
   margin-top: 0.45rem !important;
   color: var(--muted) !important;
   font-size: 0.78rem !important;
+}
+
+.tomorrow-action {
+  margin-top: 0.55rem !important;
+  color: var(--ink) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600;
 }
 
 .trust-line {
