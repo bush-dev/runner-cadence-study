@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TissueLoad — easy vs Twoje biegi</title>
+    <title>TissueLoad: Twój bieg a spokojne tempo</title>
     <meta
       name="description"
-      content="Wpisz easy i niedawne biegi. Zobacz, co przeciąża okolicę bólu i co zmienić następnym razem. Edukacja, nie diagnoza."
+      content="Porównaj spokojne tempo z ostatnimi biegami. Zobacz, co mocniej obciąża bolące miejsce i co zmienić następnym razem. To edukacja, nie diagnoza."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,56 +14,132 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=20261123d" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
     <main class="shell">
       <header class="hero">
         <p class="brand">TissueLoad</p>
-        <h1>Sprawdź, czy Twoje biegi przeciążają to, co boli</h1>
+        <h1>Czy ostatni bieg mocniej obciążał to, co boli?</h1>
         <p class="lede">
-          Na końcu dostajesz trzy rzeczy: ile dzisiejsze / ostatnie biegi są cięższe od
-          <strong>easy</strong>, konkretne <strong>sugestie co zmienić</strong> oraz jak wyglądałoby
-          obciążenie, gdybyś je zastosował(a). To edukacja — nie diagnoza.
+          Podajesz miejsce bólu, swoje spokojne tempo (easy) i 1–3 biegi z zegarka. Dostajesz krótką
+          ocenę oraz <strong>konkretny plan na następny trening</strong>: tempo, teren, kroki i czas,
+          plus proste ćwiczenia. Bez konta. To edukacja, nie diagnoza.
         </p>
-        <ol class="hero-steps">
-          <li>Wybierz, gdzie boli</li>
-          <li>Ustaw swój easy</li>
-          <li>Wrzuć 1–3 niedawne biegi</li>
-          <li>Odczytaj wynik i gotowe poprawki</li>
-        </ol>
+        <div class="promise-strip" aria-label="Co dostajesz na końcu">
+          <div>
+            <strong>1. Ocena</strong>
+            <span>czy ten bieg mocniej obciążał to, co boli</span>
+          </div>
+          <div>
+            <strong>2. Trening na jutro</strong>
+            <span>konkretne tempo, teren, kroki i czas</span>
+          </div>
+          <div>
+            <strong>3. Wyślij sobie</strong>
+            <span>na telefon / WhatsApp — bez konta</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button type="button" id="loadExample" class="recipe-btn recipe-btn-ghost">
+            Pokaż przykład (ból przodu kolana)
+          </button>
+        </div>
       </header>
 
-      <section class="flow pick" aria-label="Wybór bólu">
+      <div class="session-banner" id="sessionBanner" hidden>
+        <p id="sessionBannerText">Przywrócono Twoją poprzednią sesję.</p>
+        <div class="session-banner-actions">
+          <button type="button" id="sessionKeep" class="recipe-btn recipe-btn-primary">Zostaw</button>
+          <button type="button" id="sessionClear" class="recipe-btn recipe-btn-ghost">Zacznij od nowa</button>
+        </div>
+      </div>
+
+      <nav class="flow-progress" id="flowProgress" aria-label="Postęp">
+        <a href="#step-pain">1. Ból</a>
+        <a href="#step-easy">2. Spokojne tempo</a>
+        <a href="#step-runs">3. Biegi</a>
+        <a href="#results">4. Wynik</a>
+      </nav>
+
+      <section class="flow pick" id="step-pain" aria-label="Wybór bólu">
         <div class="step-label">1 · Gdzie boli</div>
-        <h2>Wybierz okolicę</h2>
+        <h2>Wskaż okolicę</h2>
         <p class="step-help">
-          Reszta ekranu patrzy tylko na tę okolicę. Im precyzyjniej wskażesz ból, tym trafniejsze
-          sugestie.
+          Dotknij miejsce na mapie ciała albo wybierz je z listy. Dalej narzędzie liczy obciążenie
+          <strong>tylko dla tej okolicy</strong>.
         </p>
-        <div class="region-tabs" id="regionTabs" role="tablist" aria-label="Strefa ciała"></div>
-        <div class="pain-atlas" id="painChips" role="listbox" aria-label="Typowe bóle"></div>
-        <div class="bridge" id="bridge">—</div>
+        <div class="pain-picker">
+          <div class="body-map" id="bodyMap" data-active-region="knee" data-body-view="anterior" aria-label="Mapa anatomiczna">
+            <div class="body-figure-wrap">
+              <div class="body-view-toggle" role="group" aria-label="Widok ciała">
+                <button type="button" class="body-view-btn active" data-body-view="anterior" aria-pressed="true">Przód</button>
+                <button type="button" class="body-view-btn" data-body-view="posterior" aria-pressed="false">Tył</button>
+              </div>
+              <div class="body-figure" id="bodyFigure" aria-hidden="false">
+                <p class="body-figure-loading">Ładuję mapę anatomiczną…</p>
+              </div>
+              <p class="body-map-credit">
+                Uproszczona mapa ciała (darmowa licencja). Pomaga wskazać okolicę — to nie atlas medyczny.
+              </p>
+            </div>
+            <div class="body-legend" role="group" aria-label="Strefa ciała">
+              <button type="button" class="body-legend-btn" data-body-region="hip" aria-pressed="false">
+                <span class="body-legend-mark" aria-hidden="true"></span>
+                <span class="body-legend-copy">
+                  <strong>Biodro i udo</strong>
+                  <em>pośladki, przód i bok biodra, tył uda</em>
+                </span>
+              </button>
+              <button type="button" class="body-legend-btn" data-body-region="knee" aria-pressed="true">
+                <span class="body-legend-mark" aria-hidden="true"></span>
+                <span class="body-legend-copy">
+                  <strong>Kolano</strong>
+                  <em>przód, ścięgno pod rzepką, bok kolana</em>
+                </span>
+              </button>
+              <button type="button" class="body-legend-btn" data-body-region="lower" aria-pressed="false">
+                <span class="body-legend-mark" aria-hidden="true"></span>
+                <span class="body-legend-copy">
+                  <strong>Goleń i stopa</strong>
+                  <em>piszczel, ścięgno Achillesa, pięta, śródstopie</em>
+                </span>
+              </button>
+              <p class="body-tissue-note" id="bodyTissueNote">Podświetlone: kolano i dolna część uda.</p>
+            </div>
+          </div>
+          <div class="pain-picker-list">
+            <div class="region-tabs" id="regionTabs" hidden role="tablist" aria-label="Strefa ciała"></div>
+            <div class="pain-atlas" id="painChips" role="listbox" aria-label="Typowe bóle"></div>
+          </div>
+        </div>
+        <div class="bridge" id="bridge">…</div>
       </section>
 
-      <section class="flow you" aria-label="Twój easy">
-        <div class="step-label">2 · Twój easy</div>
-        <h2>Spokojny bieg odniesienia</h2>
+      <section class="flow you" id="step-easy" aria-label="Spokojne tempo">
+        <div class="step-label">2 · Spokojne tempo</div>
+        <h2>Twój spokojny bieg (easy)</h2>
         <p class="step-help">
-          <strong>Easy</strong> = tempo, przy którym możesz swobodnie rozmawiać — Twój „normalny
-          spokojny trening”, nie start i nie interwały. Na słupkach easy = <strong>1,0</strong>.
-          Wszystko powyżej oznacza ciężej niż easy.
+          <strong>Easy</strong> to tempo, przy którym swobodnie rozmawiasz. Nie start i nie „lekko za
+          mocno”. Na wyniku to tempo = <strong>1,0</strong>. Wyższa liczba oznacza mocniejsze
+          obciążenie wybranej okolicy.
         </p>
+        <div class="quick-pills" role="group" aria-label="Szybki wybór spokojnego tempa">
+          <button type="button" class="pill" data-easy-pace="5.5">ok. 5:30 /km (wolniej)</button>
+          <button type="button" class="pill" data-easy-pace="5.0">ok. 5:00 /km</button>
+          <button type="button" class="pill" data-easy-pace="4.5">ok. 4:30 /km (szybciej)</button>
+        </div>
         <div class="control-grid you-grid core-you">
           <label class="field">
             <span>Tempo easy <em id="easyPaceVal">5:18</em> /km</span>
             <input id="easyPace" type="range" min="4.0" max="7.0" step="0.05" value="5.3" />
+            <small class="field-hint">Średnie tempo z ostatnich spokojnych biegów</small>
           </label>
           <label class="field">
-            <span>Twoja zwykła kadencja <em id="prefCadVal">170</em> /min</span>
+            <span>Zwykła liczba kroków na minutę <em id="prefCadVal">170</em></span>
             <input id="prefCad" type="range" min="150" max="190" step="1" value="170" />
-            <small class="field-hint">Średnia z zegarka na spokojnym biegu</small>
+            <small class="field-hint">Z zegarka: średnia na spokojnym biegu</small>
           </label>
           <label class="field">
             <span>Masa <em id="massVal">70</em> kg</span>
@@ -79,9 +155,9 @@
           </label>
         </div>
         <details class="more-panel">
-          <summary>Opcjonalnie: tydzień i regeneracja</summary>
+          <summary>Opcjonalnie: tydzień, sen, regeneracja</summary>
           <p class="step-help">
-            Wpływa na indeks przeciążenia na dole — nie musisz tego wypełniać na start.
+            Dopiero wtedy pojawia się szerszy kontekst tygodnia. Na start możesz to pominąć.
           </p>
           <div class="control-grid you-grid">
             <label class="field">
@@ -91,7 +167,7 @@
                 <option value="similar" selected>podobnie</option>
                 <option value="up_10_20">+10–20%</option>
                 <option value="up_20_40">+20–40%</option>
-                <option value="up_40">+40% / chaos</option>
+                <option value="up_40">ponad +40% albo bardzo nierówno</option>
               </select>
             </label>
             <label class="field">
@@ -106,7 +182,7 @@
             <label class="field">
               <span>Ostre treningi w 2 tyg. <em id="hardVal">1</em></span>
               <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
-              <small class="field-hint">Interwały, tempo, starty — nie easy</small>
+              <small class="field-hint">Interwały, biegi tempowe, zawody — nie spokojne biegi</small>
             </label>
             <label class="field">
               <span>Ćwiczenia siłowe w 2 tyg. <em id="strengthVal">1</em></span>
@@ -130,26 +206,33 @@
         </details>
       </section>
 
-      <section class="flow runs" aria-label="Twoje biegi">
+      <section class="flow runs" id="step-runs" aria-label="Twoje biegi">
         <div class="step-label">3 · Twoje biegi</div>
-        <h2>Wrzuć 1–3 niedawne biegi</h2>
+        <h2>Ostatnie 1–3 biegi z zegarka</h2>
         <p class="step-help">
-          Zacznij od <strong>dzisiejszego</strong> albo ostatniego. Możesz dodać jeszcze dwa —
-          maszyna weźmie najcięższy pod kątem wybranej okolicy i z niego policzy sugestie.
+          Zacznij od <strong>ostatniego</strong> lub dzisiejszego biegu. Możesz dodać jeszcze dwa.
+          Narzędzie wybierze ten, który najmocniej obciążał wybraną okolicę, i na nim oprze plan.
         </p>
+        <div class="quick-pills" role="group" aria-label="Szybki start pierwszego biegu">
+          <button type="button" class="pill" data-run-preset="easyish">Jak spokojny bieg</button>
+          <button type="button" class="pill" data-run-preset="tempo">Szybszy / ostrzejszy</button>
+          <button type="button" class="pill" data-run-preset="downhill">Ze zbiegiem</button>
+          <button type="button" class="pill" data-run-preset="long">Długi</button>
+        </div>
         <div id="runsMount" class="runs-mount"></div>
         <div class="presets" role="group" aria-label="Biegi">
           <button type="button" id="addRun" class="primary-preset">Dodaj kolejny bieg</button>
+          <a class="jump-results primary-preset" href="#results">Zobacz wynik ↓</a>
           <button type="button" id="copyShare" class="share-preset">Kopiuj link</button>
         </div>
         <p class="share-status" id="shareStatus" hidden></p>
         <details class="more-panel compact">
-          <summary>Zaawansowane (model)</summary>
+          <summary>Zaawansowane: sposób liczenia</summary>
           <label class="field">
-            <span>Model OpenSim (kolano / goleń / Achilles)</span>
+            <span>Model dla kolana, goleni i Achillesa</span>
             <select id="backend">
-              <option value="fitted">Dokładniejszy (fitted)</option>
-              <option value="heuristic">Prostszy</option>
+              <option value="fitted">Dokładniejszy (z badań)</option>
+              <option value="heuristic">Prostszy szacunek</option>
             </select>
           </label>
           <label class="field hidden-focus">
@@ -160,48 +243,92 @@
       </section>
 
       <section class="flow results-solo" id="results" aria-live="polite">
-        <div class="step-label">4 · Co z tego wynika</div>
-        <h2 id="compareTitle">Twój wynik</h2>
-        <div class="focus-card" id="focusCard"></div>
-        <div class="delta-board" id="deltaBoard"></div>
-        <p id="verdict" class="verdict">—</p>
-        <aside class="tips" id="tips">
+        <div class="step-label">4 · Twój wynik</div>
+        <h2 id="compareTitle">Co z tego wynika</h2>
+        <p class="step-help results-lead">
+          Najpierw krótka ocena i plan. Szczegóły liczbowe są niżej, jeśli ich potrzebujesz.
+        </p>
+
+        <article class="snapshot" id="snapshot" aria-label="Ocena"></article>
+        <div class="load-meter" id="loadMeter" aria-hidden="true"></div>
+        <div class="physio-callout" id="physioCallout" hidden></div>
+
+        <article class="tomorrow-workout" id="tomorrowWorkout" aria-label="Trening na jutro"></article>
+
+        <aside class="tips recipe" id="tips">
           <div id="tipsMount"></div>
+          <div class="tomorrow-strip" id="tomorrowStrip" hidden></div>
+          <div class="recipe-actions" id="recipeActions">
+            <button type="button" id="shareTomorrow" class="recipe-btn recipe-btn-primary">
+              Wyślij sobie plan
+            </button>
+            <button type="button" id="shareWhatsApp" class="recipe-btn recipe-btn-ghost">
+              WhatsApp
+            </button>
+            <button type="button" id="copyRecipe" class="recipe-btn recipe-btn-ghost">
+              <span class="recipe-btn-label">Kopiuj tekst</span>
+            </button>
+            <button type="button" id="copyShareResults" class="recipe-btn recipe-btn-ghost">
+              Kopiuj link
+            </button>
+            <button type="button" id="copyPhysio" class="recipe-btn recipe-btn-ghost">
+              Dla fizjoterapeuty
+            </button>
+            <p class="share-status" id="recipeCopyStatus" hidden></p>
+          </div>
         </aside>
-        <div class="fused-board" id="fusedBoard" aria-label="Indeks przeciążenia"></div>
-        <div class="reality" id="realityBox"></div>
-        <div class="bars" id="bars"></div>
-        <button type="button" class="ghost" id="toggleAll">Pokaż inne okolice</button>
+
+        <div class="bsi-rtr" id="bsiRtr" hidden></div>
+
+        <p id="verdict" class="verdict sr-only">…</p>
+        <div class="focus-card" id="focusCard" hidden></div>
+
+        <details class="more-panel result-details">
+          <summary>Liczby: porównanie ze spokojnym biegiem</summary>
+          <div class="delta-board" id="deltaBoard"></div>
+        </details>
+
+        <details class="more-panel result-details">
+          <summary>Szczegóły: tydzień, sen i szerszy kontekst</summary>
+          <div class="reality" id="realityBox"></div>
+          <div class="fused-board" id="fusedBoard" aria-label="Szacunek przeciążenia w tygodniu"></div>
+        </details>
+
+        <details class="more-panel result-details">
+          <summary>Porównanie obciążenia innych okolic</summary>
+          <div class="bars" id="bars"></div>
+          <button type="button" class="ghost" id="toggleAll">Pokaż inne okolice</button>
+        </details>
       </section>
 
       <details class="flow play-panel">
         <summary class="play-summary">
           <span class="step-label">5 · Opcjonalnie</span>
-          <strong>Pobaw się sam — kręć suwakami</strong>
+          <strong>Chcę sam pokręcić: co jeśli…</strong>
         </summary>
         <p class="step-help">
-          Najpierw wynik wyżej liczy się sam. Tu możesz eksperymentować: lewa kolumna to Twój
-          najcięższy bieg, prawa = Twój własny wariant.
+          Plan wyżej liczy się automatycznie. Tu możesz sprawdzić własny wariant: po lewej Twój
+          najmocniejszy bieg, po prawej eksperyment. Wynik odświeża się od razu.
         </p>
         <div class="ab-grid">
           <div class="ab-col usual">
             <span class="variant-tag">Twój bieg (z kroku 3)</span>
-            <p class="variant-hint">Ustawiane automatycznie z najcięższego wrzuconego biegu.</p>
+            <p class="variant-hint">Zablokowane: bierze najmocniejszy z wpisanych biegów.</p>
             <label class="field">
               <span>Tempo <em id="paceAVal">5:00</em> /km</span>
-              <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+              <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" disabled />
             </label>
             <label class="field">
               <span>Nachylenie <em id="gradeAVal">0.0°</em></span>
-              <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
+              <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" disabled />
             </label>
             <label class="field">
               <span>Kadencja <em id="cadAVal">+0</em></span>
-              <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
+              <input id="cadA" type="range" min="-10" max="15" step="1" value="0" disabled />
             </label>
             <label class="field">
               <span>Czas <em id="durAVal">45</em> min</span>
-              <input id="durA" type="range" min="20" max="150" step="5" value="45" />
+              <input id="durA" type="range" min="20" max="150" step="5" value="45" disabled />
             </label>
           </div>
           <div class="ab-col change">
@@ -227,10 +354,10 @@
         </div>
         <div class="presets">
           <button type="button" id="resetPlayFromSuggest" class="primary-preset">
-            Wstaw sugestie maszyny do eksperymentu
+            Wstaw proponowane zmiany do eksperymentu
           </button>
           <button type="button" id="copyTodayToPlay" class="share-preset">
-            Skopiuj Twój bieg na prawo
+            Skopiuj Twój bieg do eksperymentu
           </button>
         </div>
       </details>
@@ -240,34 +367,57 @@
         <details open>
           <summary>Po co to jest?</summary>
           <p>
-            Żeby zobaczyć, czy Twoje ostatnie biegi były wyraźnie cięższe od easy dla okolicy, która
-            boli — i dostać proste poprawki na następny trening (tempo, zbieg/podbieg, kroki, czas).
+            Żeby w kilka minut sprawdzić, czy ostatnie biegi były wyraźnie cięższe od Twojego
+            spokojnego tempa w miejscu, które boli, i dostać prosty plan na następny trening (tempo,
+            teren, kroki, czas). Nie zastępuje fizjoterapii.
           </p>
         </details>
         <details>
-          <summary>Jak czytać liczby?</summary>
+          <summary>Jak czytać 1,0 albo +20%?</summary>
           <p>
-            1,0 = Twój easy. 1,2 = ok. 20% ciężej niż easy na tę okolicę. Sugestie to edukacja
-            dźwigni, nie plan leczenia od fizjo.
+            <strong>1,0</strong> to Twoje spokojne tempo na tę okolicę. <strong>1,2</strong> oznacza
+            około 20% mocniejsze obciążenie niż spokojny bieg. To porównanie treningów, nie „procent
+            ryzyka kontuzji”.
           </p>
         </details>
         <details>
-          <summary>Skąd model?</summary>
+          <summary>Skąd ćwiczenia i filmy?</summary>
           <p>
-            Kolano / goleń / Achilles: OpenSim (Van Hooren). Część przyczepów: proxy sił mięśni.
-            Reszta: literatura. Indeks przeciążenia = wyjaśnialna heurystyka, nie % ryzyka kontuzji.
+            Krótki zestaw pod wybraną okolicę: ile razy, jak wykonać, kiedy przerwać. Są też linki do
+            filmów edukacyjnych (m.in. Physiotutors, RunningPhysio). To punkt startu, nie osobisty
+            plan rehabilitacji.
+          </p>
+        </details>
+        <details>
+          <summary>Kiedy iść do fizjoterapeuty lub lekarza?</summary>
+          <p>
+            Gdy ból pojawia się w trakcie biegu, narasta, budzi w nocy albo podejrzewasz złamanie
+            zmęczeniowe — najpierw specjalista. Przy podejrzeniu złamania zmęczeniowego nie ma
+            „zestawu z internetu”: najpierw stop biegania i diagnostyka.
+          </p>
+        </details>
+        <details>
+          <summary>Skąd biorą się liczby?</summary>
+          <p>
+            Dla kolana, goleni i Achillesa korzystamy z modelu opartego na badaniach Van Hooren i
+            współpracowników (2024). Inne okolice mają osobne, podpisane źródła przy każdym typie
+            bólu. Szacunek tygodnia to prosta reguła pomocnicza, nie medyczny model ryzyka.
           </p>
         </details>
       </section>
 
+      <div class="sticky-outcome" id="stickyOutcome" hidden>
+        <a href="#results" id="stickyOutcomeLink">Zobacz wynik</a>
+      </div>
+
       <footer class="fineprint">
         <p id="disclaimer">
-          Edukacja, nie diagnoza. OpenSim + DO proxies: Van Hooren 2024. Indeks przeciążenia =
-          heurystyka, nie model onset.
+          To edukacja, nie diagnoza. Każdy typ bólu i każda propozycja mają podpisane źródło.
+          Szacunek obciążenia pomaga porównać biegi — nie przewiduje ryzyka kontuzji.
         </p>
         <p class="status" id="status">Ładowanie…</p>
       </footer>
     </main>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=20261123d"></script>
   </body>
 </html>
