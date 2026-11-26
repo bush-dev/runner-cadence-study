@@ -2284,6 +2284,59 @@ body {
   color: var(--muted);
   font-size: 0.9rem;
 }
+.fit-howto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0.85rem 0 0.5rem;
+}
+.fit-howto-card {
+  margin: 0;
+  padding: 0.85rem 0.9rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+.fit-howto-card h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.fit-howto-card ol {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.fit-howto-card li + li {
+  margin-top: 0.28rem;
+}
+.fit-howto-card a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.fit-howto-note {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.fit-or-manual {
+  margin: 0.9rem 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 720px) {
+  .fit-howto {
+    grid-template-columns: 1fr;
+  }
+}
+
 .fit-help {
   margin: 0.55rem 0 0;
   color: var(--muted);
