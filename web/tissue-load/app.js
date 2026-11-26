@@ -21,6 +21,10 @@ import {
 } from "./citations.js?v=20261119a";
 import { fuseRisk, mapPainNow } from "./fused.js?v=20261119a";
 import { exercisePackFor } from "./exercises.js?v=20261119a";
+import {
+  buildPhysioNoteText,
+  physioCalloutKind,
+} from "./physio-export.js?v=20261126c";
 import { decodeJumpParam, encodeJumpParam } from "./fit-analysis.js?v=20261126b";
 import { initFitImport } from "./fit-import.js?v=20261126b";
 
@@ -1804,11 +1808,9 @@ function buildPhysioPlainText() {
   const heavy = ctx?.heaviest || runs.find((r) => r.key === heaviestRunKey) || runs[0];
   const vsEasy = ctx?.vsEasy ?? recipe?.vsEasy ?? 0;
   const levers = recipe?.leverObjs || [];
-  const taken = levers.filter((t) => tipChoices[t.kind] === "take");
-  const skipped = levers.filter((t) => tipChoices[t.kind] === "skip");
   const pack = exercisePackFor(injury?.id);
   const sourceIds = injury?.sourceIds?.length ? injury.sourceIds : [];
-  const sourceFull = sourceIds.length
+  const sourceLines = sourceIds.length
     ? sourceIds.map((id) => {
         const c = citation(id);
         return c.url ? `${c.full} (${c.url})` : c.full;
@@ -1816,114 +1818,33 @@ function buildPhysioPlainText() {
     : injury?.sources
       ? [injury.sources]
       : [];
-
-  const painLabels = {
-    none: "bez bólu w trakcie",
-    warmup: "ból na rozgrzewce, potem lżej",
-    during: "ból w trakcie biegu",
-    after: "ból głównie po biegu",
-  };
-  const sinceLabels = {
-    none: "bez objawów / nie podano",
-    lt1w: "mniej niż tydzień",
-    "1_4w": "1–4 tygodnie",
-    "1_3m": "1–3 miesiące",
-    gt3m: "ponad 3 miesiące",
-  };
-  const kmLabels = {
-    down: "mniej km niż zwykle",
-    similar: "podobna objętość",
-    up_10_20: "lekki wzrost km (+10–20%)",
-    up_20_40: "większy wzrost km (+20–40%)",
-    up_40: "duży skok km (+40%+)",
-  };
-  const sleepLabels = {
-    lt6: "poniżej 6 h",
-    "6_7": "6–7 h",
-    "7_8": "7–8 h",
-    gt8: "powyżej 8 h",
-    variable: "różnie",
-  };
-
-  const flags = [];
-  if (injury?.category === "bone") flags.push("Kategoria kości / BSI: narzędzie nie prowadzi powrotu samodzielnie.");
-  if (you.nightPain === "yes") flags.push("Ból w nocy albo w spoczynku (czerwona flaga).");
-  if (you.painNow === "during") flags.push("Ból w trakcie biegu.");
-  if (you.painSince === "gt3m") flags.push("Objawy trwają ponad 3 miesiące.");
-  else if (you.painSince === "1_3m") flags.push("Objawy trwają 1–3 miesiące.");
-  const jump = fitApi?.getJump?.() ?? null;
-  if (jump?.flag) {
-    flags.push(
-      `Skok pojedynczej sesji: ostatni długi ${jump.distKm} km vs max 30 dni ${jump.refKm} km (+${jump.pct}%, Frandsen 2025).`
-    );
-  }
-
-  const link =
+  const exerciseLines = (pack?.items || []).map(
+    (ex, i) => `${i + 1}. ${ex.name} - ${ex.dose}. ${ex.cue}`
+  );
+  const shareLink =
     typeof location !== "undefined"
       ? `${location.origin}${location.pathname}${location.search}${location.hash}`
       : "";
-
-  const lines = [
-    "TissueLoad — notatka dla fizjoterapeuty",
-    "(edukacja / porównanie obciążenia treningowego, NIE diagnoza i NIE plan leczenia)",
-    "",
-    "Czerwone flagi / uwagi:",
-    ...(flags.length ? flags.map((f) => `• ${f}`) : ["• Brak zgłoszonych czerwonych flag w formularzu."]),
-    "",
-    "Objawy (deklaracja biegacza):",
-    `• Okolica / wzorzec: ${injury?.name || injury?.short || "—"}`,
-    `• Ból względem biegu: ${painLabels[you.painNow] || you.painNow}`,
-    `• Od kiedy: ${sinceLabels[you.painSince] || you.painSince}`,
-    `• Ból w nocy / spoczynku: ${you.nightPain === "yes" ? "TAK" : "nie"}`,
-    "",
-    "Obciążenie (model edukacyjny):",
-    `• Względem spokojnego tempa (easy = 1,0): ${fmtPct(vsEasy)}`,
-    lastHeaviestWhy ? `• Najmocniejszy z wpisanych biegów: ${lastHeaviestWhy}` : "",
-    `• Spokojne tempo: ${formatPace(you.easyPace)} /km · kadencja zwykła ${you.prefCad} spm`,
-    `• Masa: ${you.massKg} kg · nawierzchnia: ${you.surface}`,
-    `• Objętość vs tydzień wcześniej: ${kmLabels[you.kmWeek] || you.kmWeek}`,
-    `• Treningi ostre / siła (14 dni): ${you.hard14} / ${you.strength14}`,
-    `• Sen: ${sleepLabels[you.sleepBand] || you.sleepBand} · dni odpoczynku/tyg.: ${you.restDays}`,
-    "",
-    "Wpisywane biegi:",
-    ...runs.map((r) => {
-      const mark = r.key === (heavy?.key || heaviestRunKey) ? " ★ najmocniejszy" : "";
-      return `• ${r.title}: ${formatPace(r.pace)} /km, ${Number(r.grade).toFixed(1)}°, kadencja ${r.cad >= 0 ? "+" : ""}${r.cad} vs zwykła, ${r.dur} min${mark}`;
-    }),
-  ].filter(Boolean);
-
-  if (levers.length) {
-    lines.push("", "Co biegacz bierze z narzędzia na jutro:");
-    if (Object.keys(tipChoices).length) {
-      if (taken.length) lines.push(...taken.map((t) => `• BIERZE: ${t.text} (${t.why})`));
-      if (skipped.length) lines.push(...skipped.map((t) => `• POMIJA: ${t.text}`));
-      if (!taken.length && !skipped.length) {
-        lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} (${t.why})`));
-      }
-    } else {
-      lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} (${t.why})`));
-    }
-  }
-
-  if (pack?.items?.length) {
-    lines.push("", `Ćwiczenia pokazane w narzędziu (pakiet: ${pack.title || injury?.id}):`);
-    pack.items.forEach((ex, i) => {
-      lines.push(`${i + 1}. ${ex.name} — ${ex.dose}. ${ex.cue}`);
+  try {
+    return buildPhysioNoteText({
+      you,
+      injury,
+      vsEasyLabel: fmtPct(vsEasy),
+      heaviestWhy: lastHeaviestWhy || "",
+      runs,
+      heavyKey: heavy?.key || heaviestRunKey,
+      levers,
+      tipChoices,
+      exerciseLines,
+      sourceLines,
+      jump: fitApi?.getJump?.() ?? null,
+      shareLink,
+      formatPace,
     });
+  } catch (err) {
+    console.error(err);
+    return "";
   }
-
-  if (sourceFull.length) {
-    lines.push("", "Źródła (pełne):", ...sourceFull.map((x) => `• ${x}`));
-  }
-  if (link) lines.push("", `Link do wyniku (stan w #tl=): ${link}`);
-  lines.push(
-    "",
-    "Prośba do specjalisty: oceń, czy tipy nie są niebezpiecznie mylące, czy czerwone flagi wystarczają,",
-    "i czego brakuje w tej notatce przed wizytą.",
-    "",
-    "Wygenerowano w TissueLoad · https://bushdev.tech/tissueload"
-  );
-  return lines.join("\n");
 }
 
 async function copyPhysioText() {
