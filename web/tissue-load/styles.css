@@ -2371,3 +2371,30 @@ body {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.physio-share {
+  margin: 1rem 0 1.1rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(126, 200, 255, 0.06);
+}
+.physio-share h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.physio-share-lead {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.physio-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
