@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261123d" />
+    <link rel="stylesheet" href="./styles.css?v=20261126a" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
@@ -213,6 +213,22 @@
           Zacznij od <strong>ostatniego</strong> lub dzisiejszego biegu. Możesz dodać jeszcze dwa.
           Narzędzie wybierze ten, który najmocniej obciążał wybraną okolicę, i na nim oprze plan.
         </p>
+        <section class="fit-import" id="fitImport" aria-label="Import plików .fit">
+          <div class="fit-drop" id="fitDrop" role="button" tabindex="0" aria-label="Wrzuć pliki .fit z zegarka">
+            <strong>Masz pliki .fit z zegarka? Wrzuć 1–10 biegów</strong>
+            <span>Przeciągnij tutaj albo kliknij. Pliki są czytane w Twojej przeglądarce i nigdzie nie są wysyłane.</span>
+            <input id="fitInput" type="file" accept=".fit,.gz" multiple hidden />
+          </div>
+          <details class="fit-help">
+            <summary>Jak pobrać plik .fit</summary>
+            <p>
+              W Garmin Connect (w przeglądarce) otwórz aktywność, kliknij zębatkę w prawym górnym rogu i wybierz „Eksportuj oryginał”.
+              Dostaniesz ZIP, rozpakuj go i wrzuć plik .fit. W Stravie (w przeglądarce) otwórz aktywność, wybierz menu z trzema
+              kropkami i „Eksportuj oryginał”. Wiele biegów naraz dostaniesz z archiwum konta Stravy (pliki .fit lub .fit.gz w folderze activities).
+            </p>
+          </details>
+          <div class="fit-result" id="fitResult" hidden></div>
+        </section>
         <div class="quick-pills" role="group" aria-label="Szybki start pierwszego biegu">
           <button type="button" class="pill" data-run-preset="easyish">Jak spokojny bieg</button>
           <button type="button" class="pill" data-run-preset="tempo">Szybszy / ostrzejszy</button>
@@ -418,6 +434,6 @@
         <p class="status" id="status">Ładowanie…</p>
       </footer>
     </main>
-    <script type="module" src="./app.js?v=20261123d"></script>
+    <script type="module" src="./app.js?v=20261126a"></script>
   </body>
 </html>

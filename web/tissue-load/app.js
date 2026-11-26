@@ -21,6 +21,8 @@ import {
 } from "./citations.js?v=20261119a";
 import { fuseRisk, mapPainNow } from "./fused.js?v=20261119a";
 import { exercisePackFor } from "./exercises.js?v=20261119a";
+import { decodeJumpParam, encodeJumpParam } from "./fit-analysis.js?v=20261126a";
+import { initFitImport } from "./fit-import.js?v=20261126a";
 
 /** Fail fast if any site/injury/tip points at a missing citation id. */
 function validateAllCitations() {
@@ -73,6 +75,10 @@ let bodyMapView = "anterior";
 let bodyMapReady = false;
 /** Suppress session banner after user dismisses or clears. */
 let sessionBannerDismissed = false;
+/** Client-side .fit import (null until main() wires it). */
+let fitApi = null;
+/** Stored .fit run summaries read from the session, restored once fitApi exists. */
+let pendingFitStored = null;
 
 /** Map TissueLoad region (+ optional injury) → anatomapa SVG path ids. */
 const ANAT_REGION_IDS = {
@@ -560,11 +566,27 @@ function recommend(current, estimateFn, focusSite, you = null) {
     }
   }
 
+  // 8) Single-session jump (Frandsen 2025), only when a .fit import or shared link carries one.
+  const jump = fitApi?.getJump?.() ?? null;
+  if (jump) {
+    const km = (v) => v.toFixed(1).replace(".", ",");
+    const hrr = { small: "1,6", moderate: "1,5", large: "2,3" }[jump.band] || "1,6";
+    tips.push({
+      kind: "jump",
+      text: `Nie wydłużaj dalej: zostań przy ok. ${km(jump.refKm)} km, potem dokładaj maks. 10% naraz`,
+      why: `Ostatni długi bieg (${km(jump.distKm)} km) był o ${jump.pct}% dłuższy niż Twój najdłuższy z poprzednich 30 dni (${km(jump.refKm)} km). W badaniu Frandsen 2025 pojedyncze sesje dłuższe o ponad 10% łączyły się z około ${hrr} raza wyższym tempem urazów przeciążeniowych.`,
+      delta: -100,
+      rawDelta: -100,
+      noRelief: true,
+      apply: null,
+    });
+  }
+
   tips.sort((a, b) => a.delta - b.delta);
   const seen = new Set();
   const unique = [];
   for (const t of tips) {
-    if (t.rawDelta >= -1 && t.kind !== "volume" && t.kind !== "surface") continue;
+    if (t.rawDelta >= -1 && t.kind !== "volume" && t.kind !== "surface" && t.kind !== "jump") continue;
     if (seen.has(t.kind)) continue;
     seen.add(t.kind);
     const citeIds = t.citeIds || LEVER_CITE_IDS[t.kind];
@@ -640,6 +662,7 @@ function saveSession() {
       tipChoiceScope,
       bodyMapView,
       activeRegion,
+      fit: fitApi?.getStored?.() || null,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -668,6 +691,7 @@ function loadSession() {
         runs = nextRuns;
         heaviestRunKey = runs[0].key;
       }
+      if (Array.isArray(data.fit) && data.fit.length) pendingFitStored = data.fit;
       if (data.tipChoices && typeof data.tipChoices === "object") {
         tipChoices = { ...data.tipChoices };
       }
@@ -740,6 +764,8 @@ function hideSessionBanner() {
 
 function resetToDefaults() {
   clearSessionStorage();
+  fitApi?.clear();
+  pendingFitStored = null;
   tipChoices = {};
   tipChoiceScope = "";
   playManual = false;
@@ -767,6 +793,7 @@ function resetToDefaults() {
 
 function applyExampleScenario() {
   hideSessionBanner();
+  fitApi?.clear();
   tipChoices = {};
   tipChoiceScope = "";
   playManual = false;
@@ -1364,7 +1391,9 @@ function renderTips(tips, focusSite, injury, vsEasy) {
     .map((tip, i) => {
       const shown = tip.rawDelta != null ? tip.rawDelta : tip.delta;
       const relief =
-        shown < -1
+        tip.noRelief
+          ? ""
+          : shown < -1
           ? `U Ciebie: około ${fmtPct(shown)} dla ${forSite}.`
           : tip.kind === "volume" && shown === 0
             ? ""
@@ -2107,6 +2136,8 @@ function buildShareParams() {
   p.set("str", String(you.strength14));
   p.set("sleep", you.sleepBand);
   p.set("rest", String(you.restDays));
+  const jumpParam = encodeJumpParam(fitApi?.getJump?.() ?? null);
+  if (jumpParam) p.set("fj", jumpParam);
   p.set("n", String(runs.length));
   runs.forEach((run, i) => {
     p.set(`p${i}`, String(run.pace));
@@ -2181,6 +2212,9 @@ function applyShareParams(p) {
   runs = nextRuns;
   heaviestRunKey = runs[0].key;
   playManual = false;
+  const linkJump = decodeJumpParam(p.get("fj"));
+  if (linkJump) fitApi?.setLinkJump(linkJump);
+  else fitApi?.clear();
 
   // Optional legacy A/B play overrides
   if (p.get("pa") != null) setNum("paceA", p.get("pa"));
@@ -2300,6 +2334,23 @@ async function main() {
   status.textContent = bits.join(" · ");
 
   populateFocusSelect();
+  let redrawFn = null;
+  fitApi = initFitImport({
+    getPrefCad: prefSpm,
+    onChange: () => redrawFn?.(),
+    onApply: ({ easyPace, prefCad, runs: imported }) => {
+      if (easyPace != null && $("easyPace")) $("easyPace").value = String(easyPace);
+      if (prefCad != null && $("prefCad")) $("prefCad").value = String(prefCad);
+      const next = sanitizeRuns(imported);
+      if (next) {
+        runs = next;
+        heaviestRunKey = runs[0].key;
+        lastRunsStructure = "";
+      }
+      playManual = false;
+      hideSessionBanner();
+    },
+  });
   const shared = applyShareParams(parseShareParams());
   let sessionMeta = { restored: false, fromLegacy: false, savedAt: null };
   if (!shared) {
@@ -2307,6 +2358,22 @@ async function main() {
   }
   // Re-fill options without wiping focus restored from share/session.
   populateFocusSelect($("focus")?.value);
+  if (shared && !pendingFitStored) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(saved?.fit) && saved.fit.length) pendingFitStored = saved.fit;
+    } catch {
+      /* ignore */
+    }
+  }
+  if (pendingFitStored) {
+    const linkJump = shared ? decodeJumpParam(parseShareParams()?.get("fj")) : null;
+    if (!shared || linkJump) {
+      fitApi?.restore(pendingFitStored);
+      if (linkJump && fitApi?.getJump()?.pct !== linkJump.pct) fitApi.setLinkJump(linkJump);
+    }
+  }
+  pendingFitStored = null;
 
   const estimateRaw = (scenario) => {
     const backend = $("backend").value;
@@ -2480,6 +2547,8 @@ async function main() {
       showBootError(err);
     }
   };
+
+  redrawFn = redraw;
 
   for (const id of [
     "backend",

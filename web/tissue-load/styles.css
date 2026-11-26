@@ -2251,3 +2251,123 @@ body {
     transition: none;
   }
 }
+
+/* .fit import */
+.fit-import {
+  margin: 0 0 1.1rem;
+}
+.fit-drop {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+  border: 1.5px dashed rgba(214, 255, 75, 0.4);
+  border-radius: var(--radius);
+  background: var(--accent-dim);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.fit-drop:hover,
+.fit-drop:focus-visible,
+.fit-drop.is-over {
+  border-color: var(--accent);
+  background: rgba(214, 255, 75, 0.24);
+  outline: none;
+}
+.fit-drop.is-busy {
+  opacity: 0.7;
+  pointer-events: none;
+}
+.fit-drop strong {
+  color: var(--accent);
+}
+.fit-drop span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.fit-help {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.fit-help summary {
+  cursor: pointer;
+}
+.fit-help p {
+  margin: 0.4rem 0 0;
+  line-height: 1.5;
+}
+.fit-result {
+  margin-top: 0.9rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  display: grid;
+  gap: 0.7rem;
+}
+.fit-result p {
+  margin: 0;
+  line-height: 1.5;
+}
+.fit-status {
+  font-weight: 600;
+}
+.fit-warn {
+  color: var(--achilles);
+}
+.fit-table-wrap {
+  overflow-x: auto;
+}
+.fit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+.fit-table th,
+.fit-table td {
+  padding: 0.35rem 0.55rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.fit-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.fit-table tr.in-model td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.fit-muted {
+  color: var(--muted);
+}
+.fit-ok {
+  color: var(--itb);
+}
+.fit-jump-flag {
+  color: var(--tibia);
+}
+.fit-note,
+.fit-rule {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.fit-verdict {
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 0.25rem;
+}
+.fit-verdict.is-flag {
+  border-color: rgba(255, 180, 84, 0.55);
+  background: rgba(255, 180, 84, 0.1);
+}
+.fit-verdict.is-ok {
+  border-color: rgba(125, 222, 160, 0.45);
+}
+.fit-skipped {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
