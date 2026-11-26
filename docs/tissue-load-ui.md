@@ -33,3 +33,20 @@ Clinical evidence pass (CSP → PubMed/PEDro): `docs/evidence-csp-pedro-pubmed.m
 
 Honesty: fused score is an explainable heuristic, **not** a validated onset model.
 Cadence tips lean on biomechanics SR/RCTs — they are **not** a claim of injury prevention.
+
+## `.fit` import + single-session jump rule
+
+Step 3 accepts 1-10 `.fit` (or `.fit.gz`) files. Decoding runs in a Web Worker
+(`fit-worker.js`) with the unmodified Garmin FIT SDK vendored in
+`web/tissue-load/vendor/garmin-fitsdk/` (Garmin FIT license, see `LICENSE.txt`).
+No upload: only compact numbers are kept (`localStorage`, field `fit`).
+
+- Per file: distance, timer time, pace, ascent/descent, cadence (x2 from FIT strides/min). Non-running and under 1 km / 5 min are skipped with a reason.
+- Sessions less than 15 min apart merge (Frandsen exposure definition).
+- Easy baseline = median pace (and cadence) of the slower half of the set; needs at least 2 runs.
+- Up to 3 runs go into the existing cards: longest, most recent, fastest. Grade = net start-to-finish slope.
+- **Jump rule (Frandsen 2025, BJSM):** flag a run whose distance is >10% above the longest run in the previous 30 days in the dropped set. Undated runs compare with the longest of the others. No earlier run in the window means not assessable. Only a spike in the last 14 days feeds the tip engine (`kind: "jump"`, cite `frandsen2025`); the share link carries it as `fj=pct,km,refKm`.
+
+Code: `fit-analysis.js` (pure), `fit-import.js` (UI), tests in `tests/js/fit-analysis.test.mjs`
+(`node --test tests/js/fit-analysis.test.mjs`), synthetic samples via `node scripts/make_sample_fit.mjs`
+(`fixtures/fit/`).

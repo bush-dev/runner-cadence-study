@@ -99,6 +99,11 @@ export const CITATIONS = {
     full: "Aspetar Sports Medicine Journal. Return to running and performance in lower limb bone stress injuries (symptom-guided walk–run; volume before speed; ~30–50% prior load).",
     url: "https://journal.aspetar.com/en/journals/volume-15-targeted-topic-bone-stress-injury/return-to-running-and-performance-in-lower-limb-bone-stress-injuries",
   },
+  frandsen2025: {
+    short: "Frandsen 2025",
+    full: "Frandsen JSB, Hulme A, Parner ET et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med. 2025;59(17):1203–1210. (Single session >10% longer than the longest run in the prior 30 days: HRR 1.64 for 10–30%, 1.52 for 30–100%, 2.28 for >100%.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/40623829/",
+  },
   grimaldi2015: {
     short: "Grimaldi 2015",
     full: "Grimaldi A, Fearon A. Gluteal tendinopathy: integrating pathomechanics and clinical features in management. J Orthop Sports Phys Ther. 2015.",
@@ -115,6 +120,7 @@ export const LEVER_CITE_IDS = {
   duration: ["nielsen2017", "aspetar_bsi_rtr"],
   surface: ["mitchell2023", "tessutti2012"],
   volume: ["bertelsen2017", "aspetar_bsi_rtr"],
+  jump: ["frandsen2025"],
 };
 
 export function citation(id) {

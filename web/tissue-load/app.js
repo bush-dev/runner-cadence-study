@@ -21,6 +21,8 @@ import {
 } from "./citations.js?v=20261119a";
 import { fuseRisk, mapPainNow } from "./fused.js?v=20261119a";
 import { exercisePackFor } from "./exercises.js?v=20261119a";
+import { decodeJumpParam, encodeJumpParam } from "./fit-analysis.js?v=20261126b";
+import { initFitImport } from "./fit-import.js?v=20261126b";
 
 /** Fail fast if any site/injury/tip points at a missing citation id. */
 function validateAllCitations() {
@@ -73,6 +75,10 @@ let bodyMapView = "anterior";
 let bodyMapReady = false;
 /** Suppress session banner after user dismisses or clears. */
 let sessionBannerDismissed = false;
+/** Client-side .fit import (null until main() wires it). */
+let fitApi = null;
+/** Stored .fit run summaries read from the session, restored once fitApi exists. */
+let pendingFitStored = null;
 
 /** Map TissueLoad region (+ optional injury) → anatomapa SVG path ids. */
 const ANAT_REGION_IDS = {
@@ -560,11 +566,27 @@ function recommend(current, estimateFn, focusSite, you = null) {
     }
   }
 
+  // 8) Single-session jump (Frandsen 2025), only when a .fit import or shared link carries one.
+  const jump = fitApi?.getJump?.() ?? null;
+  if (jump) {
+    const km = (v) => v.toFixed(1).replace(".", ",");
+    const hrr = { small: "1,6", moderate: "1,5", large: "2,3" }[jump.band] || "1,6";
+    tips.push({
+      kind: "jump",
+      text: `Nie wydłużaj dalej: zostań przy ok. ${km(jump.refKm)} km, potem dokładaj maks. 10% naraz`,
+      why: `Ostatni długi bieg (${km(jump.distKm)} km) był o ${jump.pct}% dłuższy niż Twój najdłuższy z poprzednich 30 dni (${km(jump.refKm)} km). W badaniu Frandsen 2025 pojedyncze sesje dłuższe o ponad 10% łączyły się z około ${hrr} raza wyższym tempem urazów przeciążeniowych.`,
+      delta: -100,
+      rawDelta: -100,
+      noRelief: true,
+      apply: null,
+    });
+  }
+
   tips.sort((a, b) => a.delta - b.delta);
   const seen = new Set();
   const unique = [];
   for (const t of tips) {
-    if (t.rawDelta >= -1 && t.kind !== "volume" && t.kind !== "surface") continue;
+    if (t.rawDelta >= -1 && t.kind !== "volume" && t.kind !== "surface" && t.kind !== "jump") continue;
     if (seen.has(t.kind)) continue;
     seen.add(t.kind);
     const citeIds = t.citeIds || LEVER_CITE_IDS[t.kind];
@@ -587,6 +609,8 @@ function readYou() {
     durB: Number($("durB").value),
     kmWeek: $("kmWeek").value,
     painNow: $("painNow").value,
+    painSince: $("painSince")?.value || "none",
+    nightPain: $("nightPain")?.value || "no",
     hard14: Number($("hard14").value),
     strength14: Number($("strength14").value),
     sleepBand: $("sleepBand").value,
@@ -604,6 +628,8 @@ function applyYouFields(y) {
   if (y.durB) $("durB").value = y.durB;
   if (y.kmWeek) $("kmWeek").value = y.kmWeek;
   if (y.painNow) $("painNow").value = y.painNow;
+  if (y.painSince && $("painSince")) $("painSince").value = y.painSince;
+  if (y.nightPain && $("nightPain")) $("nightPain").value = y.nightPain;
   if (y.hard14 != null) $("hard14").value = y.hard14;
   if (y.strength14 != null) $("strength14").value = y.strength14;
   if (y.sleepBand) $("sleepBand").value = y.sleepBand;
@@ -640,6 +666,7 @@ function saveSession() {
       tipChoiceScope,
       bodyMapView,
       activeRegion,
+      fit: fitApi?.getStored?.() || null,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -668,6 +695,7 @@ function loadSession() {
         runs = nextRuns;
         heaviestRunKey = runs[0].key;
       }
+      if (Array.isArray(data.fit) && data.fit.length) pendingFitStored = data.fit;
       if (data.tipChoices && typeof data.tipChoices === "object") {
         tipChoices = { ...data.tipChoices };
       }
@@ -740,6 +768,8 @@ function hideSessionBanner() {
 
 function resetToDefaults() {
   clearSessionStorage();
+  fitApi?.clear();
+  pendingFitStored = null;
   tipChoices = {};
   tipChoiceScope = "";
   playManual = false;
@@ -759,6 +789,8 @@ function resetToDefaults() {
   if ($("surface")) $("surface").value = "road";
   if ($("kmWeek")) $("kmWeek").value = "similar";
   if ($("painNow")) $("painNow").value = "none";
+  if ($("painSince")) $("painSince").value = "none";
+  if ($("nightPain")) $("nightPain").value = "no";
   if ($("hard14")) $("hard14").value = "1";
   if ($("strength14")) $("strength14").value = "1";
   if ($("sleepBand")) $("sleepBand").value = "7_8";
@@ -767,6 +799,7 @@ function resetToDefaults() {
 
 function applyExampleScenario() {
   hideSessionBanner();
+  fitApi?.clear();
   tipChoices = {};
   tipChoiceScope = "";
   playManual = false;
@@ -780,6 +813,8 @@ function applyExampleScenario() {
   if ($("surface")) $("surface").value = "road";
   if ($("kmWeek")) $("kmWeek").value = "up_10_20";
   if ($("painNow")) $("painNow").value = "during";
+  if ($("painSince")) $("painSince").value = "1_4w";
+  if ($("nightPain")) $("nightPain").value = "no";
   if ($("hard14")) $("hard14").value = "2";
   if ($("strength14")) $("strength14").value = "0";
   if ($("sleepBand")) $("sleepBand").value = "6_7";
@@ -945,17 +980,25 @@ function renderPhysioCallout({ vsEasy, you, injury }) {
   const el = $("physioCallout");
   if (!el) return;
   const bone = injury?.category === "bone";
+  const night = you.nightPain === "yes";
+  const long = you.painSince === "gt3m" || you.painSince === "1_3m";
   const painDuring = you.painNow === "during";
-  const show = bone || (painDuring && vsEasy > 8) || you.painNow === "during";
+  const show = bone || night || painDuring || (long && you.painNow !== "none");
   if (!show) {
     el.hidden = true;
     el.innerHTML = "";
     return;
   }
   el.hidden = false;
-  el.innerHTML = bone
-    ? `<strong>Warto skonsultować</strong><span> Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Najpierw diagnostyka u specjalisty.</span>`
-    : `<strong>Ból w trakcie biegu</strong><span> Plan niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjoterapię zamiast dokładać kolejne kilometry.</span>`;
+  if (bone) {
+    el.innerHTML = `<strong>Warto skonsultować</strong><span> Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Najpierw diagnostyka u specjalisty.</span>`;
+  } else if (night) {
+    el.innerHTML = `<strong>Ból w nocy albo w spoczynku</strong><span> To czerwona flaga. Najpierw fizjoterapeuta lub lekarz. Plan niżej nie zastępuje wizyty.</span>`;
+  } else if (painDuring) {
+    el.innerHTML = `<strong>Ból w trakcie biegu</strong><span> Plan niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjoterapię zamiast dokładać kolejne kilometry.</span>`;
+  } else {
+    el.innerHTML = `<strong>Objawy trwają dłużej</strong><span> Przy bólu od tygodni albo miesięcy warto pokazać wynik fizjoterapeucie. Poniżej możesz skopiować krótką notatkę.</span>`;
+  }
 }
 
 function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseToday, doseSuggest }) {
@@ -1056,9 +1099,11 @@ function renderReality({ you, injury }) {
   if (you.kmWeek === "up_40") bits.push("Ten tydzień mocno powyżej normy km, więc indeks obciążenia jest wyżej.");
   else if (you.kmWeek === "up_20_40") bits.push("Km +20–40%: objętość waży mocniej niż sam słupek techniki.");
   else if (you.kmWeek === "up_10_20") bits.push("Lekki wzrost km: unikaj dokładania tempa i czasu naraz.");
+  if (you.nightPain === "yes") bits.push("Ból w nocy albo w spoczynku: najpierw fizjoterapeuta lub lekarz.");
   if (you.painNow === "during") bits.push("Ból w trakcie biegu mocno podnosi wagę objawów w szacunku tygodnia.");
   else if (you.painNow === "after") bits.push("Ból po biegu: nie dokładaj dawki tydzień do tygodnia.");
   else if (you.painNow === "warmup") bits.push("Ból na rozgrzewce: i tak pilnuj skoku dawki.");
+  if (you.painSince === "gt3m" || you.painSince === "1_3m") bits.push("Dłuższy czas trwania objawów: pokaż wynik fizjoterapeucie.");
   if (you.hard14 >= 3) {
     bits.push("Dużo ostrych treningów w 2 tyg.: sama zmiana kroku tego nie „kasuje”.");
   }
@@ -1364,7 +1409,9 @@ function renderTips(tips, focusSite, injury, vsEasy) {
     .map((tip, i) => {
       const shown = tip.rawDelta != null ? tip.rawDelta : tip.delta;
       const relief =
-        shown < -1
+        tip.noRelief
+          ? ""
+          : shown < -1
           ? `U Ciebie: około ${fmtPct(shown)} dla ${forSite}.`
           : tip.kind === "volume" && shown === 0
             ? ""
@@ -1760,17 +1807,28 @@ function buildPhysioPlainText() {
   const taken = levers.filter((t) => tipChoices[t.kind] === "take");
   const skipped = levers.filter((t) => tipChoices[t.kind] === "skip");
   const pack = exercisePackFor(injury?.id);
-  const sourceLine =
-    injury?.sources ||
-    (injury?.sourceIds?.length
-      ? injury.sourceIds.map((id) => citation(id).short).join(" · ")
-      : "");
+  const sourceIds = injury?.sourceIds?.length ? injury.sourceIds : [];
+  const sourceFull = sourceIds.length
+    ? sourceIds.map((id) => {
+        const c = citation(id);
+        return c.url ? `${c.full} (${c.url})` : c.full;
+      })
+    : injury?.sources
+      ? [injury.sources]
+      : [];
 
   const painLabels = {
     none: "bez bólu w trakcie",
     warmup: "ból na rozgrzewce, potem lżej",
     during: "ból w trakcie biegu",
     after: "ból głównie po biegu",
+  };
+  const sinceLabels = {
+    none: "bez objawów / nie podano",
+    lt1w: "mniej niż tydzień",
+    "1_4w": "1–4 tygodnie",
+    "1_3m": "1–3 miesiące",
+    gt3m: "ponad 3 miesiące",
   };
   const kmLabels = {
     down: "mniej km niż zwykle",
@@ -1779,23 +1837,53 @@ function buildPhysioPlainText() {
     up_20_40: "większy wzrost km (+20–40%)",
     up_40: "duży skok km (+40%+)",
   };
+  const sleepLabels = {
+    lt6: "poniżej 6 h",
+    "6_7": "6–7 h",
+    "7_8": "7–8 h",
+    gt8: "powyżej 8 h",
+    variable: "różnie",
+  };
+
+  const flags = [];
+  if (injury?.category === "bone") flags.push("Kategoria kości / BSI: narzędzie nie prowadzi powrotu samodzielnie.");
+  if (you.nightPain === "yes") flags.push("Ból w nocy albo w spoczynku (czerwona flaga).");
+  if (you.painNow === "during") flags.push("Ból w trakcie biegu.");
+  if (you.painSince === "gt3m") flags.push("Objawy trwają ponad 3 miesiące.");
+  else if (you.painSince === "1_3m") flags.push("Objawy trwają 1–3 miesiące.");
+  const jump = fitApi?.getJump?.() ?? null;
+  if (jump?.flag) {
+    flags.push(
+      `Skok pojedynczej sesji: ostatni długi ${jump.distKm} km vs max 30 dni ${jump.refKm} km (+${jump.pct}%, Frandsen 2025).`
+    );
+  }
+
+  const link =
+    typeof location !== "undefined"
+      ? `${location.origin}${location.pathname}${location.search}${location.hash}`
+      : "";
 
   const lines = [
     "TissueLoad — notatka dla fizjoterapeuty",
-    "(edukacja / porównanie obciążenia, nie diagnoza)",
+    "(edukacja / porównanie obciążenia treningowego, NIE diagnoza i NIE plan leczenia)",
     "",
-    `Okolica / wzorzec: ${injury?.name || injury?.short || "—"}`,
-    `Względem spokojnego tempa (easy): ${fmtPct(vsEasy)}`,
-    lastHeaviestWhy ? `Najmocniejszy bieg: ${lastHeaviestWhy}` : "",
+    "Czerwone flagi / uwagi:",
+    ...(flags.length ? flags.map((f) => `• ${f}`) : ["• Brak zgłoszonych czerwonych flag w formularzu."]),
     "",
-    "Profil:",
-    `• Spokojne tempo: ${formatPace(you.easyPace)} /km`,
-    `• Kadencja zwykła: ${you.prefCad} kroków/min`,
+    "Objawy (deklaracja biegacza):",
+    `• Okolica / wzorzec: ${injury?.name || injury?.short || "—"}`,
+    `• Ból względem biegu: ${painLabels[you.painNow] || you.painNow}`,
+    `• Od kiedy: ${sinceLabels[you.painSince] || you.painSince}`,
+    `• Ból w nocy / spoczynku: ${you.nightPain === "yes" ? "TAK" : "nie"}`,
+    "",
+    "Obciążenie (model edukacyjny):",
+    `• Względem spokojnego tempa (easy = 1,0): ${fmtPct(vsEasy)}`,
+    lastHeaviestWhy ? `• Najmocniejszy z wpisanych biegów: ${lastHeaviestWhy}` : "",
+    `• Spokojne tempo: ${formatPace(you.easyPace)} /km · kadencja zwykła ${you.prefCad} spm`,
     `• Masa: ${you.massKg} kg · nawierzchnia: ${you.surface}`,
     `• Objętość vs tydzień wcześniej: ${kmLabels[you.kmWeek] || you.kmWeek}`,
-    `• Ból teraz: ${painLabels[you.painNow] || you.painNow}`,
     `• Treningi ostre / siła (14 dni): ${you.hard14} / ${you.strength14}`,
-    `• Sen: ${you.sleepBand} · dni odpoczynku/tyg.: ${you.restDays}`,
+    `• Sen: ${sleepLabels[you.sleepBand] || you.sleepBand} · dni odpoczynku/tyg.: ${you.restDays}`,
     "",
     "Wpisywane biegi:",
     ...runs.map((r) => {
@@ -1805,33 +1893,36 @@ function buildPhysioPlainText() {
   ].filter(Boolean);
 
   if (levers.length) {
-    lines.push("", "Propozycje zmian z narzędzia:");
+    lines.push("", "Co biegacz bierze z narzędzia na jutro:");
     if (Object.keys(tipChoices).length) {
-      if (taken.length) {
-        lines.push("Plan na jutro:", ...taken.map((t) => `• ${t.text} (${t.why})`));
-      }
-      if (skipped.length) {
-        lines.push("Nie bierze:", ...skipped.map((t) => `• ${t.text}`));
-      }
+      if (taken.length) lines.push(...taken.map((t) => `• BIERZE: ${t.text} (${t.why})`));
+      if (skipped.length) lines.push(...skipped.map((t) => `• POMIJA: ${t.text}`));
       if (!taken.length && !skipped.length) {
-        lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`));
+        lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} (${t.why})`));
       }
     } else {
-      lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} — ${t.why}`));
+      lines.push(...levers.map((t, i) => `${i + 1}. ${t.text} (${t.why})`));
     }
   }
 
   if (pack?.items?.length) {
-    lines.push("", `Ćwiczenia (pakiet: ${pack.title || injury?.id}):`);
+    lines.push("", `Ćwiczenia pokazane w narzędziu (pakiet: ${pack.title || injury?.id}):`);
     pack.items.forEach((ex, i) => {
       lines.push(`${i + 1}. ${ex.name} — ${ex.dose}. ${ex.cue}`);
     });
   }
 
-  if (sourceLine) {
-    lines.push("", `Źródła (skróty): ${sourceLine}`);
+  if (sourceFull.length) {
+    lines.push("", "Źródła (pełne):", ...sourceFull.map((x) => `• ${x}`));
   }
-  lines.push("", "Wygenerowano w TissueLoad · bushdev.tech/tissueload");
+  if (link) lines.push("", `Link do wyniku (stan w #tl=): ${link}`);
+  lines.push(
+    "",
+    "Prośba do specjalisty: oceń, czy tipy nie są niebezpiecznie mylące, czy czerwone flagi wystarczają,",
+    "i czego brakuje w tej notatce przed wizytą.",
+    "",
+    "Wygenerowano w TissueLoad · https://bushdev.tech/tissueload"
+  );
   return lines.join("\n");
 }
 
@@ -1847,12 +1938,14 @@ async function copyPhysioText() {
   }
   try {
     await navigator.clipboard.writeText(text);
-    if (status) {
-      status.hidden = false;
-      status.textContent = "Notatka dla fizjoterapeuty skopiowana.";
+    for (const id of ["recipeCopyStatus", "physioShareStatus"]) {
+      const el = $(id);
+      if (!el) continue;
+      el.hidden = false;
+      el.textContent = "Notatka dla fizjoterapeuty skopiowana. Wklej do WhatsAppa / maila.";
       window.setTimeout(() => {
-        status.hidden = true;
-      }, 3200);
+        el.hidden = true;
+      }, 3600);
     }
   } catch {
     if (status) {
@@ -2103,10 +2196,14 @@ function buildShareParams() {
   p.set("surf", you.surface);
   p.set("km", you.kmWeek);
   p.set("pain", you.painNow);
+  p.set("since", you.painSince);
+  p.set("night", you.nightPain);
   p.set("hard", String(you.hard14));
   p.set("str", String(you.strength14));
   p.set("sleep", you.sleepBand);
   p.set("rest", String(you.restDays));
+  const jumpParam = encodeJumpParam(fitApi?.getJump?.() ?? null);
+  if (jumpParam) p.set("fj", jumpParam);
   p.set("n", String(runs.length));
   runs.forEach((run, i) => {
     p.set(`p${i}`, String(run.pace));
@@ -2154,6 +2251,10 @@ function applyShareParams(p) {
   }
   const pain = p.get("pain");
   if (pain && ["none", "warmup", "during", "after"].includes(pain)) $("painNow").value = pain;
+  const since = p.get("since");
+  if (since && ["none", "lt1w", "1_4w", "1_3m", "gt3m"].includes(since) && $("painSince")) $("painSince").value = since;
+  const night = p.get("night");
+  if (night && ["no", "yes"].includes(night) && $("nightPain")) $("nightPain").value = night;
   setNum("hard14", p.get("hard"));
   setNum("strength14", p.get("str"));
   const sleep = p.get("sleep");
@@ -2181,6 +2282,9 @@ function applyShareParams(p) {
   runs = nextRuns;
   heaviestRunKey = runs[0].key;
   playManual = false;
+  const linkJump = decodeJumpParam(p.get("fj"));
+  if (linkJump) fitApi?.setLinkJump(linkJump);
+  else fitApi?.clear();
 
   // Optional legacy A/B play overrides
   if (p.get("pa") != null) setNum("paceA", p.get("pa"));
@@ -2300,6 +2404,23 @@ async function main() {
   status.textContent = bits.join(" · ");
 
   populateFocusSelect();
+  let redrawFn = null;
+  fitApi = initFitImport({
+    getPrefCad: prefSpm,
+    onChange: () => redrawFn?.(),
+    onApply: ({ easyPace, prefCad, runs: imported }) => {
+      if (easyPace != null && $("easyPace")) $("easyPace").value = String(easyPace);
+      if (prefCad != null && $("prefCad")) $("prefCad").value = String(prefCad);
+      const next = sanitizeRuns(imported);
+      if (next) {
+        runs = next;
+        heaviestRunKey = runs[0].key;
+        lastRunsStructure = "";
+      }
+      playManual = false;
+      hideSessionBanner();
+    },
+  });
   const shared = applyShareParams(parseShareParams());
   let sessionMeta = { restored: false, fromLegacy: false, savedAt: null };
   if (!shared) {
@@ -2307,6 +2428,22 @@ async function main() {
   }
   // Re-fill options without wiping focus restored from share/session.
   populateFocusSelect($("focus")?.value);
+  if (shared && !pendingFitStored) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(saved?.fit) && saved.fit.length) pendingFitStored = saved.fit;
+    } catch {
+      /* ignore */
+    }
+  }
+  if (pendingFitStored) {
+    const linkJump = shared ? decodeJumpParam(parseShareParams()?.get("fj")) : null;
+    if (!shared || linkJump) {
+      fitApi?.restore(pendingFitStored);
+      if (linkJump && fitApi?.getJump()?.pct !== linkJump.pct) fitApi.setLinkJump(linkJump);
+    }
+  }
+  pendingFitStored = null;
 
   const estimateRaw = (scenario) => {
     const backend = $("backend").value;
@@ -2481,6 +2618,8 @@ async function main() {
     }
   };
 
+  redrawFn = redraw;
+
   for (const id of [
     "backend",
     "focus",
@@ -2490,6 +2629,8 @@ async function main() {
     "surface",
     "kmWeek",
     "painNow",
+    "painSince",
+    "nightPain",
     "hard14",
     "strength14",
     "sleepBand",
@@ -2710,8 +2851,32 @@ async function main() {
   $("shareWhatsApp")?.addEventListener("click", () => {
     shareTomorrowPlan({ whatsapp: true });
   });
+  const flashPhysioStatus = (msg) => {
+    for (const id of ["physioShareStatus", "recipeCopyStatus"]) {
+      const status = $(id);
+      if (!status) continue;
+      status.hidden = false;
+      status.textContent = msg;
+      window.setTimeout(() => {
+        status.hidden = true;
+      }, 3600);
+    }
+  };
   $("copyPhysio")?.addEventListener("click", () => {
     copyPhysioText();
+  });
+  $("copyPhysioPrimary")?.addEventListener("click", () => {
+    copyPhysioText();
+  });
+  $("copySharePhysio")?.addEventListener("click", async () => {
+    writeShareHash();
+    const url = `${location.origin}${location.pathname}${location.search}${location.hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      flashPhysioStatus("Link do wyniku skopiowany. Wyślij fizjo razem z notatką.");
+    } catch {
+      flashPhysioStatus(url);
+    }
   });
   document.body.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-share-tomorrow]")) {

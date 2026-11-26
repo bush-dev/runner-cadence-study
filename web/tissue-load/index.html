@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261123d" />
+    <link rel="stylesheet" href="./styles.css?v=20261126b" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
@@ -170,7 +170,7 @@
                 <option value="up_40">ponad +40% albo bardzo nierówno</option>
               </select>
             </label>
-            <label class="field">
+<label class="field">
               <span>Ból ostatnio</span>
               <select id="painNow">
                 <option value="none" selected>bez bólu</option>
@@ -180,6 +180,24 @@
               </select>
             </label>
             <label class="field">
+              <span>Od kiedy boli</span>
+              <select id="painSince">
+                <option value="none" selected>bez objawów / nie dotyczy</option>
+                <option value="lt1w">mniej niż tydzień</option>
+                <option value="1_4w">1–4 tygodnie</option>
+                <option value="1_3m">1–3 miesiące</option>
+                <option value="gt3m">ponad 3 miesiące</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Ból w nocy albo w spoczynku</span>
+              <select id="nightPain">
+                <option value="no" selected>nie</option>
+                <option value="yes">tak</option>
+              </select>
+              <small class="field-hint">Tak = najpierw fizjoterapeuta lub lekarz, nie sam plan z internetu</small>
+            </label>
+                        <label class="field">
               <span>Ostre treningi w 2 tyg. <em id="hardVal">1</em></span>
               <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
               <small class="field-hint">Interwały, biegi tempowe, zawody — nie spokojne biegi</small>
@@ -213,6 +231,22 @@
           Zacznij od <strong>ostatniego</strong> lub dzisiejszego biegu. Możesz dodać jeszcze dwa.
           Narzędzie wybierze ten, który najmocniej obciążał wybraną okolicę, i na nim oprze plan.
         </p>
+        <section class="fit-import" id="fitImport" aria-label="Import plików .fit">
+          <div class="fit-drop" id="fitDrop" role="button" tabindex="0" aria-label="Wrzuć pliki .fit z zegarka">
+            <strong>Masz pliki .fit z zegarka? Wrzuć 1–10 biegów</strong>
+            <span>Przeciągnij tutaj albo kliknij. Pliki są czytane w Twojej przeglądarce i nigdzie nie są wysyłane.</span>
+            <input id="fitInput" type="file" accept=".fit,.gz" multiple hidden />
+          </div>
+          <details class="fit-help">
+            <summary>Jak pobrać plik .fit</summary>
+            <p>
+              W Garmin Connect (w przeglądarce) otwórz aktywność, kliknij zębatkę w prawym górnym rogu i wybierz „Eksportuj oryginał”.
+              Dostaniesz ZIP, rozpakuj go i wrzuć plik .fit. W Stravie (w przeglądarce) otwórz aktywność, wybierz menu z trzema
+              kropkami i „Eksportuj oryginał”. Wiele biegów naraz dostaniesz z archiwum konta Stravy (pliki .fit lub .fit.gz w folderze activities).
+            </p>
+          </details>
+          <div class="fit-result" id="fitResult" hidden></div>
+        </section>
         <div class="quick-pills" role="group" aria-label="Szybki start pierwszego biegu">
           <button type="button" class="pill" data-run-preset="easyish">Jak spokojny bieg</button>
           <button type="button" class="pill" data-run-preset="tempo">Szybszy / ostrzejszy</button>
@@ -362,7 +396,24 @@
         </div>
       </details>
 
-      <section class="faq" aria-label="Więcej kontekstu">
+      <aside class="physio-share" id="physioShare" aria-label="Notatka dla fizjoterapeuty">
+          <h3>Pokaż to swojemu fizjoterapeucie</h3>
+          <p class="physio-share-lead">
+            Jedna notatka tekstowa: okolica, obciążenie vs spokojne tempo, biegi, Twój plan i źródła.
+            Bez konta i bez panelu. Wkleisz do WhatsAppa albo maila przed wizytą.
+          </p>
+          <div class="physio-share-actions">
+            <button type="button" id="copyPhysioPrimary" class="recipe-btn recipe-btn-primary">
+              Kopiuj notatkę dla fizjo
+            </button>
+            <button type="button" id="copySharePhysio" class="recipe-btn recipe-btn-ghost">
+              Kopiuj link do wyniku
+            </button>
+          </div>
+          <p class="share-status" id="physioShareStatus" hidden></p>
+        </aside>
+
+              <section class="faq" aria-label="Więcej kontekstu">
         <h2>Krótko i jasno</h2>
         <details open>
           <summary>Po co to jest?</summary>
@@ -418,6 +469,6 @@
         <p class="status" id="status">Ładowanie…</p>
       </footer>
     </main>
-    <script type="module" src="./app.js?v=20261123d"></script>
+    <script type="module" src="./app.js?v=20261126b"></script>
   </body>
 </html>
