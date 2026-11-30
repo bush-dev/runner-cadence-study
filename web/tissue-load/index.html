@@ -25,7 +25,7 @@
         <p class="lede">
           Podajesz miejsce bólu, swoje spokojne tempo (easy) i 1–3 biegi z zegarka. Dostajesz krótką
           ocenę oraz <strong>konkretny plan na następny trening</strong>: tempo, teren, kroki i czas,
-          plus proste ćwiczenia. Bez konta. To edukacja, nie diagnoza.
+          plus proste ćwiczenia. Bez konta.
         </p>
         <div class="promise-strip" aria-label="Co dostajesz na końcu">
           <div>
@@ -354,66 +354,21 @@
         </details>
       </section>
 
-      <details class="flow play-panel">
-        <summary class="play-summary">
-          <span class="step-label">5 · Opcjonalnie</span>
-          <strong>Chcę sam pokręcić: co jeśli…</strong>
-        </summary>
-        <p class="step-help">
-          Plan wyżej liczy się automatycznie. Tu możesz sprawdzić własny wariant: po lewej Twój
-          najmocniejszy bieg, po prawej eksperyment. Wynik odświeża się od razu.
-        </p>
-        <div class="ab-grid">
-          <div class="ab-col usual">
-            <span class="variant-tag">Twój bieg (z kroku 3)</span>
-            <p class="variant-hint">Zablokowane: bierze najmocniejszy z wpisanych biegów.</p>
-            <label class="field">
-              <span>Tempo <em id="paceAVal">5:00</em> /km</span>
-              <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" disabled />
-            </label>
-            <label class="field">
-              <span>Nachylenie <em id="gradeAVal">0.0°</em></span>
-              <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" disabled />
-            </label>
-            <label class="field">
-              <span>Kadencja <em id="cadAVal">+0</em></span>
-              <input id="cadA" type="range" min="-10" max="15" step="1" value="0" disabled />
-            </label>
-            <label class="field">
-              <span>Czas <em id="durAVal">45</em> min</span>
-              <input id="durA" type="range" min="20" max="150" step="5" value="45" disabled />
-            </label>
-          </div>
-          <div class="ab-col change">
-            <span class="variant-tag">Twój eksperyment</span>
-            <p class="variant-hint">Zmieniaj i od razu patrz na wynik powyżej.</p>
-            <label class="field">
-              <span>Tempo <em id="paceBVal">5:00</em> /km</span>
-              <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
-            </label>
-            <label class="field">
-              <span>Nachylenie <em id="gradeBVal">0.0°</em></span>
-              <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="0" />
-            </label>
-            <label class="field">
-              <span>Kadencja <em id="cadBVal">+0</em></span>
-              <input id="cadB" type="range" min="-10" max="15" step="1" value="0" />
-            </label>
-            <label class="field">
-              <span>Czas <em id="durBVal">45</em> min</span>
-              <input id="durB" type="range" min="20" max="150" step="5" value="45" />
-            </label>
-          </div>
-        </div>
-        <div class="presets">
-          <button type="button" id="resetPlayFromSuggest" class="primary-preset">
-            Wstaw proponowane zmiany do eksperymentu
-          </button>
-          <button type="button" id="copyTodayToPlay" class="share-preset">
-            Skopiuj Twój bieg do eksperymentu
-          </button>
-        </div>
-      </details>
+
+      <div id="playState" hidden aria-hidden="true">
+        <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+        <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
+        <input id="cadA" type="range" min="-10" max="15" step="1" value="0" />
+        <input id="durA" type="range" min="20" max="150" step="5" value="45" />
+        <input id="paceB" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
+        <input id="gradeB" type="range" min="-6" max="6" step="0.5" value="0" />
+        <input id="cadB" type="range" min="-10" max="15" step="1" value="0" />
+        <input id="durB" type="range" min="20" max="150" step="5" value="45" />
+        <span id="paceAVal"></span><span id="gradeAVal"></span><span id="cadAVal"></span><span id="durAVal"></span>
+        <span id="paceBVal"></span><span id="gradeBVal"></span><span id="cadBVal"></span><span id="durBVal"></span>
+        <button type="button" id="resetPlayFromSuggest" hidden></button>
+        <button type="button" id="copyTodayToPlay" hidden></button>
+      </div>
 
       <aside class="physio-share" id="physioShare" aria-label="Notatka dla fizjoterapeuty">
           <h3>Pokaż to swojemu fizjoterapeucie</h3>
@@ -481,10 +436,6 @@
       </div>
 
       <footer class="fineprint">
-        <p id="disclaimer">
-          To edukacja, nie diagnoza. Każdy typ bólu i każda propozycja mają podpisane źródło.
-          Szacunek obciążenia pomaga porównać biegi — nie przewiduje ryzyka kontuzji.
-        </p>
         <p class="status" id="status">Ładowanie…</p>
       </footer>
     </main>
