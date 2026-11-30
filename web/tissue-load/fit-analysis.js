@@ -350,6 +350,7 @@ export function fromStoredRun(raw, i = 0) {
 export function jumpFromTarget(target) {
   if (!target) return null;
   return {
+    flag: true,
     pct: target.pct,
     distKm: target.run.distM / 1000,
     refKm: target.refM / 1000,
