@@ -2340,6 +2340,7 @@ async function main() {
       }
       playManual = false;
       hideSessionBanner();
+      queueMicrotask(() => $("results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     },
   });
   const shared = applyShareParams(parseShareParams());

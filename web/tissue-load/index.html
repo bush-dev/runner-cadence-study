@@ -27,11 +27,6 @@
           ocenę oraz <strong>konkretny plan na następny trening</strong>: tempo, teren, kroki i czas,
           plus proste ćwiczenia. Bez konta.
         </p>
-        <div class="promise-strip" aria-label="Co dostajesz na końcu">
-          <div>
-            <strong>1. Ocena</strong>
-            <span>czy ten bieg mocniej obciążał to, co boli</span>
-          </div>
           <div>
             <strong>2. Trening na jutro</strong>
             <span>konkretne tempo, teren, kroki i czas</span>
@@ -237,6 +232,8 @@
             <span>Przeciągnij tu 1–10 plików albo kliknij, żeby wybrać. Nic nie wysyłamy na serwer.</span>
             <input id="fitInput" type="file" accept=".fit,.gz" multiple hidden />
           </div>
+          <details class="fit-howto-fold">
+            <summary>Jak wyeksportować .fit (Garmin / Strava)</summary>
           <div class="fit-howto" aria-label="Jak wyeksportować oryginał">
             <article class="fit-howto-card">
               <h3>Garmin Connect</h3>
@@ -256,6 +253,7 @@
               <p class="fit-howto-note">Wiele biegów naraz: archiwum konta Stravy (folder activities, pliki .fit / .fit.gz).</p>
             </article>
           </div>
+          </details>
           <div class="fit-result" id="fitResult" hidden></div>
         </section>
         <p class="fit-or-manual">Albo wpisz ręcznie (szybszy start bez pliku):</p>
@@ -317,7 +315,7 @@
             <button type="button" id="copyShareResults" class="recipe-btn recipe-btn-ghost">
               Kopiuj link
             </button>
-            <button type="button" id="copyPhysio" class="recipe-btn recipe-btn-ghost">
+            <button type="button" id="copyPhysio" class="recipe-btn recipe-btn-ghost" hidden>
               Dla fizjoterapeuty
             </button>
             <p class="share-status" id="recipeCopyStatus" hidden></p>
@@ -362,12 +360,10 @@
         <button type="button" id="resetPlayFromSuggest" hidden></button>
         <button type="button" id="copyTodayToPlay" hidden></button>
       </div>
-
-      <aside class="physio-share" id="physioShare" aria-label="Notatka dla fizjoterapeuty">
+        <aside class="physio-share" id="physioShare" aria-label="Notatka dla fizjoterapeuty">
           <h3>Pokaż to swojemu fizjoterapeucie</h3>
           <p class="physio-share-lead">
-            Jedna notatka tekstowa: okolica, obciążenie vs spokojne tempo, biegi, Twój plan i źródła.
-            Bez konta i bez panelu. Wkleisz do WhatsAppa albo maila przed wizytą.
+            Skopiuj krótką notatkę: okolica, obciążenie, biegi, plan i źródła. Wkleisz do WhatsAppa albo maila.
           </p>
           <div class="physio-share-actions">
             <button type="button" id="copyPhysioPrimary" class="recipe-btn recipe-btn-primary">
