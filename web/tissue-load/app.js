@@ -26,6 +26,13 @@ import {
   physioCalloutKind,
 } from "./physio-export.js?v=20261126c";
 import { recommendTips } from "./tip-engine.js?v=20261126h";
+import {
+  clampPersonalRel,
+  describeRelief,
+  describeVsEasy,
+  formatLoadDelta,
+  tameFittedTowardHeuristic,
+} from "./load-compare.js?v=20261201a";
 import { decodeJumpParam, encodeJumpParam } from "./fit-analysis.js?v=20261126b";
 import { initFitImport } from "./fit-import.js?v=20261126b";
 
@@ -195,10 +202,16 @@ function makeFittedPredictor(model) {
     const cadSpm = dCad * modelPreferred;
     const raw = rawLog(speed, grade, cadSpm);
     const ref = rawLog(refSpeed, refGrade, refCad);
-    return {
+    const fitted = {
       pfj: Math.max(0.2, Math.exp(raw.pfj_rel_cum - ref.pfj_rel_cum)),
       tibia: Math.max(0.2, Math.exp(raw.tibia_rel_cum - ref.tibia_rel_cum)),
       achilles: Math.max(0.2, Math.exp(raw.achilles_rel_cum - ref.achilles_rel_cum)),
+    };
+    const heur = estimateHeuristic({ speedMps: speed, gradeDeg: grade, cadenceDeltaPct: dCad });
+    return {
+      pfj: tameFittedTowardHeuristic(fitted.pfj, heur.pfj),
+      tibia: tameFittedTowardHeuristic(fitted.tibia, heur.tibia),
+      achilles: tameFittedTowardHeuristic(fitted.achilles, heur.achilles),
     };
   };
 }
@@ -213,8 +226,7 @@ function pct(a, b) {
 }
 
 function fmtPct(v) {
-  const n = Number.isFinite(v) ? v : 0;
-  return `${n >= 0 ? "+" : ""}${n.toFixed(0)}%`;
+  return formatLoadDelta(v);
 }
 
 function mergeLoads(modelLoads, litLoads) {
@@ -540,7 +552,7 @@ function normalizeToPersonal(loads, refLoads) {
   const out = {};
   for (const site of ALL_SITES) {
     const ref = refLoads[site] || 1;
-    out[site] = loads[site] / ref;
+    out[site] = clampPersonalRel((loads[site] || 0) / ref);
   }
   return out;
 }
@@ -608,7 +620,7 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
     if (takenCount > 0) {
       next = `W wiadomości zaznaczyłeś ${takenCount === 1 ? "1 zmianę" : tipCountLabel(takenCount)}. Trening na jutro jest poniżej — wyślij go sobie na telefon.`;
     } else if (vsSuggest < -3) {
-      next = `Niżej masz gotowy trening na jutro. Po zmianach ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej niż Twój najmocniejszy bieg.`;
+      next = `Niżej masz gotowy trening na jutro. Po zmianach ta okolica wychodzi ${describeRelief(vsSuggest) || fmtPct(vsSuggest)} niż Twój najmocniejszy bieg.`;
     } else {
       next = `Niżej masz gotowy trening na jutro (tempo, teren, kroki, czas). Wyślij go sobie — nie musisz nic kopiować ręcznie.`;
     }
@@ -1206,7 +1218,7 @@ function renderTomorrowWorkout({ heaviest, suggested, tips, vsSuggest, injury, f
   const tipLines = (tips || []).slice(0, 3).map((t) => t.text);
   const relief =
     vsSuggest < -3
-      ? `Dla ${siteFor(focusSite)}: około ${Math.abs(vsSuggest).toFixed(0)}% lżej niż Twój najmocniejszy bieg.`
+      ? `Dla ${siteFor(focusSite)}: ${describeRelief(vsSuggest) || fmtPct(vsSuggest)} niż Twój najmocniejszy bieg.`
       : `Blisko Twojego najmocniejszego biegu — to delikatna korekta, nie nowy plan treningowy.`;
   const changed = {
     pace: Math.abs(suggested.pace - heaviest.pace) >= 0.08,
@@ -1584,16 +1596,17 @@ function buildVerdict({ focusSite, vsEasy, vsSuggest, injury }) {
   let lead;
   if (vsEasy > 8) {
     tone = "worse";
-    lead = `Twój bieg obciążył ${siteAcc(focusSite)} o około ${Math.abs(vsEasy).toFixed(0)}% mocniej niż spokojne tempo.`;
+    lead = `Twój bieg obciążył ${siteAcc(focusSite)} ${describeVsEasy(vsEasy)}.`;
   } else if (vsEasy < -5) {
     tone = "better";
-    lead = `Twój bieg był lżejszy niż spokojne tempo dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
+    lead = `Twój bieg był ${describeVsEasy(vsEasy)} dla ${siteFor(focusSite)}.`;
   } else {
-    lead = `Twój bieg był blisko spokojnego tempa dla ${siteFor(focusSite)} (${fmtPct(vsEasy)}).`;
+    lead = `Twój bieg był ${describeVsEasy(vsEasy)} dla ${siteFor(focusSite)}.`;
   }
-  if (vsSuggest < -3) {
+  const relief = describeRelief(vsSuggest);
+  if (relief) {
     tone = tone === "worse" ? "better" : tone;
-    lead += ` Po zmianach ta okolica wychodzi około ${Math.abs(vsSuggest).toFixed(0)}% lżej.`;
+    lead += ` Po zmianach ta okolica wychodzi ${relief}.`;
   } else if (Math.abs(vsSuggest) < 3) {
     lead += ` Proponowane zmiany niewiele zmieniają ten bieg. Pilnuj raczej kilometrów i regeneracji.`;
   }
