@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TissueLoad: Twój bieg a spokojne tempo</title>
+    <title>TissueLoad: obciążenie tkanek vs spokojne tempo</title>
     <meta
       name="description"
-      content="Porównaj spokojne tempo z ostatnimi biegami. Zobacz, co mocniej obciąża bolące miejsce i co zmienić następnym razem. To edukacja, nie diagnoza."
+      content="TissueLoad porównuje Twoje biegi ze spokojnym tempem pod wybraną okolicę ciała. Pokazuje, co mogło mocniej obciążać bolące miejsce, i proponuje prostszy plan na następny trening. Edukacja, nie diagnoza."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,33 +14,45 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261126b" />
+    <link rel="stylesheet" href="./styles.css?v=20261201e" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
     <main class="shell">
       <header class="hero">
         <p class="brand">TissueLoad</p>
+        <p class="hero-kicker">Narzędzie dla biegaczy z bólem przy treningu</p>
         <h1>Czy ostatni bieg mocniej obciążał to, co boli?</h1>
         <p class="lede">
-          Podajesz miejsce bólu, swoje spokojne tempo (easy) i 1–3 biegi z zegarka. Dostajesz krótką
-          ocenę oraz <strong>konkretny plan na następny trening</strong>: tempo, teren, kroki i czas,
-          plus proste ćwiczenia. Bez konta.
+          Porównuje Twoje biegi ze spokojnym tempem (easy) pod wybraną okolicę ciała.
+          Pokazuje, co mogło mocniej obciążać bolące miejsce, i proponuje
+          <strong>prostszy plan na następny trening</strong> — tempo, teren, kroki i czas.
         </p>
-          <div>
-            <strong>2. Trening na jutro</strong>
-            <span>konkretne tempo, teren, kroki i czas</span>
-          </div>
-          <div>
-            <strong>3. Wyślij sobie</strong>
-            <span>na telefon / WhatsApp — bez konta</span>
-          </div>
-        </div>
+        <ol class="hero-flow" aria-label="Jak to działa">
+          <li>
+            <strong>Ból</strong>
+            <span>wskazujesz okolicę na mapie</span>
+          </li>
+          <li>
+            <strong>Easy</strong>
+            <span>podajesz swoje spokojne tempo</span>
+          </li>
+          <li>
+            <strong>Biegi</strong>
+            <span>1–3 sesje z zegarka lub ręcznie</span>
+          </li>
+          <li>
+            <strong>Plan</strong>
+            <span>ocena + trening na jutro</span>
+          </li>
+        </ol>
         <div class="hero-actions">
+          <a href="#step-pain" class="recipe-btn recipe-btn-primary">Zacznij — wskaż ból</a>
           <button type="button" id="loadExample" class="recipe-btn recipe-btn-ghost">
-            Pokaż przykład (ból przodu kolana)
+            Pokaż przykład (kolano)
           </button>
         </div>
+        <p class="hero-trust">Bez konta · pliki zostają w przeglądarce · edukacja, nie diagnoza</p>
       </header>
 
       <div class="session-banner" id="sessionBanner" hidden>
