@@ -691,7 +691,7 @@ function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseTod
     </div>
     <div class="delta-mid ${easyClass}">
       <span>${fmtPct(vsEasy)}</span>
-      <small>najmocniejszy wpisany względem easy</small>
+      <small>najmocniejszy z wpisanych względem easy</small>
     </div>
     <div class="delta-col">
       <span class="delta-label">Twój bieg</span>
@@ -1048,7 +1048,7 @@ function renderChips(activeId) {
   const list = injuriesInRegion(activeRegion);
   const head = document.createElement("p");
   head.className = "atlas-count";
-  head.textContent = `${list.length} typowe bóle w tej strefie`;
+  head.textContent = polishPainCount(list.length);
   root.append(head);
   const wrap = document.createElement("div");
   wrap.className = "pain-chips";
@@ -1128,8 +1128,8 @@ function renderTips(tips, focusSite, injury, vsEasy) {
 
   const intro =
     vsEasy > 8
-      ? `Te zmiany układają trening powyżej. Najmocniejszy bieg był wyraźnie powyżej spokojnego tempa (${fmtPct(vsEasy)} dla ${forSite}).`
-      : `Te zmiany układają trening powyżej. Okolica blisko spokojnego tempa — korekta ma odciążyć ${accSite}.`;
+      ? `Na podstawie tych zmian ułożyliśmy trening poniżej. Najmocniejszy bieg był wyraźnie powyżej spokojnego tempa (${fmtPct(vsEasy)} dla ${forSite}).`
+      : `Na podstawie tych zmian ułożyliśmy trening poniżej. Okolica blisko spokojnego tempa — korekta ma odciążyć ${accSite}.`;
 
   lastLeverTips = leverTips;
   lastRecipe = {
@@ -1620,6 +1620,18 @@ function tipCountLabel(n) {
   if (n === 1) return "1 zmiana";
   if (n >= 2 && n <= 4) return `${n} zmiany`;
   return `${n} zmian`;
+}
+
+/** 1 typowy ból / 2–4 typowe bóle / 5+ typowych bólów — po polsku, nie „5 typowe”. */
+function polishPainCount(n) {
+  const abs = Math.abs(Number(n)) || 0;
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (abs === 1) return "1 typowy ból w tej okolicy";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${abs} typowe bóle w tej okolicy`;
+  }
+  return `${abs} typowych bólów w tej okolicy`;
 }
 
 function updateStickyOutcome({ injury, vsEasy, tipsCount }) {
@@ -2330,8 +2342,8 @@ async function main() {
           if (p) {
             p.textContent =
               takenCount > 0
-                ? `W wiadomości: ${takenCount === 1 ? "1 zmiana" : tipCountLabel(takenCount)}. Trening na jutro jest powyżej — wyślij go sobie.`
-                : `Trening na jutro jest gotowy powyżej. Tu tylko zaznaczasz, co ma wejść do wiadomości.`;
+                ? `W wiadomości: ${takenCount === 1 ? "1 zmiana" : tipCountLabel(takenCount)}. Trening na jutro jest poniżej — wyślij go sobie.`
+                : `Trening na jutro jest gotowy poniżej. Tu tylko zaznaczasz, co ma wejść do wiadomości.`;
           }
         }
       }
