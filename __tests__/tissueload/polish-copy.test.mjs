@@ -8,9 +8,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../../web/tissue-loa
 const app = readFileSync(join(root, "app.js"), "utf8");
 const html = readFileSync(join(root, "index.html"), "utf8");
 
-test("atlas count uses Polish plural helper, not raw typowe after 5", () => {
-  assert.match(app, /function polishPainCount/);
-  assert.match(app, /polishPainCount\(list\.length\)/);
+test("atlas intro prefers likelihood framing over calling rare BSI typical", () => {
+  assert.match(app, /function atlasLikelihoodIntro/);
+  assert.match(app, /atlasLikelihoodIntro\(list\)/);
+  assert.match(app, /Najpierw częstsze/);
+  assert.doesNotMatch(app, /typowych bólów w tej okolicy/);
   assert.doesNotMatch(app, /typowe bóle w tej strefie/);
 });
 

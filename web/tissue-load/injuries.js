@@ -530,20 +530,86 @@ export const REGIONS = [
   { id: "lower", label: "Goleń i stopa", hint: "piszczel, Achilles, łuk" },
 ];
 
+/** How often a runner is likely to land here first — drives chip order + grouping. */
+export const LIKELIHOOD_RANK = { common: 0, less_common: 1, rare: 2 };
+
+export const LIKELIHOOD_SECTIONS = [
+  {
+    id: "common",
+    title: "Częstsze u biegaczy",
+    hint: "Zacznij od opisu, który najbardziej pasuje.",
+  },
+  {
+    id: "less_common",
+    title: "Rzadsze, ale spotykane",
+    hint: "Warto rozważyć, gdy częstsze nie pasują.",
+  },
+  {
+    id: "rare",
+    title: "Rzadkie — nie zaczynaj od tego",
+    hint: "Poważniejsze / mało prawdopodobne. Przy podejrzeniu: specjalista, nie „przebieganie”.",
+  },
+];
+
 const INJURY_UX = {
-  pfps: { region: "knee", short: "Przód kolana", preset: "downhill" },
-  patellar_t: { region: "knee", short: "Ścięgno rzepki", preset: "uphill" },
-  itbs: { region: "knee", short: "Bok kolana (pasmo biodrowo-piszczelowe)", preset: "downhill" },
-  rectus_prox: { region: "hip", short: "Przód uda przy biodrze", preset: "rectus" },
-  iliopsoas_t: { region: "hip", short: "Głęboki zginacz biodra", preset: "iliopsoas" },
-  gtps: { region: "hip", short: "Bok biodra", preset: "gtps" },
-  hamstring_t: { region: "hip", short: "Tył uda pod pośladkiem", preset: "hamstring" },
-  femoral_bsi: { region: "hip", short: "Złamanie zmęczeniowe biodra", preset: "bsi" },
-  mtss: { region: "lower", short: "Ból goleni", preset: "cadence" },
-  tibial_bsi: { region: "lower", short: "Złamanie zmęczeniowe piszczeli", preset: "bsi" },
-  achilles_t: { region: "lower", short: "Ścięgno Achillesa", preset: "uphill" },
-  plantar_f: { region: "lower", short: "Pięta / łuk stopy", preset: "cadence" },
-  metatarsal_bsi: { region: "lower", short: "Złamanie zmęczeniowe śródstopia", preset: "bsi" },
+  pfps: { region: "knee", short: "Przód kolana", preset: "downhill", likelihood: "common" },
+  patellar_t: { region: "knee", short: "Ścięgno rzepki", preset: "uphill", likelihood: "common" },
+  itbs: {
+    region: "knee",
+    short: "Bok kolana (pasmo biodrowo-piszczelowe)",
+    preset: "downhill",
+    likelihood: "common",
+  },
+  rectus_prox: {
+    region: "hip",
+    short: "Przód uda przy biodrze",
+    preset: "rectus",
+    likelihood: "less_common",
+  },
+  iliopsoas_t: {
+    region: "hip",
+    short: "Głęboki zginacz biodra",
+    preset: "iliopsoas",
+    likelihood: "less_common",
+  },
+  gtps: { region: "hip", short: "Bok biodra", preset: "gtps", likelihood: "common" },
+  hamstring_t: {
+    region: "hip",
+    short: "Tył uda pod pośladkiem",
+    preset: "hamstring",
+    likelihood: "less_common",
+  },
+  femoral_bsi: {
+    region: "hip",
+    short: "Złamanie zmęczeniowe biodra",
+    preset: "bsi",
+    likelihood: "rare",
+  },
+  mtss: { region: "lower", short: "Ból goleni", preset: "cadence", likelihood: "common" },
+  tibial_bsi: {
+    region: "lower",
+    short: "Złamanie zmęczeniowe piszczeli",
+    preset: "bsi",
+    likelihood: "rare",
+  },
+  achilles_t: {
+    region: "lower",
+    short: "Ścięgno Achillesa",
+    preset: "uphill",
+    likelihood: "common",
+  },
+  plantar_f: {
+    region: "lower",
+    short: "Pięta / łuk stopy",
+    preset: "cadence",
+    likelihood: "common",
+  },
+  metatarsal_bsi: {
+    region: "lower",
+    short: "Złamanie zmęczeniowe śródstopia",
+    preset: "bsi",
+    likelihood: "rare",
+  },
 };
 
 for (const inj of INJURIES) {
@@ -551,10 +617,12 @@ for (const inj of INJURIES) {
     region: "knee",
     short: inj.name,
     preset: "cadence",
+    likelihood: "common",
   };
   inj.region = ux.region;
   inj.short = ux.short;
   inj.preset = ux.preset;
+  inj.likelihood = ux.likelihood || (inj.category === "bone" ? "rare" : "common");
 }
 
 export function injuryById(id) {
@@ -562,7 +630,13 @@ export function injuryById(id) {
 }
 
 export function injuriesInRegion(regionId) {
-  return INJURIES.filter((x) => x.region === regionId);
+  return INJURIES.filter((x) => x.region === regionId)
+    .slice()
+    .sort(
+      (a, b) =>
+        (LIKELIHOOD_RANK[a.likelihood] ?? 1) - (LIKELIHOOD_RANK[b.likelihood] ?? 1) ||
+        a.short.localeCompare(b.short, "pl")
+    );
 }
 
 export function injuriesForSite(site) {

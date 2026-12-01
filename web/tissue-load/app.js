@@ -4,6 +4,7 @@ import {
   BONE_SITES,
   SITE_META,
   INJURIES,
+  LIKELIHOOD_SECTIONS,
   REGIONS,
   injuryById,
   injuriesInRegion,
@@ -11,7 +12,7 @@ import {
   loadExtendedModel,
   loadMuscleProxyModel,
   sourceIdsFor,
-} from "./injuries.js?v=20261122e";
+} from "./injuries.js?v=20261201h";
 import {
   LEVER_CITE_IDS,
   assertCitationRegistry,
@@ -904,6 +905,13 @@ function evidenceKind(inj) {
   return citePrimary(sourceIdsFor(inj.site, inj));
 }
 
+function chipMeta(inj) {
+  const cite = evidenceKind(inj);
+  if (inj.likelihood === "rare") return `rzadkie · ${cite}`;
+  if (inj.likelihood === "less_common") return `rzadsze · ${cite}`;
+  return cite;
+}
+
 function renderRegionTabs() {
   const tabs = $("regionTabs");
   if (!tabs) return;
@@ -1062,21 +1070,30 @@ function renderChips(activeId) {
   const list = injuriesInRegion(activeRegion);
   const head = document.createElement("p");
   head.className = "atlas-count";
-  head.textContent = polishPainCount(list.length);
+  head.textContent = atlasLikelihoodIntro(list);
   root.append(head);
-  const wrap = document.createElement("div");
-  wrap.className = "pain-chips";
-  for (const inj of list) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `chip${activeId === inj.id ? " active" : ""}`;
-    btn.dataset.pickInjury = inj.id;
-    btn.setAttribute("role", "option");
-    btn.setAttribute("aria-selected", activeId === inj.id ? "true" : "false");
-    btn.innerHTML = `<span class="chip-name">${inj.short || inj.name}</span><span class="chip-meta">${evidenceKind(inj)}</span>`;
-    wrap.append(btn);
+
+  for (const section of LIKELIHOOD_SECTIONS) {
+    const items = list.filter((inj) => inj.likelihood === section.id);
+    if (!items.length) continue;
+    const block = document.createElement("div");
+    block.className = `atlas-section atlas-${section.id}`;
+    block.innerHTML = `<p class="atlas-section-title">${section.title}</p><p class="atlas-section-hint">${section.hint}</p>`;
+    const wrap = document.createElement("div");
+    wrap.className = "pain-chips";
+    for (const inj of items) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `chip chip-${inj.likelihood}${activeId === inj.id ? " active" : ""}`;
+      btn.dataset.pickInjury = inj.id;
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", activeId === inj.id ? "true" : "false");
+      btn.innerHTML = `<span class="chip-name">${inj.short || inj.name}</span><span class="chip-meta">${chipMeta(inj)}</span>`;
+      wrap.append(btn);
+    }
+    block.append(wrap);
+    root.append(block);
   }
-  root.append(wrap);
 }
 
 function renderTips(tips, focusSite, injury, vsEasy) {
@@ -1636,16 +1653,27 @@ function tipCountLabel(n) {
   return `${n} zmian`;
 }
 
-/** 1 typowy ból / 2–4 typowe bóle / 5+ typowych bólów — po polsku, nie „5 typowe”. */
+/** Keep for tests / callers; atlas UI uses likelihood-aware intro instead. */
 function polishPainCount(n) {
   const abs = Math.abs(Number(n)) || 0;
   const mod10 = abs % 10;
   const mod100 = abs % 100;
-  if (abs === 1) return "1 typowy ból w tej okolicy";
+  if (abs === 1) return "1 dolegliwość w tej okolicy";
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-    return `${abs} typowe bóle w tej okolicy`;
+    return `${abs} dolegliwości w tej okolicy`;
   }
-  return `${abs} typowych bólów w tej okolicy`;
+  return `${abs} dolegliwości w tej okolicy`;
+}
+
+/** Prefer “najpierw częstsze” over calling rare BSI “typical pains”. */
+function atlasLikelihoodIntro(list) {
+  const common = list.filter((inj) => inj.likelihood === "common").length;
+  const rare = list.filter((inj) => inj.likelihood === "rare").length;
+  if (rare > 0 && common > 0) {
+    return `Najpierw częstsze (${common}). Rzadkie są na dole — nie zaczynaj od najgorszego.`;
+  }
+  if (common > 0) return `Częstsze dolegliwości w tej okolicy (${common}).`;
+  return polishPainCount(list.length);
 }
 
 function updateStickyOutcome({ injury, vsEasy, tipsCount }) {

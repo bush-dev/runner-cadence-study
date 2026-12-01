@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261201g" />
+    <link rel="stylesheet" href="./styles.css?v=20261201h" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
@@ -74,7 +74,9 @@
         <div class="step-label">1 · Gdzie boli</div>
         <h2>Wskaż okolicę</h2>
         <p class="step-help">
-          Dotknij miejsce na mapie ciała albo wybierz je z listy. Dalej narzędzie liczy obciążenie
+          Dotknij miejsce na mapie albo wybierz najbardziej podobny opis z listy.
+          Najpierw częstsze u biegaczy — rzadkie (np. złamania zmęczeniowe) są na dole, żeby nie
+          straszyć bez potrzeby. Dalej liczymy obciążenie
           <strong>tylko dla tej okolicy</strong>.
         </p>
         <div class="pain-picker">
@@ -118,7 +120,7 @@
           </div>
           <div class="pain-picker-list">
             <div class="region-tabs" id="regionTabs" hidden role="tablist" aria-label="Część ciała"></div>
-            <div class="pain-atlas" id="painChips" role="listbox" aria-label="Typowe dolegliwości w okolicy"></div>
+            <div class="pain-atlas" id="painChips" role="listbox" aria-label="Dolegliwości w okolicy, od częstszych do rzadszych"></div>
           </div>
         </div>
         <div class="bridge" id="bridge">…</div>
@@ -161,23 +163,8 @@
             </select>
           </label>
         </div>
-        <details class="more-panel">
-          <summary>Opcjonalnie: tydzień, sen, regeneracja</summary>
-          <p class="step-help">
-            Dopiero wtedy pojawia się szerszy kontekst tygodnia. Na start możesz to pominąć.
-          </p>
-          <div class="control-grid you-grid">
+        <div class="control-grid you-grid" aria-label="Objawy">
             <label class="field">
-              <span>Km w tym tyg. vs norma</span>
-              <select id="kmWeek">
-                <option value="down">mniej</option>
-                <option value="similar" selected>podobnie</option>
-                <option value="up_10_20">+10–20%</option>
-                <option value="up_20_40">+20–40%</option>
-                <option value="up_40">ponad +40% albo bardzo nierówno</option>
-              </select>
-            </label>
-<label class="field">
               <span>Ból ostatnio</span>
               <select id="painNow">
                 <option value="none" selected>bez bólu</option>
@@ -204,7 +191,25 @@
               </select>
               <small class="field-hint">Tak = najpierw fizjoterapeuta lub lekarz, nie sam plan z internetu</small>
             </label>
-                        <label class="field">
+        </div>
+
+        <details class="more-panel">
+          <summary>Opcjonalnie: tydzień, sen, regeneracja</summary>
+          <p class="step-help">
+            Dopiero wtedy pojawia się szerszy kontekst tygodnia. Na start możesz to pominąć.
+          </p>
+          <div class="control-grid you-grid">
+            <label class="field">
+              <span>Km w tym tyg. vs norma</span>
+              <select id="kmWeek">
+                <option value="down">mniej</option>
+                <option value="similar" selected>podobnie</option>
+                <option value="up_10_20">+10–20%</option>
+                <option value="up_20_40">+20–40%</option>
+                <option value="up_40">ponad +40% albo bardzo nierówno</option>
+              </select>
+            </label>
+            <label class="field">
               <span>Ostre treningi w 2 tyg. <em id="hardVal">1</em></span>
               <input id="hard14" type="range" min="0" max="5" step="1" value="1" />
               <small class="field-hint">Interwały, biegi tempowe, zawody — nie spokojne biegi</small>
@@ -246,25 +251,25 @@
           </div>
           <details class="fit-howto-fold">
             <summary>Jak wyeksportować .fit (Garmin / Strava)</summary>
-          <div class="fit-howto" aria-label="Jak wyeksportować oryginał">
-            <article class="fit-howto-card">
-              <h3>Garmin Connect</h3>
-              <ol>
-                <li>Otwórz aktywność w <a href="https://connect.garmin.com/" target="_blank" rel="noopener noreferrer">connect.garmin.com</a> (w przeglądarce, nie w apce).</li>
-                <li>Kliknij zębatkę → <strong>Eksportuj oryginał</strong>.</li>
-                <li>Rozpakuj ZIP i wrzuć plik <strong>.fit</strong> powyżej.</li>
-              </ol>
-            </article>
-            <article class="fit-howto-card">
-              <h3>Strava</h3>
-              <ol>
-                <li>Otwórz aktywność na <a href="https://www.strava.com/" target="_blank" rel="noopener noreferrer">strava.com</a> (w przeglądarce).</li>
-                <li>Menu z trzema kropkami → <strong>Eksportuj oryginał</strong>.</li>
-                <li>Wrzuć pobrany plik <strong>.fit</strong> powyżej.</li>
-              </ol>
-              <p class="fit-howto-note">Wiele biegów naraz: archiwum konta Stravy (folder activities, pliki .fit / .fit.gz).</p>
-            </article>
-          </div>
+            <div class="fit-howto" aria-label="Jak wyeksportować oryginał">
+              <article class="fit-howto-card">
+                <h3>Garmin Connect</h3>
+                <ol>
+                  <li>Otwórz aktywność w <a href="https://connect.garmin.com/" target="_blank" rel="noopener noreferrer">connect.garmin.com</a> (w przeglądarce, nie w apce).</li>
+                  <li>Kliknij zębatkę → <strong>Eksportuj oryginał</strong>.</li>
+                  <li>Rozpakuj ZIP i wrzuć plik <strong>.fit</strong> powyżej.</li>
+                </ol>
+              </article>
+              <article class="fit-howto-card">
+                <h3>Strava</h3>
+                <ol>
+                  <li>Otwórz aktywność na <a href="https://www.strava.com/" target="_blank" rel="noopener noreferrer">strava.com</a> (w przeglądarce).</li>
+                  <li>Menu z trzema kropkami → <strong>Eksportuj oryginał</strong>.</li>
+                  <li>Wrzuć pobrany plik <strong>.fit</strong> powyżej.</li>
+                </ol>
+                <p class="fit-howto-note">Wiele biegów naraz: archiwum konta Stravy (folder activities, pliki .fit / .fit.gz).</p>
+              </article>
+            </div>
           </details>
           <div class="fit-result" id="fitResult" hidden></div>
         </section>
@@ -301,9 +306,7 @@
       <section class="flow results-solo" id="results" aria-live="polite">
         <div class="step-label">4 · Twój wynik</div>
         <h2 id="compareTitle">Co z tego wynika</h2>
-        <p class="step-help results-lead">
-          Najpierw krótka ocena i plan. Szczegóły liczbowe są niżej, jeśli ich potrzebujesz.
-        </p>
+        <p class="step-help results-lead">Ocena i plan na następny trening.</p>
 
         <article class="snapshot" id="snapshot" aria-label="Ocena"></article>
         <div class="load-meter" id="loadMeter" hidden></div>
@@ -333,6 +336,22 @@
             <p class="share-status" id="recipeCopyStatus" hidden></p>
           </div>
         </aside>
+        <aside class="physio-share" id="physioShare" aria-label="Notatka dla fizjoterapeuty">
+          <h3>Pokaż to swojemu fizjoterapeucie</h3>
+          <p class="physio-share-lead">
+            Skopiuj krótką notatkę: okolica, obciążenie, biegi, plan i źródła. Wkleisz do WhatsAppa albo maila.
+          </p>
+          <div class="physio-share-actions">
+            <button type="button" id="copyPhysioPrimary" class="recipe-btn recipe-btn-primary">
+              Kopiuj notatkę dla fizjo
+            </button>
+            <button type="button" id="copySharePhysio" class="recipe-btn recipe-btn-ghost">
+              Kopiuj link do wyniku
+            </button>
+          </div>
+          <p class="share-status" id="physioShareStatus" hidden></p>
+        </aside>
+
 
         <div class="bsi-rtr" id="bsiRtr" hidden></div>
 
@@ -358,6 +377,7 @@
       </section>
 
 
+      <!-- A/B scenario state kept for the tip engine; playground UI removed -->
       <div id="playState" hidden aria-hidden="true">
         <input id="paceA" type="range" min="3.3" max="7.0" step="0.05" value="5.0" />
         <input id="gradeA" type="range" min="-6" max="6" step="0.5" value="0" />
@@ -372,21 +392,7 @@
         <button type="button" id="resetPlayFromSuggest" hidden></button>
         <button type="button" id="copyTodayToPlay" hidden></button>
       </div>
-        <aside class="physio-share" id="physioShare" aria-label="Notatka dla fizjoterapeuty">
-          <h3>Pokaż to swojemu fizjoterapeucie</h3>
-          <p class="physio-share-lead">
-            Skopiuj krótką notatkę: okolica, obciążenie, biegi, plan i źródła. Wkleisz do WhatsAppa albo maila.
-          </p>
-          <div class="physio-share-actions">
-            <button type="button" id="copyPhysioPrimary" class="recipe-btn recipe-btn-primary">
-              Kopiuj notatkę dla fizjo
-            </button>
-            <button type="button" id="copySharePhysio" class="recipe-btn recipe-btn-ghost">
-              Kopiuj link do wyniku
-            </button>
-          </div>
-          <p class="share-status" id="physioShareStatus" hidden></p>
-        </aside>
+
 
       <div class="sticky-outcome" id="stickyOutcome" hidden>
         <a href="#results" id="stickyOutcomeLink">Zobacz wynik</a>
@@ -400,6 +406,6 @@
         </p>
       </footer>
     </main>
-    <script type="module" src="./app.js?v=20261201e"></script>
+    <script type="module" src="./app.js?v=20261201f"></script>
   </body>
 </html>

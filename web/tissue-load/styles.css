@@ -1431,10 +1431,38 @@ body {
 }
 
 .atlas-count {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.7rem;
   color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.atlas-section {
+  margin: 0 0 0.85rem;
+}
+
+.atlas-section:last-child {
+  margin-bottom: 0;
+}
+
+.atlas-section-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.atlas-section-hint {
+  margin: 0.15rem 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.atlas-rare .atlas-section-title {
+  color: #ffb0b8;
 }
 
 .pain-chips {
@@ -1468,6 +1496,19 @@ body {
 .chip.active {
   border-color: rgba(214, 255, 75, 0.55);
   background: rgba(214, 255, 75, 0.14);
+}
+
+.chip-rare {
+  border-color: rgba(255, 107, 122, 0.28);
+  background: rgba(255, 107, 122, 0.05);
+  opacity: 0.92;
+}
+
+.chip-rare:hover,
+.chip-rare.active {
+  border-color: rgba(255, 107, 122, 0.55);
+  background: rgba(255, 107, 122, 0.12);
+  opacity: 1;
 }
 
 .chip-name {
