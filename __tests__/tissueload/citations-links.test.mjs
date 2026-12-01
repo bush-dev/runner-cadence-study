@@ -31,6 +31,19 @@ test("similar-article primaries are wired into levers", () => {
   assert.ok(CITATIONS.grimaldi2015.url.includes("26381486"));
 });
 
+test("injury sweep citations exist for ITBS plantar PHT GTPS MTSS", () => {
+  for (const id of [
+    "orchard1996_itbs",
+    "aderiem2015_itbs",
+    "wellenkotter2014",
+    "goom2016_pht",
+    "newman2013_mtss",
+    "nielsen2013_pacevol",
+  ]) {
+    assert.ok(CITATIONS[id]?.url?.includes("pubmed"), id);
+  }
+});
+
 test("tibia tip priority favors uphill over downhill (Rice 2024)", () => {
   const p = leverPriority("tibia");
   assert.ok(p.indexOf("uphill") < p.indexOf("downhill"));
@@ -38,5 +51,10 @@ test("tibia tip priority favors uphill over downhill (Rice 2024)", () => {
 
 test("PFPS tip priority puts volume before cadence (Esculier load education)", () => {
   const p = leverPriority("pfj");
+  assert.ok(p.indexOf("volume") < p.indexOf("cadence"));
+});
+
+test("ITBS tip priority puts volume before cadence (Nielsen volume class)", () => {
+  const p = leverPriority("itb");
   assert.ok(p.indexOf("volume") < p.indexOf("cadence"));
 });

@@ -174,17 +174,94 @@ export const CITATIONS = {
     url: "https://pubmed.ncbi.nlm.nih.gov/27194434/",
     doi: "10.1007/s40279-016-0526-9",
   },
+
+  aderiem2015_itbs: {
+    short: "Aderem 2015",
+    full: "Aderem J, Louw QA. Biomechanical risk factors associated with iliotibial band syndrome in runners: a systematic review. BMC Musculoskelet Disord. 2015;16:356.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/26573859/",
+    doi: "10.1186/s12891-015-0808-7",
+  },
+  orchard1996_itbs: {
+    short: "Orchard 1996",
+    full: "Orchard JW et al. Biomechanics of iliotibial band friction syndrome in runners. Am J Sports Med. 1996;24(3):375–379. (Downhill predisposes via reduced knee flexion at footstrike.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/8734891/",
+    doi: "10.1177/036354659602400321",
+  },
+  wellenkotter2014: {
+    short: "Wellenkotter 2014",
+    full: "Wellenkotter J et al. The effects of running cadence manipulation on plantar loading in healthy runners. Int J Sports Med. 2014;35(11):929–933. (+5% cadence ↓ heel/metatarsal plantar load.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/24595812/",
+    doi: "10.1055/s-0033-1363236",
+  },
+  newman2013_mtss: {
+    short: "Newman 2013",
+    full: "Newman P et al. Risk factors associated with medial tibial stress syndrome in runners: a systematic review and meta-analysis. Open Access J Sports Med. 2013;4:229–241.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/24379729/",
+    doi: "10.2147/OAJSM.S39331",
+  },
+  winters2016_mtss: {
+    short: "Winters 2016",
+    full: "Winters M et al. Medial tibial stress syndrome in active individuals: a systematic review and meta-analysis of risk factors. Sports Med. 2016;46(7):1049–1074.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/27729482/",
+    doi: "10.1007/s40279-016-0474-4",
+  },
+  nielsen2013_pacevol: {
+    short: "Nielsen 2013b",
+    full: "Nielsen RO et al. Classifying running-related injuries based upon etiology, with emphasis on volume and pace. Int J Sports Phys Ther. 2013;8(2):172–179. (PFPS/ITBS/patellar tendinopathy ~ volume; Achilles/plantar ~ pace.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/23593555/",
+  },
+  goom2016_pht: {
+    short: "Goom 2016",
+    full: "Goom TS, Malliaras P, Reiman MP, Purdam CR. Proximal hamstring tendinopathy: clinical aspects of assessment and management. J Orthop Sports Phys Ther. 2016;46(6):483–493.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/27084841/",
+    doi: "10.2519/jospt.2016.5986",
+  },
+  goom2019_pht: {
+    short: "Beatty 2017",
+    full: "Beatty K et al. Rehabilitation and prevention of proximal hamstring tendinopathy. Curr Sports Med Rep. 2017;16(3):162–171. (Load management + progressive tendon loading; PMID 28498225.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/28498225/",
+    doi: "10.1249/JSR.0000000000000354",
+  },
+  mellor2016_gt: {
+    short: "Grimaldi 2015b",
+    full: "Grimaldi A et al. Gluteal tendinopathy: a review of mechanisms, assessment and management. Sports Med. 2015;45(8):1107–1119.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/25969366/",
+    doi: "10.1007/s40279-015-0336-5",
+  },
+  warden2021_workload: {
+    short: "Warden 2021b",
+    full: "Warden SJ, Edwards WB, Willy RW. Preventing bone stress injuries in runners with optimal workload. Curr Osteoporos Rep. 2021;19(3):298–307.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/33635519/",
+    doi: "10.1007/s11914-021-00666-y",
+  },
+  sprague2018_pt: {
+    short: "Sprague 2018",
+    full: "Sprague AL et al. Modifiable risk factors for patellar tendinopathy in athletes: a systematic review and meta-analysis. Br J Sports Med. 2018;52(24):1575–1585.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/30054341/",
+    doi: "10.1136/bjsports-2017-099000",
+  },
+  anderson2016_iliopsoas: {
+    short: "Anderson 2016",
+    full: "Anderson CN. Iliopsoas: pathology, diagnosis, and treatment. Clin Sports Med. 2016;35(3):419–433.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/27343394/",
+    doi: "10.1016/j.csm.2016.02.009",
+  },
+  rauseo2017_iliopsoas: {
+    short: "Rauseo 2017",
+    full: "Rauseo C. The rehabilitation of a runner with iliopsoas tendinopathy using an eccentric-biased exercise — a case report. Int J Sports Phys Ther. 2017;12(7):1150–1162.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/29234566/",
+  },
 };
 
 /** Tip lever → citation ids (must all exist in CITATIONS). Prefer primaries over reviews. */
 export const LEVER_CITE_IDS = {
-  cadence: ["vanhooren2024", "heiderscheit2011", "lenhart2014"],
-  downhill: ["vanhooren2024", "rice2024_steep"],
+  cadence: ["vanhooren2024", "heiderscheit2011", "lenhart2014", "wellenkotter2014"],
+  downhill: ["vanhooren2024", "rice2024_steep", "orchard1996_itbs"],
   uphill: ["vanhooren2024", "rice2024_steep"],
   pace: ["vanhooren2024", "starbuck2021", "rice2023_tibia"],
   duration: ["nielsen2017", "frandsen2025", "aspetar_bsi_rtr"],
-  surface: ["mitchell2023", "tessutti2012", "hong2012"],
-  volume: ["bertelsen2017", "nielsen2013", "esculier2018", "aspetar_bsi_rtr"],
+  surface: ["mitchell2023", "tessutti2012", "hong2012", "wellenkotter2014"],
+  volume: ["bertelsen2017", "nielsen2013", "nielsen2013_pacevol", "esculier2018", "aspetar_bsi_rtr"],
   jump: ["frandsen2025"],
 };
 

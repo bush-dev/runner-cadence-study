@@ -2,7 +2,7 @@
  * Deterministic tip engine (no LLM). Pure inputs/outputs for evals.
  * Van Hooren levers + Barton cadence + Frandsen jump + volume heuristics.
  */
-import { LEVER_CITE_IDS } from "./citations.js?v=20261201c";
+import { LEVER_CITE_IDS } from "./citations.js?v=20261201d";
 
 const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 
@@ -32,7 +32,7 @@ export function siteWhy(focusSite, kind) {
       pfj: "krótszy krok zwykle odciąża przód kolana",
       itb: "częstszy krok bywa łagodniejszy przy bólu boku kolana, zwłaszcza na zbiegu",
       glute_med: "krótszy krok mniej „zapada” biodro w bok",
-      plantar: "miększe, krótsze lądowanie na łuk stopy",
+      plantar: "+5% kadencji obniża obciążenie pięty i śródstopia (Wellenkotter 2014)",
       metatarsal: "mniej szarpania przodem stopy przy każdym kroku",
       tibia: "niższe tempo lądowania na goleń",
       achilles:
@@ -46,7 +46,7 @@ export function siteWhy(focusSite, kind) {
     },
     downhill: {
       pfj: "zbieg mocno podbija obciążenie przodu kolana",
-      itb: "zbieg często zaostrza ból boku kolana",
+      itb: "zbieg zmniejsza zgięcie kolana przy lądowaniu i sprzyja tarciu ITB (Orchard 1996)",
       glute_med: "zbieg mocniej obciąża bok biodra",
       plantar: "hamowanie na zbiegu mocno obciąża łuk",
       metatarsal: "zbieg i twarde hamowanie dokłada śródstopiu",
@@ -102,19 +102,25 @@ export function leverPriority(focusSite) {
   const table = {
     // Downhill ↑ PFJ; speed ↑ PFJ/AT (Starbuck); Esculier: load education ≥ gait alone
     pfj: ["downhill", "pace", "volume", "cadence", "duration"],
-    itb: ["downhill", "cadence", "pace", "volume", "duration"],
-    glute_med: ["downhill", "cadence", "pace", "volume", "duration"],
+    // Orchard: downhill friction; Nielsen 2013b: ITBS ~ volume injury; cadence ↓ hip add
+    itb: ["downhill", "volume", "cadence", "pace", "duration"],
+    // Grimaldi: compression in adduction; hills/volume; cadence may reduce hip add
+    glute_med: ["volume", "downhill", "cadence", "pace", "duration"],
     // Plantar pressure ↓ on grass; tartan linked to heel pain (Takahashi)
-    plantar: ["surface", "pace", "volume", "cadence", "downhill", "duration"],
+    // Tessutti/Hong surfaces; Wellenkotter cadence ↓ plantar load; Nielsen: pace injury
+    plantar: ["surface", "cadence", "volume", "pace", "downhill", "duration"],
     metatarsal: ["volume", "surface", "pace", "cadence", "downhill", "duration"],
     // Rice 2024: uphill ≥+10% ↑ tibial load; steep downhill ↓ — demote downhill vs Van Hooren-only reading
     tibia: ["volume", "pace", "uphill", "surface", "duration", "cadence", "downhill"],
     // Uphill ↑ Achilles; speed ↑ (Starbuck/Van Hooren); cadence peak≠cumulative (Willy); Lorimer: training errors
     achilles: ["uphill", "pace", "volume", "duration", "cadence"],
-    patellar: ["uphill", "pace", "volume", "cadence", "duration"],
+    // Nielsen 2013b: patellar tendinopathy ~ volume; uphill/speed still load quads
+    patellar: ["volume", "uphill", "pace", "cadence", "duration"],
     rectus: ["uphill", "pace", "duration", "cadence", "volume"],
-    iliopsoas: ["uphill", "pace", "duration", "cadence", "volume"],
-    hamstring: ["uphill", "pace", "duration", "volume", "cadence"],
+    // Anderson/Rauseo: load jump + hip flexion demand (hills/speed)
+    iliopsoas: ["uphill", "volume", "pace", "duration", "cadence"],
+    // Goom: uphill/speed + sitting; cadence mixed for PHT — volume/load first
+    hamstring: ["uphill", "volume", "pace", "duration", "cadence"],
     femoral_neck: ["volume", "pace", "duration", "uphill", "cadence"],
   };
   return table[focusSite] || ["pace", "volume", "cadence", "duration"];
