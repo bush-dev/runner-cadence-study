@@ -2353,6 +2353,25 @@ body {
   color: var(--accent);
 }
 
+.fineprint .credit {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.fineprint .credit a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(214, 255, 75, 0.35);
+}
+
+.fineprint .credit a:hover,
+.fineprint .credit a:focus-visible {
+  border-bottom-color: var(--accent);
+  outline: none;
+}
+
 @media (max-width: 900px) {
   .workspace-grid,
   .control-grid,
