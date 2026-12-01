@@ -61,6 +61,49 @@ export function describeVsEasy(vsEasyPct) {
 }
 
 /**
+ * Plain-language readout for the vs-easy meter.
+ * Center = user's quiet run; left = lighter, right = heavier.
+ */
+export function meterReading(vsEasyPct) {
+  const n = Number.isFinite(vsEasyPct) ? vsEasyPct : 0;
+  const delta = formatLoadDelta(n);
+  const abs = Math.abs(n);
+  if (abs <= 5) {
+    return {
+      tone: "near",
+      title: "Prawie jak spokojny bieg",
+      detail: `${delta} względem Twojego spokojnego tempa`,
+    };
+  }
+  if (n > 12) {
+    return {
+      tone: "heavy",
+      title: "Wyraźnie ciężej niż spokojny bieg",
+      detail: `${delta} względem spokojnego tempa`,
+    };
+  }
+  if (n > 5) {
+    return {
+      tone: "watch",
+      title: "Trochę ciężej niż spokojny bieg",
+      detail: `${delta} względem spokojnego tempa`,
+    };
+  }
+  return {
+    tone: "light",
+    title: "Lżej niż spokojny bieg",
+    detail: `${delta} względem spokojnego tempa`,
+  };
+}
+
+/** Map % vs easy onto a centered track (0% = mid). Clip to ~±30%. */
+export function meterMarkerPercent(vsEasyPct) {
+  const n = Number.isFinite(vsEasyPct) ? vsEasyPct : 0;
+  const clipped = Math.max(-30, Math.min(30, n));
+  return Math.max(8, Math.min(92, 50 + (clipped / 30) * 42));
+}
+
+/**
  * "Po zmianach … lżej" without absurd 90% when baseline was inflated.
  */
 export function describeRelief(vsSuggestPct) {

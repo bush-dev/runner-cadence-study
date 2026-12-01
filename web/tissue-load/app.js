@@ -31,8 +31,10 @@ import {
   describeRelief,
   describeVsEasy,
   formatLoadDelta,
+  meterMarkerPercent,
+  meterReading,
   tameFittedTowardHeuristic,
-} from "./load-compare.js?v=20261201a";
+} from "./load-compare.js?v=20261201e";
 import { decodeJumpParam, encodeJumpParam } from "./fit-analysis.js?v=20261126b";
 import { initFitImport } from "./fit-import.js?v=20261126b";
 
@@ -634,7 +636,7 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
     <p>${next}</p>
     <div class="snapshot-meta">
       <span class="snapshot-chip">${injuryName}</span>
-      <span class="snapshot-chip">względem easy ${fmtPct(vsEasy)}</span>
+      <span class="snapshot-chip">vs spokojny ${fmtPct(vsEasy)}</span>
       <span class="snapshot-chip">po zmianach ${fmtPct(vsSuggest)}</span>
       ${takenCount ? `<span class="snapshot-chip">w planie ${takenCount}</span>` : ""}
     </div>`;
@@ -643,39 +645,51 @@ function renderSnapshot({ focusSite, injury, vsEasy, vsSuggest, tipsCount }) {
 function renderLoadMeter(vsEasy) {
   const el = $("loadMeter");
   if (!el) return;
-  // Map roughly -20%..+40% onto 8%..92% of the bar
-  const pos = clamp(((vsEasy + 20) / 60) * 100, 8, 92);
+  const reading = meterReading(vsEasy);
+  const pos = meterMarkerPercent(vsEasy);
+  const markerSide = pos >= 50 ? "right" : "left";
+  el.hidden = false;
+  el.className = `load-meter tone-${reading.tone}`;
+  el.setAttribute("aria-hidden", "false");
   el.innerHTML = `
-    <div class="load-meter-labels"><span>Lżej niż spokojny bieg</span><span>Ciężej niż spokojny bieg</span></div>
-    <div class="load-meter-scale" role="img" aria-label="Obciążenie względem easy: ${fmtPct(vsEasy)}">
-      <span class="load-meter-mark" style="left:${pos}%"></span>
+    <p class="load-meter-readout">
+      <strong>${reading.title}</strong>
+      <span>${reading.detail}</span>
+    </p>
+    <div
+      class="load-meter-track"
+      role="img"
+      aria-label="${reading.title}: ${reading.detail}"
+    >
+      <span class="load-meter-baseline" aria-hidden="true"></span>
+      <span class="load-meter-marker side-${markerSide}" style="left:${pos.toFixed(1)}%">
+        <em>Twój bieg</em>
+      </span>
     </div>
-    <div class="load-meter-labels"><span>easy = 1,0</span><span>Twój bieg ${fmtPct(vsEasy)}</span></div>`;
+    <div class="load-meter-axis" aria-hidden="true">
+      <span>lżej</span>
+      <span class="load-meter-axis-mid">spokojny bieg</span>
+      <span>ciężej</span>
+    </div>`;
 }
 
 function renderPhysioCallout({ vsEasy, you, injury }) {
   const el = $("physioCallout");
   if (!el) return;
-  const bone = injury?.category === "bone";
-  const night = you.nightPain === "yes";
-  const long = you.painSince === "gt3m" || you.painSince === "1_3m";
-  const painDuring = you.painNow === "during";
-  const show = bone || night || painDuring || (long && you.painNow !== "none");
-  if (!show) {
+  const kind = physioCalloutKind(you, injury);
+  if (!kind) {
     el.hidden = true;
     el.innerHTML = "";
     return;
   }
   el.hidden = false;
-  if (bone) {
-    el.innerHTML = `<strong>Warto skonsultować</strong><span> Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Najpierw diagnostyka u specjalisty.</span>`;
-  } else if (night) {
-    el.innerHTML = `<strong>Ból w nocy albo w spoczynku</strong><span> To czerwona flaga. Najpierw fizjoterapeuta lub lekarz. Plan niżej nie zastępuje wizyty.</span>`;
-  } else if (painDuring) {
-    el.innerHTML = `<strong>Ból w trakcie biegu</strong><span> Plan niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjoterapię zamiast dokładać kolejne kilometry.</span>`;
-  } else {
-    el.innerHTML = `<strong>Objawy trwają dłużej</strong><span> Przy bólu od tygodni albo miesięcy warto pokazać wynik fizjoterapeucie. Poniżej możesz skopiować krótką notatkę.</span>`;
-  }
+  const copy = {
+    bone: `<strong>Warto skonsultować</strong><span> Przy podejrzeniu złamania zmęczeniowego to tylko orientacja. Najpierw diagnostyka u specjalisty.</span>`,
+    night: `<strong>Ból w nocy albo w spoczynku</strong><span> To czerwona flaga. Najpierw fizjoterapeuta lub lekarz. Plan niżej nie zastępuje wizyty.</span>`,
+    during: `<strong>Ból w trakcie biegu</strong><span> Plan niżej może odciążyć okolicę, ale przy bólu podczas treningu rozważ fizjoterapię zamiast dokładać kolejne kilometry.</span>`,
+    long: `<strong>Objawy trwają dłużej</strong><span> Przy bólu od tygodni albo miesięcy warto pokazać wynik fizjoterapeucie. Poniżej możesz skopiować krótką notatkę.</span>`,
+  };
+  el.innerHTML = copy[kind];
 }
 
 function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseToday, doseSuggest }) {
@@ -687,7 +701,7 @@ function renderDeltaBoard({ focusSite, easyLoad, todayLoad, suggestLoad, doseTod
     <div class="delta-col">
       <span class="delta-label">Spokojny bieg</span>
       <strong>${easyLoad.toFixed(2)}</strong>
-      <small>Twoje easy = 1,0</small>
+      <small>punkt odniesienia</small>
     </div>
     <div class="delta-mid ${easyClass}">
       <span>${fmtPct(vsEasy)}</span>
@@ -971,7 +985,7 @@ async function loadAnatBodyMap(view = bodyMapView) {
   bodyMapView = view === "posterior" ? "posterior" : "anterior";
   figure.innerHTML = `<p class="body-figure-loading">Ładuję mapę anatomiczną…</p>`;
   try {
-    const res = await fetch(`./assets/body_male_${bodyMapView}.svg`);
+    const res = await fetch(new URL(`./assets/body_male_${bodyMapView}.svg`, import.meta.url));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const svgText = await res.text();
     const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
@@ -1639,7 +1653,7 @@ function updateStickyOutcome({ injury, vsEasy, tipsCount }) {
   const link = $("stickyOutcomeLink");
   if (!bar || !link) return;
   const label = injury?.short || injury?.name || "okolica";
-  link.textContent = `Wynik: ${label} ${fmtPct(vsEasy)} względem easy · ${tipCountLabel(tipsCount)} ↓`;
+  link.textContent = `Wynik: ${label} ${fmtPct(vsEasy)} vs spokojny · ${tipCountLabel(tipsCount)} ↓`;
   const results = $("results");
   if (!results) return;
   const nearResults = results.getBoundingClientRect().top < window.innerHeight * 0.55;
@@ -1988,7 +2002,7 @@ async function main() {
   let muscleProxyEstimate = null;
   const bits = [];
   try {
-    const res = await fetch("./tissue_surrogate_ridge.json");
+    const res = await fetch(new URL("./tissue_surrogate_ridge.json", import.meta.url));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     fittedEstimate = makeFittedPredictor(await res.json());
     bits.push("OpenSim OK");

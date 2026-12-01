@@ -6,6 +6,8 @@ import {
   describeRelief,
   describeVsEasy,
   formatLoadDelta,
+  meterMarkerPercent,
+  meterReading,
   pctDelta,
   tameFittedTowardHeuristic,
 } from "../../web/tissue-load/load-compare.js";
@@ -50,4 +52,16 @@ test("example-ish personal ratio after tame+clamp stays ≤ 2.5×", () => {
   const vsEasy = pctDelta(personal, 1);
   assert.ok(vsEasy <= 150, `vsEasy ${vsEasy}`);
   assert.doesNotMatch(describeVsEasy(vsEasy), /[3-9]\d{2}%/);
+});
+
+test("meter reading centers easy and speaks plain Polish", () => {
+  const near = meterReading(4);
+  assert.equal(near.tone, "near");
+  assert.match(near.title, /Prawie jak spokojny/);
+  assert.doesNotMatch(near.detail, /easy\s*=/);
+  assert.equal(meterMarkerPercent(0), 50);
+  assert.ok(meterMarkerPercent(4) > 50 && meterMarkerPercent(4) < 60);
+  assert.ok(meterMarkerPercent(-10) < 50);
+  assert.equal(meterReading(18).tone, "heavy");
+  assert.equal(meterReading(-8).tone, "light");
 });
