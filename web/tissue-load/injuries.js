@@ -38,25 +38,25 @@ export const SITE_META = {
     hint: "przód · PFJ",
     color: "var(--pfj)",
     tier: "opensim",
-    citeIds: ["vanhooren2024"],
+    citeIds: ["vanhooren2024", "starbuck2021"],
   },
   tibia: {
     label: "Goleń / piszczel",
     for: "goleni",
     acc: "goleń",
-    hint: "OpenSim · Van Hooren 2024",
+    hint: "OpenSim · Van Hooren / Rice",
     color: "var(--tibia)",
     tier: "opensim",
-    citeIds: ["vanhooren2024"],
+    citeIds: ["vanhooren2024", "rice2024_steep", "rice2023_tibia"],
   },
   achilles: {
     label: "Achilles",
     for: "Achillesa",
     acc: "Achillesa",
-    hint: "ścięgno · Van Hooren 2024",
+    hint: "ścięgno · Van Hooren / Starbuck",
     color: "var(--achilles)",
     tier: "opensim",
-    citeIds: ["vanhooren2024"],
+    citeIds: ["vanhooren2024", "starbuck2021", "lorimer2014"],
   },
   patellar: {
     label: "Ścięgno rzepki",
@@ -110,7 +110,7 @@ export const SITE_META = {
     hint: "pięta / łuk · Willwacher 2022",
     color: "var(--plantar)",
     tier: "literature",
-    citeIds: ["willwacher2022", "tessutti2012"],
+    citeIds: ["willwacher2022", "tessutti2012", "hong2012", "takahashi2016"],
   },
   hamstring: {
     label: "Przyczep kulszowy",
@@ -236,7 +236,7 @@ export function estimateLiteratureSites(
 }
 
 export async function loadExtendedModel() {
-  const res = await fetch("./extended_injury_heuristic.json");
+  const res = await fetch(new URL("./extended_injury_heuristic.json", import.meta.url));
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   return json.params || FALLBACK_PARAMS;
@@ -290,7 +290,7 @@ export function makeMuscleProxyPredictor(model) {
 }
 
 export async function loadMuscleProxyModel() {
-  const res = await fetch("./muscle_proxy_surrogate_ridge.json");
+  const res = await fetch(new URL("./muscle_proxy_surrogate_ridge.json", import.meta.url));
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return makeMuscleProxyPredictor(await res.json());
 }
@@ -305,7 +305,7 @@ export const INJURIES = [
     flares: "Zbiegi, za długi krok, szybki wzrost kilometrów.",
     site: "pfj",
     evidence: "opensim",
-    sourceIds: ["vanhooren2024", "heiderscheit2011", "lenhart2014", "anderson2022"],
+    sourceIds: ["vanhooren2024", "starbuck2021", "heiderscheit2011", "lenhart2014", "esculier2018", "anderson2022"],
     tips: [
       "Dodaj ok. +5…+10% kroków/min (nie od razu dużo więcej): krótszy krok, mniej zgięcia kolana.",
       "Ogranicz strome zbiegi albo biegnij je częstszym krokiem.",
@@ -321,7 +321,7 @@ export const INJURIES = [
     flares: "Skok objętości, twarda nawierzchnia, nowe buty / teren.",
     site: "tibia",
     evidence: "opensim",
-    sourceIds: ["vanhooren2024", "bertelsen2017"],
+    sourceIds: ["vanhooren2024", "rice2024_steep", "rice2023_tibia", "bertelsen2017"],
     tips: [
       "Hamuj skoki kilometrów; wróć do objętości, którą goleń już znosiła.",
       "Miększy teren zamiast samego asfaltu.",
@@ -339,7 +339,7 @@ export const INJURIES = [
       "Szybki skok kilometrów/intensywności, niska kadencja, ból przy chodzeniu albo w nocy.",
     site: "tibia",
     evidence: "opensim",
-    sourceIds: ["vanhooren2024", "milner2006", "kliethermes2021", "warden2014"],
+    sourceIds: ["vanhooren2024", "rice2024_steep", "milner2006", "kliethermes2021", "warden2014"],
     tips: [
       "Przy ostrym, punktowym bólu kości: stop biegania i diagnostyka (lekarz/fizjo), nie „przebieganie”.",
       "W symulacji patrz słupek OpenSim „goleń”: tempo, zbieg/podbieg i kadencja zmieniają względne obciążenie.",
@@ -391,7 +391,7 @@ export const INJURIES = [
     flares: "Podbiegi, sprinty, skok intensywności u mastersów.",
     site: "achilles",
     evidence: "opensim",
-    sourceIds: ["vanhooren2024", "bertelsen2017"],
+    sourceIds: ["vanhooren2024", "starbuck2021", "lorimer2014", "lorimer2016", "bertelsen2017"],
     tips: [
       "Ogranicz strome podbiegi i ostre przebieżki na chwilę.",
       "Wracać do gór przez krótsze odcinki, nie od razu powtórki podbiegowe.",
@@ -495,7 +495,7 @@ export const INJURIES = [
     flares: "Twarde podłoże, skok objętości, wysokie tempo lądowania.",
     site: "plantar",
     evidence: "literature",
-    sourceIds: ["willwacher2022", "anderson2022", "tessutti2012"],
+    sourceIds: ["willwacher2022", "anderson2022", "tessutti2012", "hong2012", "takahashi2016"],
     tips: [
       "Podnieś kadencję (krótsze, miększe lądowanie): to dźwignia obciążenia, nie pełna terapia rozcięgna.",
       "Ogranicz bardzo twarde/szybsze treningi na start powrotu.",

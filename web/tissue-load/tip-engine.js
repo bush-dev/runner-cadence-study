@@ -2,7 +2,7 @@
  * Deterministic tip engine (no LLM). Pure inputs/outputs for evals.
  * Van Hooren levers + Barton cadence + Frandsen jump + volume heuristics.
  */
-import { LEVER_CITE_IDS } from "./citations.js?v=20261119a";
+import { LEVER_CITE_IDS } from "./citations.js?v=20261201c";
 
 const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 
@@ -35,7 +35,8 @@ export function siteWhy(focusSite, kind) {
       plantar: "miększe, krótsze lądowanie na łuk stopy",
       metatarsal: "mniej szarpania przodem stopy przy każdym kroku",
       tibia: "niższe tempo lądowania na goleń",
-      achilles: "wyższa kadencja zwykle obniża skumulowane obciążenie Achillesa",
+      achilles:
+        "wyższa kadencja bywa łagodniejsza na szczyt obciążenia Achillesa; skumulowanie na km bywa mieszane — nie zastępuje objętości",
       patellar: "mniej gwałtownego obciążenia ścięgna rzepki",
       rectus: "mniej długiego kroku i „high knees” na ostro",
       iliopsoas: "krótszy krok mniej szarpie zginaczem przy szybkości",
@@ -49,12 +50,13 @@ export function siteWhy(focusSite, kind) {
       glute_med: "zbieg mocniej obciąża bok biodra",
       plantar: "hamowanie na zbiegu mocno obciąża łuk",
       metatarsal: "zbieg i twarde hamowanie dokłada śródstopiu",
-      tibia: "strome zbiegi podbijają skumulowane obciążenie piszczeli",
+      tibia:
+        "przy stromym zbiegu wewnętrzne obciążenie piszczeli bywa niższe (Rice 2024); Van Hooren i tak ostrzegał przy innych wskaźnikach — nie traktuj zbiegu jako „lekcji” na BSI",
       default: "zbieg dokłada tej okolicy",
     },
     uphill: {
       achilles: "podbieg mocno ciągnie Achillesa",
-      tibia: "góra dokłada piszczeli",
+      tibia: "podbieg od ok. +10% nachylenia wyraźnie podbija wewnętrzne obciążenie piszczeli (Rice 2024)",
       patellar: "podbieg i mocne odcinki mocniej obciążają ścięgno rzepki",
       rectus: "góra i wysokie unoszenie kolana mocniej obciążają przednią część uda",
       iliopsoas: "podbieg mocno angażuje głęboki zginacz biodra",
@@ -95,20 +97,20 @@ const BSI_SITES = new Set(["tibia", "metatarsal", "femoral_neck"]);
 /** Sites where +cadence has clearer clinical/biomechanical support (Barton + Van Hooren). */
 const CADENCE_PRIORITY_SITES = new Set(["pfj", "itb", "glute_med", "tibia", "patellar"]);
 
-/** Which levers matter most for this tissue (Van Hooren 2024 + Barton BJSM + RTR heuristics). */
+/** Which levers matter most for this tissue (Van Hooren + Rice + Esculier + RTR). */
 export function leverPriority(focusSite) {
   const table = {
-    // Downhill ↑ PFJ; speed ↑ PFJ strongly; cadence ↓ all (Van Hooren)
-    pfj: ["downhill", "pace", "cadence", "volume", "duration"],
+    // Downhill ↑ PFJ; speed ↑ PFJ/AT (Starbuck); Esculier: load education ≥ gait alone
+    pfj: ["downhill", "pace", "volume", "cadence", "duration"],
     itb: ["downhill", "cadence", "pace", "volume", "duration"],
     glute_med: ["downhill", "cadence", "pace", "volume", "duration"],
-    // Plantar pressure ↓ on grass; tartan linked to heel pain
+    // Plantar pressure ↓ on grass; tartan linked to heel pain (Takahashi)
     plantar: ["surface", "pace", "volume", "cadence", "downhill", "duration"],
     metatarsal: ["volume", "surface", "pace", "cadence", "downhill", "duration"],
-    // Both grades ↑ tibia; soft surface ↓ PTA; volume key for BSI
-    tibia: ["volume", "pace", "uphill", "downhill", "surface", "duration", "cadence"],
-    // Uphill ↑ Achilles strongly; speed ↑; cadence cumulative mixed (Willy)
-    achilles: ["uphill", "pace", "duration", "volume", "cadence"],
+    // Rice 2024: uphill ≥+10% ↑ tibial load; steep downhill ↓ — demote downhill vs Van Hooren-only reading
+    tibia: ["volume", "pace", "uphill", "surface", "duration", "cadence", "downhill"],
+    // Uphill ↑ Achilles; speed ↑ (Starbuck/Van Hooren); cadence peak≠cumulative (Willy); Lorimer: training errors
+    achilles: ["uphill", "pace", "volume", "duration", "cadence"],
     patellar: ["uphill", "pace", "volume", "cadence", "duration"],
     rectus: ["uphill", "pace", "duration", "cadence", "volume"],
     iliopsoas: ["uphill", "pace", "duration", "cadence", "volume"],

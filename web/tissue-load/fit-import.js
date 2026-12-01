@@ -14,7 +14,7 @@ import {
   toModelRun,
   toStoredRun,
 } from "./fit-analysis.js?v=20261126a";
-import { renderCiteLinks } from "./citations.js?v=20261126a";
+import { renderCiteLinks } from "./citations.js?v=20261201c";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const $ = (id) => document.getElementById(id);

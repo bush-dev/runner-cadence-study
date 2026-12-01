@@ -18,14 +18,14 @@ import {
   citation,
   citePrimary,
   renderCiteLinks,
-} from "./citations.js?v=20261119a";
+} from "./citations.js?v=20261201c";
 import { fuseRisk, mapPainNow } from "./fused.js?v=20261119a";
 import { exercisePackFor } from "./exercises.js?v=20261119a";
 import {
   buildPhysioNoteText,
   physioCalloutKind,
 } from "./physio-export.js?v=20261126c";
-import { recommendTips } from "./tip-engine.js?v=20261126h";
+import { recommendTips } from "./tip-engine.js?v=20261201c";
 import {
   clampPersonalRel,
   describeRelief,
