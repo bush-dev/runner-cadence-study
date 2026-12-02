@@ -88,3 +88,24 @@ test("every tip carries concrete citeIds", () => {
     assert.ok(Array.isArray(t.citeIds) && t.citeIds.length > 0, t.kind);
   }
 });
+
+test("deep PubMed: volume before cadence for distance-class sites", () => {
+  for (const site of ["pfj", "itb", "glute_med", "patellar", "tibia"]) {
+    const p = leverPriority(site);
+    assert.ok(p.indexOf("volume") < p.indexOf("cadence"), `${site}: ${p.join(",")}`);
+  }
+  assert.ok(!leverPriority("femoral_neck").includes("cadence"));
+  assert.match(siteWhy("pfj", "cadence"), /dźwignia|profilaktyka/i);
+  assert.match(siteWhy("itb", "volume"), /volume|Nielsen|km/i);
+});
+
+test("distance-class mild km jump still yields a volume tip", () => {
+  const tips = recommendTips({
+    current: baseCurrent({ pace: 5.1, gradeDeg: 0, cadSpm: 2, dur: 40 }),
+    estimateFn: heuristicEstimate,
+    focusSite: "itb",
+    you: { easyPace: 5.3, surface: "road", kmWeek: "up_10_20", hard14: 1 },
+    prefSpm: 170,
+  });
+  assert.ok(tips.some((t) => t.kind === "volume"), tips.map((t) => t.kind).join(","));
+});

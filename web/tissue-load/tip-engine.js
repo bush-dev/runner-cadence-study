@@ -29,20 +29,21 @@ function pct(a, b) {
 export function siteWhy(focusSite, kind) {
   const map = {
     cadence: {
-      pfj: "krótszy krok zwykle odciąża przód kolana",
-      itb: "częstszy krok bywa łagodniejszy przy bólu boku kolana, zwłaszcza na zbiegu",
-      glute_med: "krótszy krok mniej „zapada” biodro w bok",
+      pfj: "krótszy krok zwykle odciąża przód kolana (biomechanika); to dźwignia obciążenia, nie udowodniona profilaktyka",
+      itb: "częstszy krok bywa łagodniejszy na zbiegu, ale czynniki ryzyka ITBS w badaniach są sprzeczne — nie stawiaj tego przed objętością",
+      glute_med: "krótszy krok mniej „zapada” biodro; przy GTPS ważniejsze są km i unikanie kompresji niż sama kadencja",
       plantar: "+5% kadencji obniża obciążenie pięty i śródstopia (Wellenkotter 2014)",
       metatarsal: "mniej szarpania przodem stopy przy każdym kroku",
-      tibia: "niższe tempo lądowania na goleń",
+      tibia: "niższe tempo lądowania na goleń; przy MTSS/BSI i tak najpierw objętość i regeneracja",
       achilles:
         "wyższa kadencja bywa łagodniejsza na szczyt obciążenia Achillesa; skumulowanie na km bywa mieszane — nie zastępuje objętości",
-      patellar: "mniej gwałtownego obciążenia ścięgna rzepki",
-      rectus: "mniej długiego kroku i „high knees” na ostro",
+      patellar: "mniej gwałtownego obciążenia ścięgna; nadal najpierw pilnuj skoku kilometrów",
+      rectus: "mniej długiego kroku i „high knees” na ostro (częściej sprint/kopnięcie niż same km)",
       iliopsoas: "krótszy krok mniej szarpie zginaczem przy szybkości",
-      hamstring: "krótszy krok mniej rozciąga przyczep przy przyspieszeniu",
-      femoral_neck: "delikatniejszy krok przy podejrzeniu złamania zmęczeniowego: tylko jako orientacja",
-      default: "wyższa liczba kroków na minutę zwykle zmniejsza skumulowane obciążenie",
+      hamstring: "kadencja to dodatek; przy PHT najpierw mniej podbiegów i tempa (Nasser)",
+      femoral_neck: "przy podejrzeniu BSI biodra technika nie leczy — diagnostyka i odciążenie",
+      default:
+        "wyższa kadencja bywa dźwignią obciążenia w labie; dowody, że sama zapobiega kontuzjom, są słabe",
     },
     downhill: {
       pfj: "zbieg mocno podbija obciążenie przodu kolana",
@@ -82,11 +83,16 @@ export function siteWhy(focusSite, kind) {
       default: "miększy teren bywa łagodniejszy dla tej okolicy",
     },
     volume: {
-      tibia: "kość reaguje najgorzej na skok objętości i ostre treningi naraz",
+      tibia: "kość i MTSS: najgorzej znoszą skok km/ostrych naraz; ustawienie stopy bywa ważniejsze niż sama kadencja",
       metatarsal: "kości śródstopia: najpierw objętość i regeneracja, potem tempo",
-      femoral_neck: "przy podejrzeniu złamania zmęczeniowego biodra technika to dodatek; najpierw objętość i diagnostyka",
-      pfj: "przy bólu przodu kolana skok kilometrów i tempo naraz często wraca ból mimo „lepszego” kroku",
+      femoral_neck:
+        "BSI biodra jest rzadkie, ale high-risk: najpierw diagnostyka i odciążenie, nie „lepszy krok” (Bernstein 2022)",
+      pfj: "Nielsen 2014: skok dystansu (>~30%/tydzień) wiąże się z kontuzjami „dystansowymi” jak PFPS — mimo lepszego kroku",
+      itb: "ITBS jest w klasie volume-related (Nielsen): pilnuj skoku km zanim „naprawiasz” technikę",
+      glute_med: "GTPS/gluteal: skok km i kompresja (zbieg, wąski krok) ważniejsze niż sama kadencja",
+      patellar: "ścięgno rzepki: klasa volume-related — jedna zmienna naraz (km albo tempo)",
       achilles: "ścięgno lubi stopniowanie: jedna zmienna naraz (czas, tempo albo góry)",
+      hamstring: "PHT: najpierw mniej podbiegów/tempa i siedzenia na twardym; nie szukaj magicznej kadencji",
       default: "skok kilometrów lub ostrych treningów często boli bardziej niż sam sposób biegu",
     },
   };
@@ -94,36 +100,39 @@ export function siteWhy(focusSite, kind) {
 }
 
 const BSI_SITES = new Set(["tibia", "metatarsal", "femoral_neck"]);
-/** Sites where +cadence has clearer clinical/biomechanical support (Barton + Van Hooren). */
-const CADENCE_PRIORITY_SITES = new Set(["pfj", "itb", "glute_med", "tibia", "patellar"]);
+/** Nielsen 2014 distance-related injury class — volume tips get priority boost. */
+const DISTANCE_CLASS_SITES = new Set(["pfj", "itb", "tibia", "glute_med", "patellar"]);
+/**
+ * Sites where +cadence has clearer *load* support in lab.
+ * Not a claim of injury prevention (Anderson 2022 / Correia 2024 ceiling).
+ */
+const CADENCE_PRIORITY_SITES = new Set(["pfj", "itb", "tibia"]);
 
-/** Which levers matter most for this tissue (Van Hooren + Rice + Esculier + RTR). */
+/** Which levers matter most for this tissue (deep PubMed pass 2026-12). */
 export function leverPriority(focusSite) {
   const table = {
-    // Downhill ↑ PFJ; speed ↑ PFJ/AT (Starbuck); Esculier: load education ≥ gait alone
-    pfj: ["downhill", "pace", "volume", "cadence", "duration"],
-    // Orchard: downhill friction; Nielsen 2013b: ITBS ~ volume injury; cadence ↓ hip add
-    itb: ["downhill", "volume", "cadence", "pace", "duration"],
-    // Grimaldi: compression in adduction; hills/volume; cadence may reduce hip add
-    glute_med: ["volume", "downhill", "cadence", "pace", "duration"],
-    // Plantar pressure ↓ on grass; tartan linked to heel pain (Takahashi)
-    // Tessutti/Hong surfaces; Wellenkotter cadence ↓ plantar load; Nielsen: pace injury
-    plantar: ["surface", "cadence", "volume", "pace", "downhill", "duration"],
-    metatarsal: ["volume", "surface", "pace", "cadence", "downhill", "duration"],
-    // Rice 2024: uphill ≥+10% ↑ tibial load; steep downhill ↓ — demote downhill vs Van Hooren-only reading
+    // Esculier: load/education; Nielsen 2014: PFPS distance-class; downhill still mechanical
+    pfj: ["downhill", "volume", "pace", "cadence", "duration"],
+    // Orchard downhill + Nielsen volume-class; cadence BRFs conflicting (Willwacher 2022)
+    itb: ["downhill", "volume", "pace", "duration", "cadence"],
+    // Grimaldi 2024: education/load; Kakouris: uncommon vs knee — volume first, cadence last
+    glute_med: ["volume", "downhill", "pace", "duration", "cadence"],
+    // Tessutti/Hong + Wellenkotter; plantar often pace-class too
+    plantar: ["surface", "volume", "cadence", "pace", "downhill", "duration"],
+    metatarsal: ["volume", "surface", "pace", "duration", "cadence", "downhill"],
+    // Rice uphill; cadence after volume/surface (MTSS alignment >> gait cue)
     tibia: ["volume", "pace", "uphill", "surface", "duration", "cadence", "downhill"],
-    // Uphill ↑ Achilles; speed ↑ (Starbuck/Van Hooren); cadence peak≠cumulative (Willy); Lorimer: training errors
     achilles: ["uphill", "pace", "volume", "duration", "cadence"],
-    // Nielsen 2013b: patellar tendinopathy ~ volume; uphill/speed still load quads
-    patellar: ["volume", "uphill", "pace", "cadence", "duration"],
+    patellar: ["volume", "uphill", "pace", "duration", "cadence"],
+    // Prox RF SR: kicking/sprint, not mileage — pace/uphill before volume
     rectus: ["uphill", "pace", "duration", "cadence", "volume"],
-    // Anderson/Rauseo: load jump + hip flexion demand (hills/speed)
-    iliopsoas: ["uphill", "volume", "pace", "duration", "cadence"],
-    // Goom: uphill/speed + sitting; cadence mixed for PHT — volume/load first
-    hamstring: ["uphill", "volume", "pace", "duration", "cadence"],
-    femoral_neck: ["volume", "pace", "duration", "uphill", "cadence"],
+    iliopsoas: ["uphill", "pace", "volume", "duration", "cadence"],
+    // Nasser: cut speed/uphill + load education; cadence last
+    hamstring: ["uphill", "pace", "volume", "duration", "cadence"],
+    // Bernstein: rare high-risk — no gait-first levers
+    femoral_neck: ["volume", "duration", "pace", "uphill"],
   };
-  return table[focusSite] || ["pace", "volume", "cadence", "duration"];
+  return table[focusSite] || ["volume", "pace", "duration", "cadence"];
 }
 
 /** Dose delta from switching current surface → soft, using SURFACE_MULT. */
@@ -320,10 +329,12 @@ export function recommendTips({
     }
   }
 
-  // 7) Weekly volume / hard sessions — RTR: one variable at a time; BSI volume-first
+  // 7) Weekly volume / hard sessions — Nielsen distance-class + BSI volume-first
   if (you) {
+    const distanceClass = DISTANCE_CLASS_SITES.has(focusSite);
+    const volRank = (raw) => raw - rankBonus("volume") - (distanceClass ? 1.25 : 0);
     if (you.kmWeek === "up_40" || you.kmWeek === "up_20_40") {
-      const raw = you.kmWeek === "up_40" ? (isBsi ? -12 : -9) : isBsi ? -8 : -6;
+      const raw = you.kmWeek === "up_40" ? (isBsi ? -12 : -9) : isBsi ? -8 : -6.5;
       tips.push({
         kind: "volume",
         text:
@@ -333,30 +344,35 @@ export function recommendTips({
               : "Wstrzymaj skok km: wróć bliżej swojej normy na 7–10 dni"
             : isBsi
               ? "Przy +20–40% km: tylko easy, płasko; nie dokładaj tempa ani dystansu naraz"
-              : "Zmieniaj jedną rzecz: albo mniej km, albo mniej tempa — nie oba naraz",
+              : distanceClass
+                ? "Skok dystansu często wraca ból w tej okolicy: albo mniej km, albo mniej tempa — nie oba"
+                : "Zmieniaj jedną rzecz: albo mniej km, albo mniej tempa — nie oba naraz",
         why: siteWhy(focusSite, "volume"),
-        delta: raw - rankBonus("volume"),
+        delta: volRank(raw),
         rawDelta: raw,
         apply: null,
       });
-    } else if (you.kmWeek === "up_10_20" && isBsi) {
+    } else if (you.kmWeek === "up_10_20" && (isBsi || distanceClass)) {
       tips.push({
         kind: "volume",
-        text: "Lekki wzrost km OK, ale trzymaj tempo przy easy i unikaj ostrych podbiegów",
+        text: isBsi
+          ? "Lekki wzrost km OK, ale trzymaj tempo przy easy i unikaj ostrych podbiegów"
+          : "Lekki wzrost km: trzymaj easy i nie dokładaj ostrych w tym samym tygodniu",
         why: siteWhy(focusSite, "volume"),
-        delta: -4 - rankBonus("volume"),
-        rawDelta: -4,
+        delta: volRank(-4.5),
+        rawDelta: -4.5,
         apply: null,
       });
     } else if (you.hard14 >= 3) {
+      const raw = isBsi ? -7 : distanceClass ? -6.2 : -5.5;
       tips.push({
         kind: "volume",
         text: isBsi
           ? "Wytnij wszystkie ostre na 7–10 dni; zostaw krótkie easy"
           : "Wytnij 1 ostry trening w najbliższych 7–10 dniach (zostaw easy)",
         why: siteWhy(focusSite, "volume"),
-        delta: (isBsi ? -7 : -5.5) - rankBonus("volume"),
-        rawDelta: isBsi ? -7 : -5.5,
+        delta: volRank(raw),
+        rawDelta: raw,
         apply: null,
       });
     }
