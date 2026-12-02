@@ -2,6 +2,8 @@
  * Pure helpers for the physiotherapist handoff note / callouts.
  * Kept free of DOM so node:test can evaluate behaviour without a browser.
  */
+import { injuryById } from "./injuries.js";
+import { formatOntologyNoteLines, ontologyFor } from "./ontology.js";
 
 export const PAIN_NOW_LABELS = {
   none: "bez bólu w trakcie",
@@ -56,8 +58,9 @@ export function physioCalloutKind(you = {}, injury = null) {
  */
 export function collectPhysioFlags({ you = {}, injury = null, jump = null } = {}) {
   const flags = [];
-  if (injury?.category === "bone") {
-    flags.push("Kategoria kości / BSI: narzędzie nie prowadzi powrotu samodzielnie.");
+  const onto = ontologyFor(injury?.id);
+  if (injury?.category === "bone" || onto?.redFlag) {
+    flags.push("Kategoria kości / BSI / red flag ontologii: narzędzie nie prowadzi powrotu samodzielnie.");
   }
   if (you.nightPain === "yes") {
     flags.push("Ból w nocy albo w spoczynku (czerwona flaga).");
@@ -86,6 +89,7 @@ export const PHYSIO_NOTE_SECTIONS = [
   "TissueLoad - notatka dla fizjoterapeuty",
   "Czerwone flagi / uwagi:",
   "Objawy (deklaracja biegacza):",
+  "Mapowanie kliniczne (orientacyjne):",
   "Obciążenie (model edukacyjny):",
   "Wpisywane biegi:",
 ];
@@ -142,6 +146,17 @@ export function buildPhysioNoteText({
     `• Ból względem biegu: ${PAIN_NOW_LABELS[you.painNow] || you.painNow}`,
     `• Od kiedy: ${PAIN_SINCE_LABELS[you.painSince] || you.painSince}`,
     `• Ból w nocy / spoczynku: ${you.nightPain === "yes" ? "TAK" : "nie"}`,
+    "",
+    "Mapowanie kliniczne (orientacyjne):",
+    ...(() => {
+      if (!injury?.id) return ["• Brak wybranego wzorca bólu."];
+      const ontoLines = formatOntologyNoteLines(injury.id, {
+        shortById: (id) => injuryById(id)?.short || injuryById(id)?.name || id,
+      });
+      return ontoLines.length
+        ? ontoLines
+        : [`• Brak mapowania ontologii dla id "${injury.id}".`];
+    })(),
     "",
     "Obciążenie (model edukacyjny):",
     `• Względem spokojnego tempa (easy = 1,0): ${vsEasyLabel}`,

@@ -76,6 +76,9 @@ test("physio note uses Polish surface labels and stable sections", () => {
   assert.match(text, /BIERZE: Ogranicz zbieg/);
   assert.match(text, /#tl=f=pfps/);
   assert.match(text, /Sen: 6-7 h/);
+  assert.match(text, /Mapowanie kliniczne \(orientacyjne\):/);
+  assert.match(text, /SNOMED 430725003/);
+  assert.match(text, /Różnicowanie w atlasie:/);
   assert.equal(SURFACE_LABELS.road, "asfalt");
   assert.doesNotMatch(text, /—/);
 });
@@ -89,4 +92,13 @@ test("empty flag list still keeps red-flag section", () => {
     heavyKey: "r1",
   });
   assert.match(text, /Brak zgłoszonych czerwonych flag/);
+  assert.match(text, /Brak mapowania ontologii dla id "x"/);
+});
+
+test("ontology redFlag surfaces in physio flags for femoral BSI", () => {
+  const flags = collectPhysioFlags({
+    you: { ...baseYou, nightPain: "no", painSince: "1_4w" },
+    injury: { id: "femoral_bsi", category: "soft" },
+  });
+  assert.ok(flags.some((f) => /kości|BSI|red flag/i.test(f)));
 });

@@ -25,7 +25,7 @@ import { exercisePackFor } from "./exercises.js?v=20261119a";
 import {
   buildPhysioNoteText,
   physioCalloutKind,
-} from "./physio-export.js?v=20261126c";
+} from "./physio-export.js?v=20261202a";
 import { recommendTips } from "./tip-engine.js?v=20261201j";
 import {
   clampPersonalRel,
@@ -38,6 +38,7 @@ import {
 } from "./load-compare.js?v=20261201e";
 import { decodeJumpParam, encodeJumpParam } from "./fit-analysis.js?v=20261126b";
 import { initFitImport } from "./fit-import.js?v=20261126b";
+import { assertInjuryOntology } from "./ontology.js?v=20261202a";
 
 /** Fail fast if any site/injury/tip points at a missing citation id. */
 function validateAllCitations() {
@@ -54,6 +55,7 @@ function validateAllCitations() {
     for (const id of inj.sourceIds) citation(id);
     inj.sources = inj.sourceIds.map((id) => citation(id).short).join(" · ");
   }
+  assertInjuryOntology(INJURIES.map((inj) => inj.id));
 }
 
 const ALL_SITES = [...MODEL_SITES, ...SOFT_SITES, ...BONE_SITES];
