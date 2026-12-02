@@ -147,35 +147,80 @@ function symptomPoints({ painDays = 0, priorInjury12m = false, trainingImpact = 
   return { points: Math.min(35, pts), reasons };
 }
 
-function capacityAdjustment({
+/**
+ * Recovery / capacity buffer (not tissue load).
+ * Weights calibrated to endurance / adult evidence ceilings:
+ * - Sleep quantity: Johnston 2020 (<7 h ↑ injury; >7 h ↓); Huang 2021 narrative ≤7 h.
+ *   Runner-specific Goldberg 2025: quality > quantity — we only capture quantity bands,
+ *   so treat short / variable sleep as soft risk, not a diagnosis.
+ * - Rest days: Ristolainen 2014 (<2 rest days/week ↑ overuse in elite endurance).
+ * - Strength: Wu 2024 (runner prevention overall NS; supervised better) — keep modest
+ *   buffer, do not claim Lauersen-sized protection for amateurs.
+ */
+export function capacityAdjustment({
   strengthSessions14d = 1,
   sleepBand = "7_8",
   restDaysPerWeek = 2,
+  kmWeek = "similar",
+  hardSessions14d = 1,
 } = {}) {
   let adj = 0;
   const reasons = [];
   const st = Math.max(0, Math.min(4, Number(strengthSessions14d) || 0));
   if (st === 0) {
-    adj += 5;
-    reasons.push("Brak ćwiczeń siłowych w 2 tyg. (słabszy bufor).");
+    adj += 4;
+    reasons.push(
+      "Brak siły w 2 tyg.: mniejszy bufor tkanek (u biegaczy profilaktyka siłowa bywa nieskuteczna bez nadzoru — Wu 2024)."
+    );
   } else if (st >= 2) {
-    adj -= 6;
-    reasons.push("Ćwiczenia siłowe ≥2× w 2 tyg.: lepszy bufor.");
+    adj -= 3;
+    reasons.push("Siła ≥2× / 2 tyg.: umiarkowany bufor (edukacja/load > „magiczna siła”).");
   }
 
   if (sleepBand === "lt6") {
-    adj += 5;
-    reasons.push("Sen zwykle <6 h.");
+    adj += 8;
+    reasons.push(
+      "Sen zwykle <6 h: w endurance <7 h/d wiązało się z wyższym ryzykiem urazu z ~14-dniowym opóźnieniem (Johnston 2020)."
+    );
+  } else if (sleepBand === "6_7") {
+    adj += 4;
+    reasons.push("Sen 6–7 h: strefa ≤7 h z przeglądów ryzyka urazów mięśniowo-szkieletowych (Huang 2021).");
+  } else if (sleepBand === "variable") {
+    adj += 3;
+    reasons.push(
+      "Nieregularny sen: jakość snu u biegaczy korelowała z RRI silniej niż sama ilość godzin (Goldberg 2025)."
+    );
   } else if (sleepBand === "7_8" || sleepBand === "gt8") {
-    adj -= 2;
+    adj -= 3;
+    reasons.push("Sen zwykle ≥7 h: w endurance wiązało się z niższym ryzykiem nowego urazu (Johnston 2020).");
   }
 
   const rest = Math.max(0, Math.min(5, Number(restDaysPerWeek) || 0));
   if (rest === 0) {
-    adj += 5;
-    reasons.push("Brak dni bez biegania w typowym tygodniu.");
+    adj += 9;
+    reasons.push(
+      "0 dni bez biegania/tyg.: u endurance <2 dni regeneracji mocno podbijało urazy przeciążeniowe (Ristolainen 2014)."
+    );
+  } else if (rest === 1) {
+    adj += 4;
+    reasons.push("Tylko 1 dzień bez biegania: poniżej progu ~2 dni regeneracji z badań endurance.");
   } else if (rest >= 2) {
-    adj -= 3;
+    adj -= 4;
+    reasons.push("≥2 dni bez biegania/tyg.: lepszy bufor regeneracji.");
+  }
+
+  const loadSpike =
+    kmWeek === "up_20_40" || kmWeek === "up_40" || Number(hardSessions14d) >= 3;
+  const poorRecovery =
+    sleepBand === "lt6" ||
+    sleepBand === "6_7" ||
+    sleepBand === "variable" ||
+    rest < 2;
+  if (loadSpike && poorRecovery) {
+    adj += 4;
+    reasons.push(
+      "Skok obciążenia przy słabej regeneracji: czynniki kumulują się (Bertelsen) — sen/rest nie „kasują” km/ostrych."
+    );
   }
 
   return { adj, reasons };
@@ -241,6 +286,8 @@ export function fuseRisk({
     strengthSessions14d,
     sleepBand,
     restDaysPerWeek,
+    kmWeek,
+    hardSessions14d,
   });
 
   const raw = tissue.points + load.points + symptoms.points + capacity.adj;

@@ -109,3 +109,45 @@ test("distance-class mild km jump still yields a volume tip", () => {
   });
   assert.ok(tips.some((t) => t.kind === "volume"), tips.map((t) => t.kind).join(","));
 });
+
+test("zero rest days surfaces rest tip with Ristolainen cite", () => {
+  const tips = recommendTips({
+    current: baseCurrent({ pace: 5.2, gradeDeg: 0, cadSpm: 2, dur: 40 }),
+    estimateFn: heuristicEstimate,
+    focusSite: "pfj",
+    you: {
+      easyPace: 5.3,
+      surface: "road",
+      kmWeek: "similar",
+      hard14: 1,
+      restDays: 0,
+      sleepBand: "7_8",
+      strength14: 1,
+    },
+    prefSpm: 170,
+  });
+  assert.ok(tips.some((t) => t.kind === "rest"), tips.map((t) => t.kind).join(","));
+  const rest = tips.find((t) => t.kind === "rest");
+  assert.ok(rest.citeIds?.includes("ristolainen2014_rest"));
+});
+
+test("short sleep on easy run surfaces sleep tip", () => {
+  const tips = recommendTips({
+    current: baseCurrent({ pace: 5.3, gradeDeg: 0, cadSpm: 2, dur: 40 }),
+    estimateFn: heuristicEstimate,
+    focusSite: "tibia",
+    you: {
+      easyPace: 5.3,
+      surface: "road",
+      kmWeek: "similar",
+      hard14: 1,
+      restDays: 2,
+      sleepBand: "lt6",
+      strength14: 1,
+    },
+    prefSpm: 170,
+  });
+  assert.ok(tips.some((t) => t.kind === "sleep"), tips.map((t) => t.kind).join(","));
+  const sleep = tips.find((t) => t.kind === "sleep");
+  assert.ok(sleep.citeIds?.includes("johnston2020_sleep"));
+});

@@ -312,6 +312,41 @@ export const CITATIONS = {
     url: "https://pubmed.ncbi.nlm.nih.gov/37077795/",
     doi: "10.5114/biolsport.2023.119291",
   },
+  johnston2020_sleep: {
+    short: "Johnston 2020",
+    full: "Johnston R et al. General health complaints and sleep associated with new injury within an endurance sporting population: a prospective study. J Sci Med Sport. 2020;23(3):252–257. (14-day lag: <7 h/day sleep → HR ≈1.51 new injury; >7 h → HR ≈0.63.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/31862338/",
+    doi: "10.1016/j.jsams.2019.10.013",
+  },
+  huang2021_sleep: {
+    short: "Huang 2021",
+    full: "Huang K, Ihm J. Sleep and injury risk. Curr Sports Med Rep. 2021;20(6):286–290. (Narrative: chronic ≤7 h sleep often linked with ~1.7× musculoskeletal injury risk; sleep is one factor among many.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/34099605/",
+    doi: "10.1249/JSR.0000000000000851",
+  },
+  goldberg2025_sleep: {
+    short: "Goldberg 2025",
+    full: "Goldberg M et al. Poor sleep quality is associated with an increased risk of running-related injuries: a prospective study of 339 runners over six months. Scand J Med Sci Sports. 2025;35(11):e70164. (Adult runners: poorer sleep quality → HRR ≈1.36; sleep quantity not significant in that cohort.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/41239840/",
+    doi: "10.1111/sms.70164",
+  },
+  ristolainen2014_rest: {
+    short: "Ristolainen 2014",
+    full: "Ristolainen L et al. Training-related risk factors in the etiology of overuse injuries in endurance sports. J Sports Med Phys Fitness. 2014;54(1):78–87. (Elite endurance: <2 rest days/week → ~5.2× overuse injury vs ≥2.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/24445548/",
+  },
+  lauerssen2018_strength: {
+    short: "Lauersen 2018",
+    full: "Lauersen JB et al. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review and meta-analysis. Br J Sports Med. 2018;52(24):1557–1563. (Across sports RR ≈0.34; trials mostly team/youth — not distance-runner specific.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/30131332/",
+    doi: "10.1136/bjsports-2018-099078",
+  },
+  wu2024_exercise_prev: {
+    short: "Wu 2024",
+    full: "Wu H et al. Do exercise-based prevention programs reduce injury in endurance runners? A systematic review and meta-analysis. Sports Med. 2024;54(5):1249–1267. (Overall NS; supervised programs associated with lower injury risk — compliance likely matters.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/38261240/",
+    doi: "10.1007/s40279-024-01993-7",
+  },
 };
 
 /** Tip lever → citation ids (must all exist in CITATIONS). Prefer primaries over reviews. */
@@ -332,6 +367,9 @@ export const LEVER_CITE_IDS = {
     "aspetar_bsi_rtr",
   ],
   jump: ["frandsen2025"],
+  sleep: ["johnston2020_sleep", "huang2021_sleep", "goldberg2025_sleep"],
+  rest: ["ristolainen2014_rest", "bertelsen2017"],
+  strength: ["wu2024_exercise_prev", "lauerssen2018_strength", "esculier2018"],
 };
 
 export function citation(id) {

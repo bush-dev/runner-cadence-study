@@ -1,8 +1,8 @@
 /**
  * Deterministic tip engine (no LLM). Pure inputs/outputs for evals.
- * Van Hooren levers + Barton cadence + Frandsen jump + volume heuristics.
+ * Van Hooren levers + Barton cadence + Frandsen jump + volume + recovery (sleep/rest/strength).
  */
-import { LEVER_CITE_IDS } from "./citations.js?v=20261201i";
+import { LEVER_CITE_IDS } from "./citations.js?v=20261202b";
 
 const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 
@@ -95,6 +95,26 @@ export function siteWhy(focusSite, kind) {
       hamstring: "PHT: najpierw mniej podbiegów/tempa i siedzenia na twardym; nie szukaj magicznej kadencji",
       default: "skok kilometrów lub ostrych treningów często boli bardziej niż sam sposób biegu",
     },
+    sleep: {
+      default:
+        "W endurance sen <7 h/d wiązał się z wyższym ryzykiem nowego urazu z opóźnieniem ~14 dni (Johnston); u biegaczy jakość snu bywa ważniejsza niż sama liczba godzin (Goldberg 2025)",
+      tibia: "kość regeneruje się w nocy — chroniczny niedosyp to zły moment na skok km/ostrych",
+      metatarsal: "BSI stopy: regeneracja i sen ważniejsze niż „lepszy krok”",
+      femoral_neck: "przy high-risk BSI biodra sen i odciążenie są przed dźwigniami techniki",
+    },
+    rest: {
+      default:
+        "U endurance sportowców <2 dni bez treningu/tyg. mocno podbijało urazy przeciążeniowe (Ristolainen 2014)",
+      tibia: "MTSS/BSI: dni bez biegania to część planu, nie „strata formy”",
+      metatarsal: "kości śródstopia potrzebują dni bez powtarzalnego loadu",
+      femoral_neck: "BSI biodra: rest days nie zastępują diagnostyki, ale bez nich nie ma sensu „naprawiać” techniki",
+    },
+    strength: {
+      default:
+        "Siła bywa buforem, ale u biegaczy programy bez nadzoru często nie obniżają RRI (Wu 2024) — cel: 1–2 krótkie, regularne sesje bioder/core",
+      pfj: "edukacja obciążenia + prosta siła bioder bywa tak skuteczna jak dokładanie techniki (Esculier)",
+      glute_med: "GTPS: siła odwodzicieli + zarządzanie loadem, nie sama kadencja",
+    },
   };
   return map[kind]?.[focusSite] || map[kind]?.default || "";
 }
@@ -108,31 +128,31 @@ const DISTANCE_CLASS_SITES = new Set(["pfj", "itb", "tibia", "glute_med", "patel
  */
 const CADENCE_PRIORITY_SITES = new Set(["pfj", "itb", "tibia"]);
 
-/** Which levers matter most for this tissue (deep PubMed pass 2026-12). */
+/** Which levers matter most for this tissue (deep PubMed + recovery pass 2026-12). */
 export function leverPriority(focusSite) {
   const table = {
     // Esculier: load/education; Nielsen 2014: PFPS distance-class; downhill still mechanical
-    pfj: ["downhill", "volume", "pace", "cadence", "duration"],
+    pfj: ["downhill", "volume", "rest", "pace", "sleep", "cadence", "duration", "strength"],
     // Orchard downhill + Nielsen volume-class; cadence BRFs conflicting (Willwacher 2022)
-    itb: ["downhill", "volume", "pace", "duration", "cadence"],
+    itb: ["downhill", "volume", "rest", "pace", "duration", "sleep", "cadence", "strength"],
     // Grimaldi 2024: education/load; Kakouris: uncommon vs knee — volume first, cadence last
-    glute_med: ["volume", "downhill", "pace", "duration", "cadence"],
+    glute_med: ["volume", "rest", "downhill", "pace", "sleep", "duration", "strength", "cadence"],
     // Tessutti/Hong + Wellenkotter; plantar often pace-class too
-    plantar: ["surface", "volume", "cadence", "pace", "downhill", "duration"],
-    metatarsal: ["volume", "surface", "pace", "duration", "cadence", "downhill"],
+    plantar: ["surface", "volume", "rest", "cadence", "pace", "sleep", "downhill", "duration"],
+    metatarsal: ["volume", "rest", "sleep", "surface", "pace", "duration", "cadence", "downhill"],
     // Rice uphill; cadence after volume/surface (MTSS alignment >> gait cue)
-    tibia: ["volume", "pace", "uphill", "surface", "duration", "cadence", "downhill"],
-    achilles: ["uphill", "pace", "volume", "duration", "cadence"],
-    patellar: ["volume", "uphill", "pace", "duration", "cadence"],
+    tibia: ["volume", "rest", "sleep", "pace", "uphill", "surface", "duration", "cadence", "downhill"],
+    achilles: ["uphill", "pace", "volume", "rest", "duration", "sleep", "cadence", "strength"],
+    patellar: ["volume", "rest", "uphill", "pace", "duration", "sleep", "cadence", "strength"],
     // Prox RF SR: kicking/sprint, not mileage — pace/uphill before volume
-    rectus: ["uphill", "pace", "duration", "cadence", "volume"],
-    iliopsoas: ["uphill", "pace", "volume", "duration", "cadence"],
+    rectus: ["uphill", "pace", "duration", "rest", "cadence", "volume", "sleep", "strength"],
+    iliopsoas: ["uphill", "pace", "volume", "rest", "duration", "sleep", "cadence", "strength"],
     // Nasser: cut speed/uphill + load education; cadence last
-    hamstring: ["uphill", "pace", "volume", "duration", "cadence"],
-    // Bernstein: rare high-risk — no gait-first levers
-    femoral_neck: ["volume", "duration", "pace", "uphill"],
+    hamstring: ["uphill", "pace", "volume", "rest", "duration", "sleep", "strength", "cadence"],
+    // Bernstein: rare high-risk — recovery before gait
+    femoral_neck: ["volume", "rest", "sleep", "duration", "pace", "uphill"],
   };
-  return table[focusSite] || ["volume", "pace", "duration", "cadence"];
+  return table[focusSite] || ["volume", "rest", "pace", "sleep", "duration", "cadence", "strength"];
 }
 
 /** Dose delta from switching current surface → soft, using SURFACE_MULT. */
@@ -393,11 +413,85 @@ export function recommendTips({
     });
   }
 
+  // 9) Recovery capacity — sleep / rest days / strength (not OpenSim tissue deltas).
+  if (you) {
+    const loadSpike =
+      you.kmWeek === "up_20_40" || you.kmWeek === "up_40" || Number(you.hard14) >= 3;
+    const spikeBoost = loadSpike ? 1.5 : 0;
+    const restDays = Number(you.restDays);
+    if (restDays === 0) {
+      const raw = -9.5 - spikeBoost;
+      tips.push({
+        kind: "rest",
+        text: isBsi
+          ? "Wstaw ≥2 dni bez biegania w tym tygodniu (kość potrzebuje regeneracji)"
+          : "Wstaw ≥2 dni bez biegania w typowym tygodniu",
+        why: siteWhy(focusSite, "rest"),
+        delta: raw - rankBonus("rest"),
+        rawDelta: raw,
+        noRelief: true,
+        apply: null,
+      });
+    } else if (restDays === 1) {
+      const raw = -6 - spikeBoost * 0.5;
+      tips.push({
+        kind: "rest",
+        text: "Dokładaj drugi dzień bez biegania (cel ≥2 / tydzień)",
+        why: siteWhy(focusSite, "rest"),
+        delta: raw - rankBonus("rest"),
+        rawDelta: raw,
+        noRelief: true,
+        apply: null,
+      });
+    }
+
+    if (you.sleepBand === "lt6") {
+      const raw = -8 - spikeBoost;
+      tips.push({
+        kind: "sleep",
+        text: "Celuj w ≥7 h snu przez kolejne 10–14 nocy zanim dokładasz km/ostre",
+        why: siteWhy(focusSite, "sleep"),
+        delta: raw - rankBonus("sleep"),
+        rawDelta: raw,
+        noRelief: true,
+        apply: null,
+      });
+    } else if (you.sleepBand === "6_7" || you.sleepBand === "variable") {
+      const raw = (you.sleepBand === "variable" ? -4.5 : -5.5) - spikeBoost * 0.5;
+      tips.push({
+        kind: "sleep",
+        text:
+          you.sleepBand === "variable"
+            ? "Ustabilizuj sen (stałe godziny + jakość) — nieregularność bywa sygnałem ryzyka"
+            : "Dopnij sen bliżej ≥7 h (strefa 6–7 h to słabszy bufor regeneracji)",
+        why: siteWhy(focusSite, "sleep"),
+        delta: raw - rankBonus("sleep"),
+        rawDelta: raw,
+        noRelief: true,
+        apply: null,
+      });
+    }
+
+    if (Number(you.strength14) === 0 && focusSite !== "femoral_neck") {
+      const raw = -4.2;
+      tips.push({
+        kind: "strength",
+        text: "Dodaj 1–2 krótkie sesje siły bioder/core w tym tygodniu (lepiej regularnie niż „raz na zawsze”)",
+        why: siteWhy(focusSite, "strength"),
+        delta: raw - rankBonus("strength"),
+        rawDelta: raw,
+        noRelief: true,
+        apply: null,
+      });
+    }
+  }
+
   tips.sort((a, b) => a.delta - b.delta);
   const seen = new Set();
   const unique = [];
+  const softKinds = new Set(["volume", "surface", "jump", "sleep", "rest", "strength"]);
   for (const t of tips) {
-    if (t.rawDelta >= -1 && t.kind !== "volume" && t.kind !== "surface" && t.kind !== "jump") continue;
+    if (t.rawDelta >= -1 && !softKinds.has(t.kind)) continue;
     if (seen.has(t.kind)) continue;
     seen.add(t.kind);
     const citeIds = t.citeIds || LEVER_CITE_IDS[t.kind];
