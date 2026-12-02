@@ -13,8 +13,8 @@ import {
   selectModelRuns,
   toModelRun,
   toStoredRun,
-} from "./fit-analysis.js?v=20261126a";
-import { renderCiteLinks } from "./citations.js?v=20261201d";
+} from "./fit-analysis.js?v=20261126b";
+import { renderCiteLinks } from "./citations.js?v=20261201i";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const $ = (id) => document.getElementById(id);
@@ -61,7 +61,7 @@ function createDecoder() {
   const start = () => {
     if (worker || failed) return;
     try {
-      worker = new Worker(new URL("./fit-worker.js?v=20261126a", import.meta.url), {
+      worker = new Worker(new URL("./fit-worker.js?v=20261126b", import.meta.url), {
         type: "module",
       });
       worker.onmessage = (ev) => {
@@ -82,7 +82,7 @@ function createDecoder() {
   };
 
   const viaMainThread = async (buffer, name) => {
-    const mod = await import("./fit-worker.js?v=20261126a");
+    const mod = await import("./fit-worker.js?v=20261126b");
     return mod.decodeFitBuffer(buffer, name);
   };
 

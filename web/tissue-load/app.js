@@ -12,14 +12,14 @@ import {
   loadExtendedModel,
   loadMuscleProxyModel,
   sourceIdsFor,
-} from "./injuries.js?v=20261201h";
+} from "./injuries.js?v=20261201i";
 import {
   LEVER_CITE_IDS,
   assertCitationRegistry,
   citation,
   citePrimary,
   renderCiteLinks,
-} from "./citations.js?v=20261201d";
+} from "./citations.js?v=20261201i";
 import { fuseRisk, mapPainNow } from "./fused.js?v=20261119a";
 import { exercisePackFor } from "./exercises.js?v=20261119a";
 import {

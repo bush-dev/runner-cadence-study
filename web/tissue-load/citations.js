@@ -251,17 +251,86 @@ export const CITATIONS = {
     full: "Rauseo C. The rehabilitation of a runner with iliopsoas tendinopathy using an eccentric-biased exercise — a case report. Int J Sports Phys Ther. 2017;12(7):1150–1162.",
     url: "https://pubmed.ncbi.nlm.nih.gov/29234566/",
   },
+
+  // Deep PubMed pass 2026-12-02
+  kakouris2021_epi: {
+    short: "Kakouris 2021",
+    full: "Kakouris N, Yener N, Fong DTP. A systematic review of running-related musculoskeletal injuries in runners. J Sport Health Sci. 2021;10(5):513–522. (Non-ultra prevalence: PFPS ~16.7%, MTSS ~9%, plantar/ITBS ~8%, Achilles ~7%; gluteal tendinopathy ~1.2%.)",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8500811/",
+    doi: "10.1016/j.jshs.2021.04.001",
+  },
+  correia2024_umbrella: {
+    short: "Correia 2024",
+    full: "Correia CK et al. Risk factors for running-related injuries: an umbrella systematic review. J Sport Health Sci. 2024;13(6):793–804. (Training + lifestyle + biomechanics; included SRs low quality — multifactorial ceiling.)",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11336318/",
+    doi: "10.1016/j.jshs.2024.04.011",
+  },
+  nasser2021_pht: {
+    short: "Nasser 2021",
+    full: "Nasser AM et al. Proximal hamstring tendinopathy: a systematic review of interventions. Int J Sports Phys Ther. 2021;16(2):288–305. (Insufficient evidence to prefer one intervention; pragmatic tendinopathy loading.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/33842025/",
+    doi: "10.26603/001c.21250",
+  },
+  nasser2025_pht: {
+    short: "Nasser 2025",
+    full: "Nasser AM et al. Treatment of proximal hamstring tendinopathy with individualized physiotherapy: a clinical commentary. J Orthop Sports Phys Ther. 2025. (Cut speed/uphill first; progressive tendon loading.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/40469642/",
+  },
+  bernstein2022_fnfs: {
+    short: "Bernstein 2022",
+    full: "Bernstein EM et al. Femoral neck stress fractures: an updated review. J Am Acad Orthop Surg. 2022;30(7):302–311. (Relatively rare; high-risk if missed; MRI classification drives care.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/35077440/",
+    doi: "10.5435/JAAOS-D-21-00398",
+  },
+  grimaldi2024_hip: {
+    short: "Grimaldi 2024",
+    full: "Grimaldi A et al. Current and future advances in practice: tendinopathies of the hip. Rheumatol Adv Pract. 2024. (Gluteal tendinopathy primary pathology in GTPS; PHT common concurrent; education + load.)",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11003818/",
+    doi: "10.1093/rap/rkae022",
+  },
+  sanchez2024_itbs: {
+    short: "Sanchez 2024",
+    full: "Sanchez-Alvarado A et al. Effects of conservative treatment strategies for iliotibial band syndrome on pain and function in runners: a systematic review. Front Sports Act Living. 2024;6:1386456.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/39247485/",
+    doi: "10.3389/fspor.2024.1386456",
+  },
+  nielsen2014_progression: {
+    short: "Nielsen 2014",
+    full: "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther. 2014;44(10):739–747. (>30% weekly distance progression ↑ distance-class injuries: PFPS, ITBS, MTSS, GTPS, patellar tendinopathy.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/25155475/",
+    doi: "10.2519/jospt.2014.5752",
+  },
+  willwacher2022_brf: {
+    short: "Willwacher 2022b",
+    full: "Willwacher S et al. Running-related biomechanical risk factors for overuse injuries in distance runners: a systematic review considering injury specificity. Sports Med Open. 2022;8:33. (ROI-specific BRFs; ITBS hip-adduction evidence conflicting.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/35247202/",
+    doi: "10.1186/s40798-022-00438-7",
+  },
+  proxrf2023_sr: {
+    short: "Prox RF SR 2023",
+    full: "Management of proximal rectus femoris injuries — do we know what we’re doing?: a systematic review. Biol Sport. 2023;40(2):497–512. (Mostly kicking/sprinting mechanisms; limited runner-mileage RCTs; PMID 37077795.)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/37077795/",
+    doi: "10.5114/biolsport.2023.119291",
+  },
 };
 
 /** Tip lever → citation ids (must all exist in CITATIONS). Prefer primaries over reviews. */
 export const LEVER_CITE_IDS = {
-  cadence: ["vanhooren2024", "heiderscheit2011", "lenhart2014", "wellenkotter2014"],
+  cadence: ["vanhooren2024", "heiderscheit2011", "lenhart2014", "wellenkotter2014", "anderson2022"],
   downhill: ["vanhooren2024", "rice2024_steep", "orchard1996_itbs"],
   uphill: ["vanhooren2024", "rice2024_steep"],
   pace: ["vanhooren2024", "starbuck2021", "rice2023_tibia"],
   duration: ["nielsen2017", "frandsen2025", "aspetar_bsi_rtr"],
   surface: ["mitchell2023", "tessutti2012", "hong2012", "wellenkotter2014"],
-  volume: ["bertelsen2017", "nielsen2013", "nielsen2013_pacevol", "esculier2018", "aspetar_bsi_rtr"],
+  volume: [
+    "bertelsen2017",
+    "nielsen2013",
+    "nielsen2013_pacevol",
+    "nielsen2014_progression",
+    "esculier2018",
+    "correia2024_umbrella",
+    "aspetar_bsi_rtr",
+  ],
   jump: ["frandsen2025"],
 };
 

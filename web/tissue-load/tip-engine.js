@@ -2,7 +2,7 @@
  * Deterministic tip engine (no LLM). Pure inputs/outputs for evals.
  * Van Hooren levers + Barton cadence + Frandsen jump + volume heuristics.
  */
-import { LEVER_CITE_IDS } from "./citations.js?v=20261201d";
+import { LEVER_CITE_IDS } from "./citations.js?v=20261201i";
 
 const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 
