@@ -2,7 +2,7 @@
  * Deterministic tip engine (no LLM). Pure inputs/outputs for evals.
  * Van Hooren levers + Barton cadence + Frandsen jump + volume + recovery (sleep/rest/strength).
  */
-import { LEVER_CITE_IDS } from "./citations.js?v=20261202b";
+import { LEVER_CITE_IDS } from "./citations.js?v=20261202c";
 
 const SURFACE_MULT = { soft: 0.92, road: 1.0, track: 1.05 };
 
@@ -97,8 +97,8 @@ export function siteWhy(focusSite, kind) {
     },
     sleep: {
       default:
-        "W endurance sen <7 h/d wiązał się z wyższym ryzykiem nowego urazu z opóźnieniem ~14 dni (Johnston); u biegaczy jakość snu bywa ważniejsza niż sama liczba godzin (Goldberg 2025)",
-      tibia: "kość regeneruje się w nocy — chroniczny niedosyp to zły moment na skok km/ostrych",
+        "U biegaczy słaba jakość snu wiązała się z RRI (Goldberg 2025, HRR≈1.36); w endurance krótki sen (<7 h) też podbijał ryzyko z opóźnieniem ~14 dni (Johnston)",
+      tibia: "kość regeneruje się w nocy — zły sen to zły moment na skok km/ostrych",
       metatarsal: "BSI stopy: regeneracja i sen ważniejsze niż „lepszy krok”",
       femoral_neck: "przy high-risk BSI biodra sen i odciążenie są przed dźwigniami techniki",
     },
@@ -445,7 +445,21 @@ export function recommendTips({
       });
     }
 
-    if (you.sleepBand === "lt6") {
+    const sleepQuality = you.sleepQuality || "mixed";
+    if (sleepQuality === "poor") {
+      const raw = -8.5 - spikeBoost;
+      tips.push({
+        kind: "sleep",
+        text: you.sleepBand === "lt6" || you.sleepBand === "6_7"
+          ? "Najpierw jakość i ≥7 h snu przez 10–14 nocy — dopiero potem dokładaj km/ostre"
+          : "Popraw jakość snu (stałe godziny, mniej ekranu wieczorem) zanim dokładasz km/ostre",
+        why: siteWhy(focusSite, "sleep"),
+        delta: raw - rankBonus("sleep"),
+        rawDelta: raw,
+        noRelief: true,
+        apply: null,
+      });
+    } else if (you.sleepBand === "lt6") {
       const raw = -8 - spikeBoost;
       tips.push({
         kind: "sleep",
@@ -462,7 +476,7 @@ export function recommendTips({
         kind: "sleep",
         text:
           you.sleepBand === "variable"
-            ? "Ustabilizuj sen (stałe godziny + jakość) — nieregularność bywa sygnałem ryzyka"
+            ? "Ustabilizuj ilość snu (stałe godziny) — nieregularność utrudnia regenerację"
             : "Dopnij sen bliżej ≥7 h (strefa 6–7 h to słabszy bufor regeneracji)",
         why: siteWhy(focusSite, "sleep"),
         delta: raw - rankBonus("sleep"),

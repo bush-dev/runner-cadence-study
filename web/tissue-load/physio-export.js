@@ -36,6 +36,12 @@ export const SLEEP_LABELS = {
   variable: "różnie",
 };
 
+export const SLEEP_QUALITY_LABELS = {
+  good: "dobrze / spokojnie",
+  mixed: "średnio / różnie",
+  poor: "źle / niespokojnie",
+};
+
 export const SURFACE_LABELS = {
   soft: "las / miękko",
   road: "asfalt",
@@ -165,7 +171,7 @@ export function buildPhysioNoteText({
     `• Masa: ${you.massKg} kg · nawierzchnia: ${SURFACE_LABELS[you.surface] || you.surface}`,
     `• Objętość vs tydzień wcześniej: ${KM_WEEK_LABELS[you.kmWeek] || you.kmWeek}`,
     `• Treningi ostre / siła (14 dni): ${you.hard14} / ${you.strength14}`,
-    `• Sen: ${SLEEP_LABELS[you.sleepBand] || you.sleepBand} · dni odpoczynku/tyg.: ${you.restDays}`,
+    `• Sen: ${SLEEP_LABELS[you.sleepBand] || you.sleepBand} · jakość: ${SLEEP_QUALITY_LABELS[you.sleepQuality] || you.sleepQuality || "średnio / różnie"} · dni odpoczynku/tyg.: ${you.restDays}`,
     "",
     "Wpisywane biegi:",
     ...runs.map((r) => {

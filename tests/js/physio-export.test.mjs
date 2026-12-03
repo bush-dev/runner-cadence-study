@@ -20,6 +20,7 @@ const baseYou = {
   hard14: 2,
   strength14: 0,
   sleepBand: "6_7",
+  sleepQuality: "mixed",
   restDays: 1,
 };
 
@@ -76,6 +77,7 @@ test("physio note uses Polish surface labels and stable sections", () => {
   assert.match(text, /BIERZE: Ogranicz zbieg/);
   assert.match(text, /#tl=f=pfps/);
   assert.match(text, /Sen: 6-7 h/);
+  assert.match(text, /jakość: średnio \/ różnie/);
   assert.match(text, /Mapowanie kliniczne \(orientacyjne\):/);
   assert.match(text, /SNOMED 430725003/);
   assert.match(text, /Różnicowanie w atlasie:/);

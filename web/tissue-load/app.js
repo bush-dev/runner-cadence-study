@@ -19,14 +19,14 @@ import {
   citation,
   citePrimary,
   renderCiteLinks,
-} from "./citations.js?v=20261202b";
-import { fuseRisk, mapPainNow } from "./fused.js?v=20261202b";
+} from "./citations.js?v=20261202c";
+import { fuseRisk, mapPainNow } from "./fused.js?v=20261202c";
 import { exercisePackFor } from "./exercises.js?v=20261119a";
 import {
   buildPhysioNoteText,
   physioCalloutKind,
-} from "./physio-export.js?v=20261202a";
-import { recommendTips } from "./tip-engine.js?v=20261202b";
+} from "./physio-export.js?v=20261202c";
+import { recommendTips } from "./tip-engine.js?v=20261202c";
 import {
   clampPersonalRel,
   describeRelief,
@@ -296,6 +296,7 @@ function readYou() {
     hard14: Number($("hard14").value),
     strength14: Number($("strength14").value),
     sleepBand: $("sleepBand").value,
+    sleepQuality: $("sleepQuality")?.value || "mixed",
     restDays: Number($("restDays").value),
   };
 }
@@ -315,6 +316,9 @@ function applyYouFields(y) {
   if (y.hard14 != null) $("hard14").value = y.hard14;
   if (y.strength14 != null) $("strength14").value = y.strength14;
   if (y.sleepBand) $("sleepBand").value = y.sleepBand;
+  if (y.sleepQuality && $("sleepQuality") && ["good", "mixed", "poor"].includes(y.sleepQuality)) {
+    $("sleepQuality").value = y.sleepQuality;
+  }
   if (y.restDays != null) $("restDays").value = y.restDays;
 }
 
@@ -476,6 +480,7 @@ function resetToDefaults() {
   if ($("hard14")) $("hard14").value = "1";
   if ($("strength14")) $("strength14").value = "1";
   if ($("sleepBand")) $("sleepBand").value = "7_8";
+  if ($("sleepQuality")) $("sleepQuality").value = "good";
   if ($("restDays")) $("restDays").value = "2";
 }
 
@@ -500,6 +505,7 @@ function applyExampleScenario() {
   if ($("hard14")) $("hard14").value = "2";
   if ($("strength14")) $("strength14").value = "0";
   if ($("sleepBand")) $("sleepBand").value = "6_7";
+  if ($("sleepQuality")) $("sleepQuality").value = "poor";
   if ($("restDays")) $("restDays").value = "1";
   runs = [
     {
@@ -734,6 +740,7 @@ function buildFusedArgs(you, scenario, relLoad, focusSite) {
     trainingImpact: pain.impact,
     strengthSessions14d: you.strength14,
     sleepBand: you.sleepBand,
+    sleepQuality: you.sleepQuality || "mixed",
     restDaysPerWeek: you.restDays,
   };
 }
@@ -801,12 +808,17 @@ function renderReality({ you, injury }) {
   if (you.hard14 >= 3) {
     bits.push("Dużo ostrych treningów w 2 tyg.: sama zmiana kroku tego nie „kasuje”.");
   }
+  if (you.sleepQuality === "poor") {
+    bits.push("Słaba jakość snu podbija indeks regeneracji mocniej niż sama liczba godzin (u biegaczy: Goldberg 2025).");
+  } else if (you.sleepQuality === "good" && (you.sleepBand === "7_8" || you.sleepBand === "gt8")) {
+    bits.push("Dobry sen (ilość + jakość) działa jak bufor przy obciążeniu tygodnia.");
+  }
   if (you.sleepBand === "lt6") {
     bits.push("Sen zwykle <6 h podbija indeks regeneracji (w endurance <7 h/d wiązało się z wyższym ryzykiem urazu).");
   } else if (you.sleepBand === "6_7") {
     bits.push("Sen 6–7 h: jesteś w strefie słabszego buforu regeneracji — uważaj na skok km/ostrych.");
   } else if (you.sleepBand === "variable") {
-    bits.push("Nieregularny sen: u biegaczy jakość snu korelowała z kontuzjami silniej niż sama liczba godzin.");
+    bits.push("Nieregularna ilość snu utrudnia odczyt regeneracji — warto ustabilizować godziny.");
   }
   if (you.restDays === 0) {
     bits.push("Brak dni bez biegania: w endurance <2 dni regeneracji mocno podbijało urazy przeciążeniowe.");
@@ -1864,6 +1876,7 @@ function buildShareParams() {
   p.set("hard", String(you.hard14));
   p.set("str", String(you.strength14));
   p.set("sleep", you.sleepBand);
+  p.set("sleepq", you.sleepQuality || "mixed");
   p.set("rest", String(you.restDays));
   const jumpParam = encodeJumpParam(fitApi?.getJump?.() ?? null);
   if (jumpParam) p.set("fj", jumpParam);
@@ -1923,6 +1936,10 @@ function applyShareParams(p) {
   const sleep = p.get("sleep");
   if (sleep && ["lt6", "6_7", "7_8", "gt8", "variable"].includes(sleep)) {
     $("sleepBand").value = sleep;
+  }
+  const sleepq = p.get("sleepq");
+  if (sleepq && ["good", "mixed", "poor"].includes(sleepq) && $("sleepQuality")) {
+    $("sleepQuality").value = sleepq;
   }
   setNum("restDays", p.get("rest"));
 

@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261201h" />
+    <link rel="stylesheet" href="/tissueload/app/styles.css?v=20261201h" />
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
@@ -219,7 +219,7 @@
               <input id="strength14" type="range" min="0" max="4" step="1" value="1" />
             </label>
             <label class="field">
-              <span>Sen w nocy</span>
+              <span>Ile zwykle śpisz</span>
               <select id="sleepBand">
                 <option value="lt6">&lt;6 h</option>
                 <option value="6_7">6–7 h</option>
@@ -227,6 +227,15 @@
                 <option value="gt8">&gt;8 h</option>
                 <option value="variable">różnie</option>
               </select>
+            </label>
+            <label class="field">
+              <span>Jak się wysypiasz</span>
+              <select id="sleepQuality">
+                <option value="good">dobrze / spokojnie</option>
+                <option value="mixed" selected>średnio / różnie</option>
+                <option value="poor">źle / niespokojnie</option>
+              </select>
+              <small class="field-hint">U biegaczy jakość snu wiąże się z kontuzjami mocniej niż sama liczba godzin</small>
             </label>
             <label class="field">
               <span>Dni bez biegania / tydzień <em id="restVal">2</em></span>
@@ -406,6 +415,6 @@
         </p>
       </footer>
     </main>
-    <script type="module" src="./app.js?v=20261201h"></script>
+    <script type="module" src="/tissueload/app/app.js?v=20261201h"></script>
   </body>
 </html>

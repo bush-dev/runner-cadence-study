@@ -143,6 +143,7 @@ test("short sleep on easy run surfaces sleep tip", () => {
       hard14: 1,
       restDays: 2,
       sleepBand: "lt6",
+      sleepQuality: "mixed",
       strength14: 1,
     },
     prefSpm: 170,
@@ -150,4 +151,26 @@ test("short sleep on easy run surfaces sleep tip", () => {
   assert.ok(tips.some((t) => t.kind === "sleep"), tips.map((t) => t.kind).join(","));
   const sleep = tips.find((t) => t.kind === "sleep");
   assert.ok(sleep.citeIds?.includes("johnston2020_sleep"));
+});
+
+test("poor sleep quality tip even with 7-8 h sleep", () => {
+  const tips = recommendTips({
+    current: baseCurrent({ pace: 5.3, gradeDeg: 0, cadSpm: 2, dur: 40 }),
+    estimateFn: heuristicEstimate,
+    focusSite: "pfj",
+    you: {
+      easyPace: 5.3,
+      surface: "road",
+      kmWeek: "similar",
+      hard14: 1,
+      restDays: 2,
+      sleepBand: "7_8",
+      sleepQuality: "poor",
+      strength14: 1,
+    },
+    prefSpm: 170,
+  });
+  assert.ok(tips.some((t) => t.kind === "sleep"), tips.map((t) => t.kind).join(","));
+  assert.match(tips.find((t) => t.kind === "sleep").text, /jakość/i);
+  assert.ok(tips.find((t) => t.kind === "sleep").citeIds?.includes("goldberg2025_sleep"));
 });

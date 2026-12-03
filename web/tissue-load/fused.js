@@ -151,8 +151,8 @@ function symptomPoints({ painDays = 0, priorInjury12m = false, trainingImpact = 
  * Recovery / capacity buffer (not tissue load).
  * Weights calibrated to endurance / adult evidence ceilings:
  * - Sleep quantity: Johnston 2020 (<7 h ↑ injury; >7 h ↓); Huang 2021 narrative ≤7 h.
- *   Runner-specific Goldberg 2025: quality > quantity — we only capture quantity bands,
- *   so treat short / variable sleep as soft risk, not a diagnosis.
+ * - Sleep quality: Goldberg 2025 adult runners — poor quality → HRR ≈1.36; quantity NS
+ *   in that cohort, so quality can outweigh “enough hours”.
  * - Rest days: Ristolainen 2014 (<2 rest days/week ↑ overuse in elite endurance).
  * - Strength: Wu 2024 (runner prevention overall NS; supervised better) — keep modest
  *   buffer, do not claim Lauersen-sized protection for amateurs.
@@ -160,6 +160,7 @@ function symptomPoints({ painDays = 0, priorInjury12m = false, trainingImpact = 
 export function capacityAdjustment({
   strengthSessions14d = 1,
   sleepBand = "7_8",
+  sleepQuality = "mixed",
   restDaysPerWeek = 2,
   kmWeek = "similar",
   hardSessions14d = 1,
@@ -177,6 +178,19 @@ export function capacityAdjustment({
     reasons.push("Siła ≥2× / 2 tyg.: umiarkowany bufor (edukacja/load > „magiczna siła”).");
   }
 
+  // Quality first (Goldberg 2025 runner-specific), then quantity (Johnston/Huang).
+  if (sleepQuality === "poor") {
+    adj += 7;
+    reasons.push(
+      "Słaba jakość snu: u biegaczy korelowała z wyższym ryzykiem RRI (HRR≈1.36, Goldberg 2025) — mocniej niż sama liczba godzin."
+    );
+  } else if (sleepQuality === "mixed") {
+    adj += 2;
+  } else if (sleepQuality === "good") {
+    adj -= 2;
+    reasons.push("Dobra jakość snu: lepszy bufor regeneracji (orientacyjnie, Goldberg 2025).");
+  }
+
   if (sleepBand === "lt6") {
     adj += 8;
     reasons.push(
@@ -187,9 +201,7 @@ export function capacityAdjustment({
     reasons.push("Sen 6–7 h: strefa ≤7 h z przeglądów ryzyka urazów mięśniowo-szkieletowych (Huang 2021).");
   } else if (sleepBand === "variable") {
     adj += 3;
-    reasons.push(
-      "Nieregularny sen: jakość snu u biegaczy korelowała z RRI silniej niż sama ilość godzin (Goldberg 2025)."
-    );
+    reasons.push("Nieregularna ilość snu: trudniejsza adaptacja i gorszy odczyt regeneracji.");
   } else if (sleepBand === "7_8" || sleepBand === "gt8") {
     adj -= 3;
     reasons.push("Sen zwykle ≥7 h: w endurance wiązało się z niższym ryzykiem nowego urazu (Johnston 2020).");
@@ -212,6 +224,7 @@ export function capacityAdjustment({
   const loadSpike =
     kmWeek === "up_20_40" || kmWeek === "up_40" || Number(hardSessions14d) >= 3;
   const poorRecovery =
+    sleepQuality === "poor" ||
     sleepBand === "lt6" ||
     sleepBand === "6_7" ||
     sleepBand === "variable" ||
@@ -277,6 +290,7 @@ export function fuseRisk({
   trainingImpact = "none",
   strengthSessions14d = 1,
   sleepBand = "7_8",
+  sleepQuality = "mixed",
   restDaysPerWeek = 2,
 } = {}) {
   const tissue = tissuePoints(relLoad, { cadenceDeltaPct, gradeDeg, focusSite });
@@ -285,6 +299,7 @@ export function fuseRisk({
   const capacity = capacityAdjustment({
     strengthSessions14d,
     sleepBand,
+    sleepQuality,
     restDaysPerWeek,
     kmWeek,
     hardSessions14d,

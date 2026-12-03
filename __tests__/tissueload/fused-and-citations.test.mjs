@@ -73,6 +73,7 @@ test("load spike plus poor recovery adds synergy reason", () => {
     relLoad: 1.1,
     focusSite: "tibia",
     sleepBand: "lt6",
+    sleepQuality: "poor",
     restDaysPerWeek: 0,
     kmWeek: "up_40",
     hardSessions14d: 3,
@@ -80,4 +81,22 @@ test("load spike plus poor recovery adds synergy reason", () => {
   });
   assert.ok(out.reasons.some((r) => /Skok obciążenia przy słabej regeneracji/i.test(r)));
   assert.ok(out.components.capacity_adj >= 20);
+});
+
+test("poor sleep quality raises capacity even when hours are 7-8", () => {
+  const base = {
+    relLoad: 1.05,
+    focusSite: "pfj",
+    painDays: 0,
+    trainingImpact: "none",
+    hardSessions14d: 1,
+    strengthSessions14d: 1,
+    kmWeek: "similar",
+    sleepBand: "7_8",
+    restDaysPerWeek: 2,
+  };
+  const good = fuseRisk({ ...base, sleepQuality: "good" });
+  const poor = fuseRisk({ ...base, sleepQuality: "poor" });
+  assert.ok(poor.components.capacity_adj > good.components.capacity_adj);
+  assert.ok(poor.reasons.some((r) => /Goldberg|jakość snu/i.test(r)));
 });
