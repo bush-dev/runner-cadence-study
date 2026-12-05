@@ -4,6 +4,8 @@
 
 Canonical scope: [`docs/dual-track-product.md`](docs/dual-track-product.md).
 
+**Academic / specialist pack:** [`METHODS.md`](METHODS.md) (EN) · [`METHODS.pl.md`](METHODS.pl.md) (PL) · [`SYNC.md`](SYNC.md) · [`THIRD_PARTY.md`](THIRD_PARTY.md) · [`CITATION.cff`](CITATION.cff).
+
 ## Active (no participants required)
 
 ### 1) Fused risk (primary) — technique × load × symptoms × capacity

@@ -239,7 +239,11 @@ export async function loadExtendedModel() {
   const res = await fetch(new URL("./extended_injury_heuristic.json", import.meta.url));
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
-  return json.params || FALLBACK_PARAMS;
+  return {
+    params: json.params || FALLBACK_PARAMS,
+    model_version: json.model_version || null,
+    model_label: json.model_label || null,
+  };
 }
 
 /** Model B2. ridge poly-2 on Van Hooren DO muscle-group relatives. */
@@ -292,7 +296,12 @@ export function makeMuscleProxyPredictor(model) {
 export async function loadMuscleProxyModel() {
   const res = await fetch(new URL("./muscle_proxy_surrogate_ridge.json", import.meta.url));
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return makeMuscleProxyPredictor(await res.json());
+  const json = await res.json();
+  return {
+    estimate: makeMuscleProxyPredictor(json),
+    model_version: json.model_version || null,
+    model_label: json.model_label || null,
+  };
 }
 
 export const INJURIES = [

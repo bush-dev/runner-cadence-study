@@ -92,8 +92,11 @@
     "doi": "10.17605/OSF.IO/7QBXC",
     "paper": "Van Hooren et al., Scand J Med Sci Sports 2024",
     "target": "within-subject relative cumulative weighted impulse vs 3.33 m/s flat preferred",
-    "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
+    "license_note": "OSF node marked No License — research/demo use; verify before commercial"
   },
   "feature_map": "poly2(bias, x, x^2, interactions)",
-  "target_transform": "log(rel_cum); predict exp(log_y - log_y_ref)"
+  "target_transform": "log(rel_cum); predict exp(log_y - log_y_ref)",
+  "model_version": "1.0.0",
+  "model_label": "tissue-opensim-ridge-v1",
+  "model_released": "2024-11-26"
 }
