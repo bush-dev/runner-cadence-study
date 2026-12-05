@@ -194,8 +194,11 @@
       "plantar": "FHL + FDL + tibialis posterior mean tendon force"
     },
     "not": "direct PFJ/tibia/Achilles tissue stress; not validated enthesis stress (RF / ischial / iliopsoas / GTPS); ITB bar is not pure IT-band strain",
-    "license_note": "OSF node marked No License \u2014 research/demo use; verify before commercial"
+    "license_note": "OSF node marked No License — research/demo use; verify before commercial"
   },
   "feature_map": "poly2(bias, x, x^2, interactions)",
-  "target_transform": "log(rel_cum); predict exp(log_y - log_y_ref)"
+  "target_transform": "log(rel_cum); predict exp(log_y - log_y_ref)",
+  "model_version": "1.0.0",
+  "model_label": "muscle-do-proxy-ridge-v1",
+  "model_released": "2024-11-26"
 }

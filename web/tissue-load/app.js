@@ -12,7 +12,7 @@ import {
   loadExtendedModel,
   loadMuscleProxyModel,
   sourceIdsFor,
-} from "./injuries.js?v=20261201i";
+} from "./injuries.js?v=20261205a";
 import {
   LEVER_CITE_IDS,
   assertCitationRegistry,
@@ -2060,28 +2060,39 @@ async function main() {
   let extendedParams = null;
   let muscleProxyEstimate = null;
   const bits = [];
+  const versions = { A: null, B2: null, B: null };
   try {
     const res = await fetch(new URL("./tissue_surrogate_ridge.json", import.meta.url));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    fittedEstimate = makeFittedPredictor(await res.json());
+    const tissueJson = await res.json();
+    versions.A = tissueJson.model_version || tissueJson.model_label || null;
+    fittedEstimate = makeFittedPredictor(tissueJson);
     bits.push("OpenSim OK");
   } catch (err) {
     bits.push(`OpenSim fallback (${err.message})`);
     $("backend").value = "heuristic";
   }
   try {
-    muscleProxyEstimate = await loadMuscleProxyModel();
+    const muscle = await loadMuscleProxyModel();
+    muscleProxyEstimate = muscle.estimate;
+    versions.B2 = muscle.model_version || muscle.model_label || null;
     bits.push("Model B2 DO OK");
   } catch (err) {
     bits.push(`Model B2 fallback (${err.message})`);
   }
   try {
-    extendedParams = await loadExtendedModel();
+    const extended = await loadExtendedModel();
+    extendedParams = extended.params;
+    versions.B = extended.model_version || extended.model_label || null;
     bits.push("Model B lit OK");
   } catch (err) {
     bits.push(`Model B lit fallback (${err.message})`);
   }
   status.textContent = bits.join(" · ");
+  const verEl = $("modelVersions");
+  if (verEl) {
+    verEl.textContent = `Modele: A ${versions.A || "—"} · B2 ${versions.B2 || "—"} · B ${versions.B || "—"} · fused heuristic (nie onset)`;
+  }
 
   populateFocusSelect();
   let redrawFn = null;

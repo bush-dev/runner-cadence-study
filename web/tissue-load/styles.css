@@ -2389,6 +2389,13 @@ body {
   line-height: 1.45;
 }
 
+.fineprint .model-versions {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
 .fineprint .status {
   margin-top: 0.3rem;
   color: var(--accent);

@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+title: "TissueLoad (runner-cadence-study Track B)"
+message: >-
+  If you use this educational load/tip tool or its surrogates, please cite this
+  software and the Van Hooren 2024 OpenSim tissue-loading paper for Layer A/B2.
+type: software
+authors:
+  - family-names: Krzaczyński
+    given-names: Robert
+    alias: bush_dev
+repository-code: "https://github.com/bush-dev/runner-cadence-study"
+url: "https://bushdev.tech/tissueload"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-05"
+abstract: >-
+  Browser and Python tooling for relative running tissue-load what-if
+  (OpenSim ridge surrogate + muscle DO proxies + literature heuristics),
+  fused week-context score, and citation-backed tip ranking. Educational
+  decision aid — not a validated injury-onset predictor.
+keywords:
+  - running
+  - tissue load
+  - OpenSim surrogate
+  - cadence
+  - educational software
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Van Hooren
+      given-names: Bas
+  title: >-
+    Per-step and cumulative load at three common running injury locations:
+    The effect of speed, surface gradient, and cadence
+  journal: Scandinavian Journal of Medicine & Science in Sports
+  year: 2024
+  doi: "10.1111/sms.14570"
+references:
+  - type: article
+    title: >-
+      How much running is too much? Identifying high-risk running sessions
+      in a 5200-person cohort study
+    authors:
+      - family-names: Frandsen
+        given-names: Jesper
+    journal: British Journal of Sports Medicine
+    year: 2025
+    doi: "10.1136/bjsports-2024-109380"
+  - type: article
+    title: >-
+      Poor sleep quality is associated with an increased risk of
+      running-related injuries
+    authors:
+      - family-names: Goldberg
+        given-names: Mathias
+    journal: Scandinavian Journal of Medicine & Science in Sports
+    year: 2025
+    doi: "10.1111/sms.70164"

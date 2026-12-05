@@ -90,16 +90,19 @@
       "femoral_neck"
     ],
     "sources": [
-      "Lopes et al. \u2014 common running injury locations (ROI list)",
-      "Willwacher et al. 2022 \u2014 biomechanical risk factors by ROI (Sports Med)",
-      "Heiderscheit meta \u2014 step-rate effects on knee/hip mechanics",
-      "Bertelsen et al. \u2014 training load \u00d7 tissue capacity framework",
-      "Milner / Zifchock meta \u2014 tibial stress fracture biomechanics (mixed GRF evidence)",
-      "Kliethermes et al. 2021 BJSM \u2014 lower step rate \u2194 higher BSI risk (prospective XC)",
-      "Warden/Davis JOSPT 2014 \u2014 bone stress injury management in distance runners",
-      "Tenforde et al. 2024 \u2014 high-risk (femoral neck/pelvis) vs low-risk (tibia/MT) BSI",
-      "Metatarsal SF review 2024 \u2014 2nd/3rd MT in distance running; training adaptation"
+      "Lopes et al. — common running injury locations (ROI list)",
+      "Willwacher et al. 2022 — biomechanical risk factors by ROI (Sports Med)",
+      "Heiderscheit meta — step-rate effects on knee/hip mechanics",
+      "Bertelsen et al. — training load × tissue capacity framework",
+      "Milner / Zifchock meta — tibial stress fracture biomechanics (mixed GRF evidence)",
+      "Kliethermes et al. 2021 BJSM — lower step rate ↔ higher BSI risk (prospective XC)",
+      "Warden/Davis JOSPT 2014 — bone stress injury management in distance runners",
+      "Tenforde et al. 2024 — high-risk (femoral neck/pelvis) vs low-risk (tibia/MT) BSI",
+      "Metatarsal SF review 2024 — 2nd/3rd MT in distance running; training adaptation"
     ],
     "next_upgrade": "Model B2 DO muscle proxies shipped for patellar/ITB/hamstring (see muscle_proxy_surrogate_ridge.json); plantar + bone stay literature; tibial BSI remains Model A tibia."
-  }
+  },
+  "model_version": "2.0.0",
+  "model_label": "extended-lit-heuristic-v2",
+  "model_released": "2024-11-26"
 }
